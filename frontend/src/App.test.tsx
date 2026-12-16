@@ -3,7 +3,7 @@ import { act, cleanup, fireEvent, render, screen, within } from '@testing-librar
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import example from '../../contracts/simulate-mock-response.json'
 import App from './App'
-import { LIMITS } from './components/Limitations'
+import { LIMITS, VALIDATION_STATUS } from './components/Limitations'
 import AssetMap from './components/AssetMap'
 import Safe3D from './components/Safe3D'
 import Portfolios from './components/Portfolios'
@@ -93,6 +93,7 @@ describe('shell', () => {
       const panel = screen.getByTestId('limitations')
       for (const limit of LIMITS) expect(panel.textContent).toContain(limit)
       expect(panel.textContent).toContain('Runoff coefficient used')
+      expect(panel.textContent).toContain(VALIDATION_STATUS)
     }
   })
 

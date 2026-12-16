@@ -80,7 +80,8 @@ None. Merged to `main`. The interface now offers only `koramangala_80ft_real` (m
 - [x] 8. Street map with offline plan-view fallback
 - [x] 9. Dashboard demo flow: sliders, impact figures, staged map, ranked table, guided demo
 - [x] 10. Retry and slow-backend states, 3D fallback, asset list with sources, larger text
-- [ ] 11. to 16. Not started
+- [x] 11. Qualitative check against public flood reports: too coarse to confirm or refute (`docs/validation.md`)
+- [ ] 12. to 16. Not started
 
 ## Latest test results
 | Suite | Result |
