@@ -41,7 +41,10 @@ A screening-level prototype with six modules is built and tested on branch `feat
 - Integration owner not named.
 - No surveyed drainage, road or power data; costs are unverified.
 - The copilot endpoint has no authentication or rate limit.
+- `graphify-out/.graphify_python` and `.graphify_root` are tracked and hold one laptop's local paths.
 
 ## Knowledge-graph health
 
-The graphify health check reported **129 dangling edges** and **200 collapsed edges**. The graph is a navigation aid and may be incomplete; do not treat a missing edge as proof that no dependency exists.
+The graphify health check reported **129 dangling edges** and **200 collapsed edges**. Those figures come from the extraction-stage check. After the rebuild on this branch (1548 nodes, 3089 edges), a check of the built `graph.json` shows 0 dangling and 0 collapsed edges; that check cannot see edges dropped before the graph was built.
+
+The graph is a navigation aid and may be incomplete; do not treat a missing edge as proof that no dependency exists.

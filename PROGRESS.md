@@ -3,7 +3,7 @@
 Branch: `feat/finalize-integration` (not to be merged into `main` without the integration owner).
 
 ## Next step
-Task 30: rebuild the graphify graph as a separate commit, then the final test run.
+None: all tasks are done. A human reviews the branch and decides on the merge to `main`.
 
 ## Checklist
 - [x] 1. Baseline test run; skipped engine tests reviewed
@@ -24,7 +24,7 @@ Task 30: rebuild the graphify graph as a separate commit, then the final test ru
 - [x] 21. Limitations panel
 - [x] 22. Frontend tests per module and a live browser walk (`npm run e2e`)
 - [x] 23-24. Copilot
-- [ ] 25-30. Docs, STATUS, scripts, demo, CI, graph
+- [x] 25-30. Docs, STATUS, scripts, demo, CI, graph
 
 ## Decisions and assumptions
 - The branch starts from `feature/next-step`, not from `main`: the brief's description predates the
@@ -54,6 +54,8 @@ Task 30: rebuild the graphify graph as a separate commit, then the final test ru
 - Copilot uses the Anthropic SDK (model claude-opus-5-5, override RETROFITIQ_COPILOT_MODEL), key from ANTHROPIC_API_KEY only. Tested with a mocked client; not run against the live service (no key here).
 - Copilot answers quoting a figure that no tool returned are withheld; numbers written as words are not checked.
 - The copilot endpoint has no authentication or rate limit: anyone who can reach the server can spend the key.
+- No `make` on the development laptop, so the one-command script is `scripts/dev.sh`.
+- CI runs backend, engine and frontend tests and the build; the browser test is local only.
 - The five skipped engine tests had expectations that no longer matched the test fixture
   (head drain widened, hospital spur moved to D2). They were corrected from the model rules and
   re-enabled. No tests are skipped now.
