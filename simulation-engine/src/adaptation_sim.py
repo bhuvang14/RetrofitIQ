@@ -41,9 +41,9 @@ __all__ = [
     "benefit_per_rupee",
 ]
 
-#: ``evaluator(tagged_graph, upgrade_names) -> service loss``; lets a caller score
-#: plans under a hazard mix other than rainfall alone.
-Evaluator = Callable[[Any, set], float]
+#: ``evaluator(upgrade_names) -> service loss``; lets a caller score plans under
+#: a wider hazard mix, on a graph that already names its upgrades.
+Evaluator = Callable[[set], float]
 
 _EPS = 1e-9
 
@@ -120,11 +120,10 @@ def _evaluate_plan(graph: Any, hazard: Any, plan: Sequence[Upgrade],
                    evaluator: Optional[Evaluator] = None) -> PlanResult:
     """Evaluate a plan through the cascade engine in a copied graph."""
     names = {u.name for u in plan}
-    tagged = apply_upgrades(graph, plan)
     if evaluator is None:
-        service_loss = float(evaluate(tagged, hazard, upgrades=names).service_loss)
+        service_loss = float(evaluate(apply_upgrades(graph, plan), hazard, upgrades=names).service_loss)
     else:
-        service_loss = float(evaluator(tagged, names))
+        service_loss = float(evaluator(names))
     return PlanResult(
         upgrades=tuple(sorted(names)),
         cost=float(sum(u.cost for u in plan)),

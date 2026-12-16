@@ -4,37 +4,160 @@
   "title": "GET /api/v1/areas response",
   "type": "object",
   "additionalProperties": false,
-  "required": ["areas"],
+  "required": [
+    "areas",
+    "presets",
+    "defaults"
+  ],
   "properties": {
     "areas": {
       "type": "array",
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["area_id", "label", "description", "dataset_version", "provenance",
-                     "default_rain_depth_mm", "default_budget_inr", "upgrades"],
+        "required": [
+          "area_id",
+          "label",
+          "description",
+          "dataset_version",
+          "provenance",
+          "default_rain_depth_mm",
+          "default_budget_inr",
+          "upgrades"
+        ],
         "properties": {
-          "area_id": { "type": "string" },
-          "label": { "type": "string" },
-          "description": { "type": "string" },
-          "dataset_version": { "type": "string" },
-          "provenance": { "type": "string" },
-          "default_rain_depth_mm": { "type": "number", "minimum": 0 },
-          "default_budget_inr": { "type": "number", "minimum": 0 },
+          "area_id": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "dataset_version": {
+            "type": "string"
+          },
+          "provenance": {
+            "type": "string"
+          },
+          "default_rain_depth_mm": {
+            "type": "number",
+            "minimum": 0
+          },
+          "default_budget_inr": {
+            "type": "number",
+            "minimum": 0
+          },
           "upgrades": {
             "type": "array",
             "items": {
               "type": "object",
               "additionalProperties": false,
-              "required": ["upgrade_id", "target_asset_id", "label", "cost_inr", "cost_provenance"],
+              "required": [
+                "upgrade_id",
+                "target_asset_id",
+                "label",
+                "cost_inr",
+                "cost_provenance"
+              ],
               "properties": {
-                "upgrade_id": { "type": "string" },
-                "target_asset_id": { "type": "string" },
-                "label": { "type": "string" },
-                "cost_inr": { "type": "number", "minimum": 0 },
-                "cost_provenance": { "type": "string" }
+                "upgrade_id": {
+                  "type": "string"
+                },
+                "target_asset_id": {
+                  "type": "string"
+                },
+                "label": {
+                  "type": "string"
+                },
+                "cost_inr": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "cost_provenance": {
+                  "type": "string"
+                }
               }
             }
+          }
+        }
+      }
+    },
+    "presets": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "preset",
+          "label",
+          "description",
+          "rain_depth_mm",
+          "duration_hours",
+          "temperature_c",
+          "wind_speed_kmh",
+          "aqi"
+        ],
+        "properties": {
+          "preset": {
+            "enum": [
+              "heavy_rain",
+              "storm",
+              "hot_still_day"
+            ]
+          },
+          "label": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "rain_depth_mm": {
+            "type": "number"
+          },
+          "duration_hours": {
+            "type": "number"
+          },
+          "temperature_c": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "wind_speed_kmh": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "aqi": {
+            "type": [
+              "number",
+              "null"
+            ]
+          }
+        }
+      }
+    },
+    "defaults": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "thresholds",
+        "repair_hours"
+      ],
+      "properties": {
+        "thresholds": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "number"
+          }
+        },
+        "repair_hours": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "number"
           }
         }
       }

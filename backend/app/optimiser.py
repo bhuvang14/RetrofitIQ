@@ -1,4 +1,4 @@
-"""Automatic upgrade selection, done by the engine's optimiser (``src.adaptation_sim``).
+"""Upgrade selection, done by the engine's optimiser (``src.adaptation_sim``).
 
 This module only converts to and from the API's terms.
 """
@@ -6,11 +6,17 @@ This module only converts to and from the API's terms.
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Any, Dict, Iterable, Set, Tuple
+from typing import Any, Callable, Dict, Iterable, Optional, Set, Tuple
 
 from .engine import adaptation_sim
 
 METHOD = "ADAPTATION_SIM_EXHAUSTIVE"
+
+STRATEGIES = (
+    ("exact_best", "optimum", "Exact best (every affordable combination)"),
+    ("highest_risk_first", "highest_direct_risk_first", "Highest direct risk first"),
+    ("cheapest_first", "cheapest_first", "Cheapest first"),
+)
 
 
 @dataclass(frozen=True)
@@ -18,16 +24,20 @@ class Selection:
     upgrade_ids: Set[str]
     method: str
     reasons: Dict[str, str]
+    #: the three strategies on identical inputs, for comparison
+    strategies: tuple = ()
 
 
 def select_upgrades(graph: Any, hazard: Any, options: Iterable[Tuple[str, str, str, float]],
-                    budget: float) -> Selection:
+                    budget: float, evaluator: Optional[Callable[[set], float]] = None) -> Selection:
     """``options`` are (upgrade id, target node, label, cost).
 
     The optimiser takes the least service loss, then the lower cost.
+    ``evaluator`` scores a plan under a compound scenario; rainfall alone otherwise.
     """
     catalogue = [adaptation_sim.Upgrade(uid, cost, (target,)) for uid, target, _label, cost in options]
-    chosen = set(adaptation_sim.optimise_upgrades(graph, hazard, catalogue, budget).upgrades)
+    plans = adaptation_sim.compare_strategies(graph, hazard, catalogue, budget, evaluator)
+    chosen = set(plans.optimum.upgrades)
 
     reasons = {}
     for upgrade in catalogue:
@@ -37,4 +47,19 @@ def select_upgrades(graph: Any, hazard: Any, options: Iterable[Tuple[str, str, s
             reasons[upgrade.name] = "Costs more than the whole budget"
         else:
             reasons[upgrade.name] = "Not in the optimiser's plan"
-    return Selection(chosen, METHOD, reasons)
+
+    base = plans.baseline_service_loss
+    strategies = []
+    for key, attribute, label in STRATEGIES:
+        plan = getattr(plans, attribute)
+        strategies.append({
+            "key": key,
+            "label": label,
+            "upgrade_ids": list(plan.upgrades),
+            "cost_inr": plan.cost,
+            "service_loss_baseline": base,
+            "service_loss_after": plan.service_loss,
+            "benefit": base - plan.service_loss,
+            "benefit_per_lakh_inr": round(adaptation_sim.benefit_per_rupee(base, plan) * 100_000, 4),
+        })
+    return Selection(chosen, METHOD, reasons, tuple(strategies))

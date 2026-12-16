@@ -89,7 +89,8 @@ def test_saved_example_is_what_the_backend_returns():
     ({**request(), "upgrade_ids": ["nope"]}, "upgrade_ids"),
     ({**request(), "upgrade_ids": ["upgrade_D1", "upgrade_D2"]}, "upgrade_ids"),
     ({**request(), "upgrade_ids": ["upgrade_D1", "upgrade_D1"]}, "upgrade_ids"),
-    ({**request(), "temperature_c": 40}, "temperature_c"),
+    ({**request(), "temperature_c": 99}, "temperature_c"),
+    ({**request(), "humidity_pct": 40}, "humidity_pct"),
     ({**request(), "extra": 1}, "extra"),
 ])
 def test_invalid_input_is_rejected(payload, field):

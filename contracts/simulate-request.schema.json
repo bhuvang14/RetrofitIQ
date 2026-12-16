@@ -1,29 +1,217 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://example.invalid/retrofit-iq/contracts/simulate-request.schema.json",
-  "title": "POST /api/simulate request",
+  "title": "POST /api/simulate request (version 1.1)",
   "type": "object",
   "additionalProperties": false,
-  "required": ["area_id", "rainfall", "budget_inr"],
+  "required": [
+    "area_id",
+    "rainfall",
+    "budget_inr"
+  ],
   "properties": {
-    "area_id": { "type": "string", "minLength": 1 },
+    "area_id": {
+      "type": "string",
+      "minLength": 1
+    },
     "rainfall": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["rain_depth_mm", "duration_hours", "source_class"],
+      "required": [
+        "rain_depth_mm",
+        "duration_hours",
+        "source_class"
+      ],
       "properties": {
-        "rain_depth_mm": { "type": "number", "minimum": 0, "maximum": 500, "description": "Total depth of a constant-intensity event, mm." },
-        "duration_hours": { "type": "number", "exclusiveMinimum": 0, "maximum": 24, "description": "Event duration, hours." },
-        "runoff_coefficient": { "type": "number", "minimum": 0, "maximum": 1, "description": "Dimensionless. Engine default applies when omitted." },
-        "source_class": { "const": "USER_ASSUMPTION" }
+        "rain_depth_mm": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 500,
+          "description": "Total depth of a constant-intensity event, mm."
+        },
+        "duration_hours": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 24,
+          "description": "Event duration, hours."
+        },
+        "runoff_coefficient": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Dimensionless. Engine default applies when omitted."
+        },
+        "source_class": {
+          "const": "USER_ASSUMPTION"
+        }
       }
     },
-    "budget_inr": { "type": "number", "minimum": 0, "description": "Adaptation budget, Indian rupees." },
+    "budget_inr": {
+      "type": "number",
+      "minimum": 0,
+      "description": "Adaptation budget, Indian rupees."
+    },
     "upgrade_ids": {
       "type": "array",
-      "items": { "type": "string" },
+      "items": {
+        "type": "string"
+      },
       "uniqueItems": true,
       "description": "Optional. Omit to have upgrades chosen within budget. If given, exactly these are run; their total cost must not exceed budget_inr."
+    },
+    "temperature_c": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "minimum": -10,
+      "maximum": 60,
+      "description": "Ambient temperature, degC. Omitted or null: heat is inactive."
+    },
+    "wind_speed_kmh": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "minimum": 0,
+      "maximum": 250,
+      "description": "Wind gust, km/h. Omitted or null: wind is inactive."
+    },
+    "aqi": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "minimum": 0,
+      "maximum": 500,
+      "description": "CPCB National Air Quality Index. Omitted or null: inactive."
+    },
+    "preset": {
+      "enum": [
+        "custom",
+        "heavy_rain",
+        "storm",
+        "hot_still_day",
+        null
+      ],
+      "description": "Label of the scenario preset the inputs started from. Default custom."
+    },
+    "climate_stress_test": {
+      "type": [
+        "boolean",
+        "null"
+      ],
+      "description": "Multiply rain depth by 1.2 as a what-if. Default false."
+    },
+    "thresholds": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [],
+      "properties": {
+        "road_overflow_m3": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 10000
+        },
+        "heat_stress_c": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": -10,
+          "maximum": 80
+        },
+        "heat_failure_c": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": -10,
+          "maximum": 80
+        },
+        "wind_gust_limit_kmh": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 250
+        },
+        "debris_capacity_reduction": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 1
+        }
+      }
+    },
+    "drainage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [],
+      "properties": {
+        "capacity_factor": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0.1,
+          "maximum": 3
+        },
+        "storage_factor": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 3
+        }
+      }
+    },
+    "repair_hours": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [],
+      "properties": {
+        "drain": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 720
+        },
+        "road": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 720
+        },
+        "power": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 720
+        }
+      }
+    },
+    "facility_weights": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 100
+      },
+      "description": "Priority weight per facility service type."
     }
   }
 }

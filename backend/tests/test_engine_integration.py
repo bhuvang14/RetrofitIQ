@@ -84,7 +84,7 @@ def test_engine_failure_returns_safe_error(monkeypatch):
     def boom(*_args, **_kwargs):
         raise RuntimeError("secret internal detail")
 
-    monkeypatch.setattr(service.cascade_engine, "evaluate", boom)
+    monkeypatch.setattr(service.report.cascade_engine, "evaluate", boom)
     response = client.post("/api/simulate", json=request())
     assert response.status_code == 500
     assert response.json()["error_code"] == "SIMULATION_FAILED"

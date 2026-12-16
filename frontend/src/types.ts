@@ -18,6 +18,42 @@ export interface SimulateRequest {
   budget_inr: number
   /** Omit to have upgrades chosen within budget; otherwise exactly these are run. */
   upgrade_ids?: string[]
+  // each hazard is inactive when omitted or null
+  temperature_c?: number | null
+  wind_speed_kmh?: number | null
+  aqi?: number | null
+  preset?: PresetKey | 'custom'
+  climate_stress_test?: boolean
+  thresholds?: Partial<Thresholds>
+  drainage?: { capacity_factor?: number; storage_factor?: number }
+  repair_hours?: { drain?: number; road?: number; power?: number }
+  facility_weights?: Record<string, number>
+}
+
+export type PresetKey = 'heavy_rain' | 'storm' | 'hot_still_day'
+
+export interface Thresholds {
+  road_overflow_m3: number
+  heat_stress_c: number
+  heat_failure_c: number
+  wind_gust_limit_kmh: number
+  debris_capacity_reduction: number
+}
+
+export interface Preset {
+  preset: PresetKey
+  label: string
+  description: string
+  rain_depth_mm: number
+  duration_hours: number
+  temperature_c: number | null
+  wind_speed_kmh: number | null
+  aqi: number | null
+}
+
+export interface Defaults {
+  thresholds: Thresholds
+  repair_hours: { drain: number; road: number; power: number }
 }
 
 export interface Area {
@@ -37,8 +73,12 @@ export interface Asset {
   asset_id: string
   kind: AssetKind
   label: string
+  /** Short label drawn inside the node. */
+  code: string
   x: number
   y: number
+  lat: number | null
+  lon: number | null
   provenance: Provenance
   attributes: { name: string; value: number | string; unit: string | null; provenance: Provenance }[]
 }
@@ -86,6 +126,108 @@ export interface Metric {
   provenance: Provenance
 }
 
+export interface DrainOutput {
+  asset_id: string
+  inflow_m3: number
+  passed_m3: number
+  stored_m3: number
+  overflow_m3: number
+  capacity_m3s: number | null
+  utilisation: number | null
+}
+
+export interface Drainage {
+  runoff_volume_m3: number
+  peak_flow_m3s: number
+  discharged_m3: number
+  stored_m3: number
+  overflow_m3: number
+  mass_balance_residual_m3: number
+  drains: DrainOutput[]
+}
+
+export interface Dependency {
+  source: string
+  destination: string
+  type: 'drain_flow' | 'road_drain' | 'power' | 'access' | 'road' | 'heat' | 'wind'
+  trigger: string
+  effect: string
+  provenance: Provenance
+  assumption: string
+}
+
+export type CascadeEvent = Dependency & { step: Frame['step'] }
+
+export interface Accessibility {
+  facilities: {
+    asset_id: string
+    label: string
+    priority_weight: number
+    road_access: boolean
+    powered: boolean
+    within_capacity: boolean
+    lost: boolean
+  }[]
+  blocked_roads: string[]
+  ambulance_route: {
+    from: string
+    to: string
+    usual_path: string[]
+    path: string[] | null
+    blocked_on_usual_route: string[]
+    provenance: Provenance
+  } | null
+}
+
+export interface Recovery {
+  items: { asset_id: string; kind: 'drain' | 'road' | 'power'; hours: number; provenance: Provenance }[]
+  time_factor: number
+  crew_hours: number
+  longest_hours: number
+}
+
+export interface Strategy {
+  key: 'exact_best' | 'highest_risk_first' | 'cheapest_first'
+  label: string
+  upgrade_ids: string[]
+  cost_inr: number
+  service_loss_baseline: number
+  service_loss_after: number
+  benefit: number
+  benefit_per_lakh_inr: number
+}
+
+export interface ChokePoint {
+  asset_id: string
+  label: string
+  score: number
+  provenance: Provenance
+}
+
+export interface Sides<T> {
+  baseline: T
+  after: T
+}
+
+export interface SensitivityResponse {
+  upgrade_ids: string[]
+  service_loss_after: number
+  strategy_ranking: string[]
+  variations: {
+    parameter: string
+    change_percent: number
+    value: number | null
+    upgrade_ids: string[]
+    service_loss_after: number
+    selection_changed: boolean
+    ranking_changed: boolean
+  }[]
+  variation_percent: number
+  stable: boolean
+  provenance: Provenance
+  note: string
+}
+
 export interface SimulateResponse {
   schema_version: string
   run_id: string
@@ -105,6 +247,29 @@ export interface SimulateResponse {
   }
   after: { upgrade_ids: string[]; frames: Frame[] }
   comparison: Metric[]
+  preset: PresetKey | 'custom'
+  active_hazards: ('rainfall' | 'heat' | 'wind' | 'air_quality')[]
+  inputs: { name: string; value: number | boolean | null; unit: string | null; provenance: Provenance }[]
+  strategies: Strategy[]
+  drainage: Sides<Drainage>
+  affected_assets: Sides<{ asset_id: string; state: string; reasons: string[] }[]>
+  dependencies: Dependency[]
+  cascade_events: Sides<CascadeEvent[]>
+  accessibility: Sides<Accessibility>
+  recovery: Sides<Recovery>
+  choke_points: ChokePoint[]
+  indicators: {
+    air_quality: {
+      aqi: number
+      band: string
+      band_source: string
+      clinic_demand_factor: number
+      repair_time_factor: number
+      clinics: string[]
+    } | null
+  }
+  limitations: string[]
+  validation_status: 'NOT_VALIDATED'
   assumptions: string[]
   warnings: string[]
 }

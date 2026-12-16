@@ -3,7 +3,7 @@
 Branch: `feat/finalize-integration` (not to be merged into `main` without the integration owner).
 
 ## Next step
-Phase 2, task 10: contract v1.1 in the backend (`backend/app`, `contracts/`, `frontend/src/types.ts`), including task 8 (corridor as default dataset).
+Phase 4, task 15: app shell with six-module navigation in `frontend/src` (contract 1.1 is in place).
 
 ## Checklist
 - [x] 1. Baseline test run; skipped engine tests reviewed
@@ -12,14 +12,14 @@ Phase 2, task 10: contract v1.1 in the backend (`backend/app`, `contracts/`, `fr
 - [x] 4. Geospatial tests (20 cases; upgrade catalogue validation added to the loader)
 - [x] 5. Provenance: repo already uses exactly the five classes, so no relabelling; scenario inputs get provenance in task 10
 - [x] 6. Optimiser tests; fixed NaN/infinite inputs; fixed hardened pump failing on power loss
-- [ ] 7. Real optimiser in backend (integration already present; strategies comparison still to add)
-- [ ] 8. Backend runs on the geospatial corridor
-- [ ] 9. Rain + heat tests (engine done; API tests with task 10)
-- [ ] 10. Contract v1.1
-- [ ] 11. Wind (engine and tests done; API/UI to come)
-- [ ] 12. Air quality (engine and tests done; API/UI to come)
-- [ ] 13. Compound presets (engine tests done; API/UI to come)
-- [ ] 14. Repair hours, weights, ambulance route, +20% rain, sensitivity
+- [x] 7. Engine optimiser in the backend, with the three strategies compared
+- [x] 8. Geospatial corridor is the default dataset (older datasets kept)
+- [x] 9. Rain + heat tests (engine and API)
+- [x] 10. Contract v1.1 (schemas, mock, models, types, tests)
+- [x] 11. Wind (engine and API; UI with task 17)
+- [x] 12. Air quality (engine and API; UI with task 17)
+- [x] 13. Compound presets (engine and API; UI with task 17)
+- [x] 14. Repair hours, facility weights, ambulance route, +20% rain, sensitivity (endpoint and script)
 - [ ] 15-20. App shell and modules 1, 2, 3, 5, 6
 - [ ] 21. Limitations panel
 - [ ] 22. Frontend tests and end-to-end smoke test
@@ -39,6 +39,15 @@ Phase 2, task 10: contract v1.1 in the backend (`backend/app`, `contracts/`, `fr
 - Wind: gust strictly above 60 km/h; debris removes 30% of exposed drain capacity. A hardened
   substation or drain ignores wind; road hardening does not clear a fallen tree.
 - AQI bands are CPCB's; the demand and repair multipliers are our assumptions.
+- The saved mock now uses the corridor at 20 mm with a 6,000,000 INR budget, so every number in it
+  differs from the earlier synthetic-corridor example. That is a change of dataset, not of model.
+- Defaults were chosen so choices matter: 20 mm (exact best differs from highest-risk-first);
+  storm preset 25 mm with an 80 km/h gust.
+- In some storms no affordable upgrade helps, because fallen trees are not cleared by any upgrade.
+- Two existing tests were updated, not loosened: `temperature_c` is now a valid field (an
+  out-of-range value is rejected instead), and the engine-failure test patches the new import.
+- On Windows run the frontend tests from a path with an upper-case drive letter, or Vitest
+  loads itself twice.
 - The five skipped engine tests had expectations that no longer matched the test fixture
   (head drain widened, hospital spur moved to D2). They were corrected from the model rules and
   re-enabled. No tests are skipped now.
@@ -55,7 +64,7 @@ Phase 2, task 10: contract v1.1 in the backend (`backend/app`, `contracts/`, `fr
 ## Latest test results
 | Suite | Result |
 |---|---|
-| Backend | 62 passed |
+| Backend | 101 passed |
 | Engine + geospatial | 344 passed, 0 skipped |
 | Frontend | 13 passed, build OK |
 | Browser end-to-end (from before this branch) | 2 passed |

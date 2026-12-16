@@ -53,7 +53,7 @@ def test_ties_break_on_cost_then_name_whatever_the_catalogue_order():
              for order in (CATALOGUE, CATALOGUE[::-1])]
     assert plans[0] == plans[1]
     # two identical-effect upgrades: the cheaper, then the first name, wins
-    none = lambda _graph, _names: 0.0
+    none = lambda _names: 0.0
     free = [sim.Upgrade("b", 5, ()), sim.Upgrade("a", 5, ())]
     assert sim.optimise_upgrades(GRAPH, storm(25), free, 5, none).upgrades == ()
 

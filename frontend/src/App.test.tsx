@@ -81,17 +81,18 @@ describe('App', () => {
 
   it('posts chosen upgrades and blocks a choice over budget', async () => {
     await open()
+    type(/Budget/, '3000000')
     fireEvent.click(screen.getByLabelText('Choose myself'))
-    fireEvent.click(screen.getByLabelText(/Enlarge Drain 1/))
-    fireEvent.click(screen.getByLabelText(/Enlarge Drain 2/))
+    fireEvent.click(screen.getByLabelText(/undersized head drain/))
+    fireEvent.click(screen.getByLabelText(/Sona junction/))
     press()
     expect(screen.getByRole('alert').textContent).toContain('more than the budget')
     expect(posted()).toHaveLength(0)
 
-    fireEvent.click(screen.getByLabelText(/Enlarge Drain 1/))
+    fireEvent.click(screen.getByLabelText(/undersized head drain/))
     press()
     await screen.findByRole('group', { name: 'Replay' })
-    expect(JSON.parse(posted()[0][1].body).upgrade_ids).toEqual(['upgrade_D2'])
+    expect(JSON.parse(posted()[0][1].body).upgrade_ids).toEqual(['UPG-002'])
   })
 
   it('blocks invalid input before calling the backend', async () => {
@@ -145,14 +146,14 @@ describe('App', () => {
 
   it('replays t0 to t3 and lists the impacts', async () => {
     await runDefault()
-    expect(within(before()).getByRole('button', { name: 'School: normal' })).toBeTruthy()
+    expect(within(before()).getByRole('button', { name: 'Clinic: normal' })).toBeTruthy()
 
     fireEvent.click(screen.getByRole('button', { name: /^t3/ }))
 
-    expect(within(before()).getByRole('button', { name: 'School: lost' })).toBeTruthy()
-    expect(within(after()).getByRole('button', { name: 'School: normal' })).toBeTruthy()
+    expect(within(before()).getByRole('button', { name: 'Clinic: lost' })).toBeTruthy()
+    expect(within(after()).getByRole('button', { name: 'Clinic: normal' })).toBeTruthy()
     const impacts = screen.getByRole('region', { name: 'Impacts: Before' })
-    expect(impacts.textContent).toContain('School: lost (unreachable)')
+    expect(impacts.textContent).toContain('Clinic: lost (unreachable)')
   })
 
   it('warns when inputs no longer match the results', async () => {
@@ -163,7 +164,7 @@ describe('App', () => {
 
   it('shows provenance for a selected asset', async () => {
     await runDefault()
-    fireEvent.click(within(before()).getByRole('button', { name: /^Drain 1/ }))
+    fireEvent.click(within(before()).getByRole('button', { name: /^Head drain/ }))
 
     const detail = screen.getByRole('region', { name: 'Asset detail' })
     expect(within(detail).getByText('Synthetic')).toBeTruthy()

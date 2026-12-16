@@ -1,23 +1,25 @@
 """Networks the API can simulate.
 
-This registry is the seam for the geospatial loader: no loader or interface for
-one exists yet. To add the real dataset, register a ``Dataset`` whose
-``build_graph`` returns the loaded NetworkX graph.
-
-The ``engine_fixture_*`` networks are the simulation engine's own test networks,
-imported unchanged. All datasets here are synthetic.
+The first and default one is the corridor from ``geospatial/``. The older
+``synthetic_corridor_01`` and the engine's ``engine_fixture_*`` test networks stay
+available. All datasets here are synthetic.
 """
 
 from __future__ import annotations
 
 import importlib.util
-from dataclasses import dataclass
+import sys
+from dataclasses import dataclass, field
 from typing import Callable, Dict, Tuple
 
 import networkx as nx
 
 from . import corridor
 from .engine import ENGINE_ROOT, cascade_engine, config
+
+sys.path.insert(0, str(ENGINE_ROOT.parent))
+
+from geospatial import loader  # noqa: E402
 
 SYNTHETIC = "SYNTHETIC_ASSET"
 ASSUMED = "USER_ASSUMPTION"
@@ -37,6 +39,12 @@ class Dataset:
     default_rain_mm: float = 25
     default_budget_inr: float = 0
     provenance: str = SYNTHETIC
+    #: id -> short label drawn inside the node
+    codes: Dict[str, str] = field(default_factory=dict)
+
+    def label_of(self, asset_id: str) -> str:
+        entry = self.layout.get(asset_id)
+        return entry[1] if entry else asset_id
 
     def network_block(self) -> dict:
         """Describe the graph in the response contract's shape."""
@@ -47,6 +55,8 @@ class Dataset:
 
         assets = [
             {"asset_id": asset_id, "kind": kind, "label": label, "x": x, "y": y,
+             "code": self.codes.get(asset_id, "" if kind == "entry" else asset_id),
+             "lat": graph.nodes[asset_id].get("lat"), "lon": graph.nodes[asset_id].get("lon"),
              "provenance": self.provenance, "attributes": _attributes(graph, asset_id, kind)}
             for asset_id, (kind, label, x, y) in self.layout.items()
         ]
@@ -82,11 +92,12 @@ def _attributes(graph, node, kind) -> list:
                   ("area_ha", "catchment area", "ha")],
         "power": [("capacity_mw", "capacity", "MW"), ("load_mw", "load", "MW")],
     }.get(kind, [])
-    found = [{"name": name, "value": data[key], "unit": unit, "provenance": ASSUMED}
+    labels = graph.graph.get("provenance", {}).get(node, {})
+    found = [{"name": name, "value": data[key], "unit": unit, "provenance": labels.get(key, ASSUMED)}
              for key, name, unit in fields if key in data]
     if kind == "facility":
         found.append({"name": "priority weight", "value": cascade_engine.facility_priority(graph, node),
-                      "unit": None, "provenance": ASSUMED})
+                      "unit": None, "provenance": labels.get("priority_weight", ASSUMED)})
     return found
 
 
@@ -120,9 +131,53 @@ def _fixture(area_id, label, description, build_graph) -> Dataset:
                    build_graph, _FIXTURE_LAYOUT)
 
 
+def _koramangala() -> Dataset:
+    """The geospatial corridor, drawn with the road spine running left to right."""
+    spine = [("rd_entry_north", "Entry road (north)"), ("rd_sona", "Road at Sona junction"),
+             ("rd_forum", "Road at Forum Mall"), ("rd_5th_block", "Road at 5th Block"),
+             ("rd_80ft_4thblk", "80 Feet Road, 4th Block"), ("rd_stp", "Road at STP")]
+    drains = [("dr_koramangala_head", "Head drain"), ("dr_sona_jn", "Sona junction drain"),
+              ("dr_forum_mall", "Forum Mall drain (pumped)"), ("dr_5th_block", "5th Block drain"),
+              ("dr_80ft_4thblk", "80 Feet Road drain"), ("dr_stp_inlet", "STP inlet drain"),
+              ("dr_outlet", "Outlet drain")]
+    # spur road, its facility, and the spine position it branches from
+    spurs = [("rd_water_spur", "Water station access", "f_water_station", "Water station", 1),
+             ("rd_hospital_spur", "Hospital access", "f_hospital", "Hospital", 2),
+             ("rd_clinic_spur", "Clinic access", "f_clinic", "Clinic", 3),
+             ("rd_school_spur", "School access", "f_school", "School", 4),
+             ("rd_shelter_spur", "Shelter access", "f_shelter", "Shelter", 5)]
+    layout, codes = {}, {}
+
+    def place(asset_id, kind, label, x, y, code):
+        layout[asset_id] = (kind, label, x, y)
+        codes[asset_id] = code
+
+    for i, (asset_id, label) in enumerate(spine):
+        place(asset_id, "road", label, 90 + 140 * i, 230, f"R{i + 1}")
+    for i, (asset_id, label) in enumerate(drains):
+        place(asset_id, "drain", label, 90 + 140 * i, 360, f"D{i + 1}")
+    for road, road_label, facility, facility_label, i in spurs:
+        place(road, "road", road_label, 90 + 140 * i, 140, f"S{i}")
+        place(facility, "facility", facility_label, 90 + 140 * i, 50, facility_label.split()[0])
+    place("pw_koramangala_sub", "power", "Koramangala substation", 370, 470, "P1")
+    place("pw_stp_sub", "power", "STP substation", 650, 470, "P2")
+
+    upgrades = tuple(
+        (item["id"], item["node"], item["description"].rstrip("."), item["cost_inr"])
+        for item in loader.load_upgrades()["upgrades"]
+    )
+    return Dataset(
+        "koramangala_80ft_synthetic", "80 Feet Road, Koramangala (synthetic)",
+        "A real road name on an entirely synthetic network: no surveyed assets or capacities.",
+        "koramangala-80ft-synthetic-0.2", loader.load_corridor, layout, upgrades,
+        default_rain_mm=20, default_budget_inr=6_000_000, codes=codes,
+    )
+
+
 DATASETS: Dict[str, Dataset] = {
     dataset.area_id: dataset
     for dataset in (
+        _koramangala(),
         Dataset(
             corridor.AREA_ID, "Demo corridor (synthetic)",
             "Invented corridor with illustrative upgrade options.",

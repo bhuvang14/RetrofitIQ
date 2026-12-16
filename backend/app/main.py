@@ -15,6 +15,8 @@ from fastapi.responses import JSONResponse
 from .datasets import ASSUMED, DATASETS
 from .engine import MODEL_VERSION
 from .models import SimulateRequest
+from .presets import DEFAULT_REPAIR_HOURS, DEFAULT_THRESHOLDS, PRESETS
+from .sensitivity import run_sensitivity
 from .simulate import ScenarioError, run_simulation
 
 app = FastAPI(title="RetrofitIQ")
@@ -61,7 +63,8 @@ def areas():
             ],
         }
         for d in DATASETS.values()
-    ]}
+    ], "presets": PRESETS,
+        "defaults": {"thresholds": DEFAULT_THRESHOLDS, "repair_hours": DEFAULT_REPAIR_HOURS}}
 
 
 @app.post("/api/simulate")
@@ -72,4 +75,14 @@ def simulate(body: SimulateRequest):
         return _error(422, "INVALID_REQUEST", "The request is not valid.", {exc.field: exc.message})
     except Exception:
         log.exception("simulation failed")  # details stay in the server log
+        return _error(500, "SIMULATION_FAILED", "The simulation failed. Check the server log.")
+
+
+@app.post("/api/sensitivity")
+def sensitivity(body: SimulateRequest):
+    """How much the recommendation depends on assumed thresholds and costs."""
+    try:
+        return run_sensitivity(body.model_dump(exclude_none=True))
+    except Exception:
+        log.exception("sensitivity run failed")
         return _error(500, "SIMULATION_FAILED", "The simulation failed. Check the server log.")

@@ -1,10 +1,10 @@
 {
-  "area_id": "synthetic_corridor_01",
+  "area_id": "koramangala_80ft_synthetic",
   "rainfall": {
-    "rain_depth_mm": 60,
+    "rain_depth_mm": 20,
     "duration_hours": 1,
     "runoff_coefficient": 0.7,
     "source_class": "USER_ASSUMPTION"
   },
-  "budget_inr": 3000000
+  "budget_inr": 6000000
 }
