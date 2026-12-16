@@ -1,5 +1,5 @@
+import { lazy, Suspense } from 'react'
 import CorridorMap from '../components/CorridorMap'
-import AreaSimulation from '../components/AreaSimulation'
 import ProvenanceBadge from '../components/ProvenanceBadge'
 import { number } from '../format'
 import type { Provenance, SimulateResponse } from '../types'
@@ -13,9 +13,20 @@ const LEGEND: [Provenance, string][] = [
   ['MODELLED_OUTPUT', 'Calculated by the model from the inputs above.'],
 ]
 
+// the 3D library is large, so it loads only when the view can be drawn
+const City3D = lazy(() => import('../components/City3D'))
+const CAN_DRAW_3D = typeof WebGL2RenderingContext !== 'undefined'
+
 const TILES = ['service_loss', 'lost_facility_count', 'blocked_road_count', 'overflow_volume_m3']
 
-export default function Dashboard({ result }: { result: SimulateResponse }) {
+interface Props {
+  result: SimulateResponse
+  busy: boolean
+  onScenario: (preset: string | null) => void
+  onUpgrades: (ids: string[] | null) => void
+}
+
+export default function Dashboard({ result, busy, onScenario, onUpgrades }: Props) {
   const name = nameOf(result.network.assets)
   const counts = ['road', 'drain', 'power', 'facility'].map(
     (kind) => [kind, result.network.assets.filter((a) => a.kind === kind).length] as const,
@@ -24,7 +35,11 @@ export default function Dashboard({ result }: { result: SimulateResponse }) {
 
   return (
     <>
-      <AreaSimulation result={result} />
+      {CAN_DRAW_3D && result.request.area_id === 'koramangala_80ft_real' && (
+        <Suspense fallback={<p className="notice" role="status">Loading the 3D view…</p>}>
+          <City3D result={result} busy={busy} onScenario={onScenario} onUpgrades={onUpgrades} />
+        </Suspense>
+      )}
       <h2>Urban Intelligence Dashboard</h2>
       <p>
         Active hazards: <strong>{activeHazards(result)}</strong> <ProvenanceBadge value="USER_ASSUMPTION" /> ·{' '}

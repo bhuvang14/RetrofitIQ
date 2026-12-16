@@ -1,18 +1,23 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { getCatalogue, simulate, SimulateError, USE_MOCK } from './api/simulate'
+import AdaptationOverview from './components/AdaptationOverview'
+import CascadeStages from './components/CascadeStages'
 import Limitations, { bannerText } from './components/Limitations'
 import ProvenanceBadge from './components/ProvenanceBadge'
 import { inr } from './format'
 import Adaptation from './modules/Adaptation'
-import AreaSimulation from './components/AreaSimulation'
 import Copilot from './modules/Copilot'
 import Dashboard from './modules/Dashboard'
 import Dependencies from './modules/Dependencies'
 import Report from './modules/Report'
 import { activeHazards, metric } from './modules/shared'
 import Simulator from './modules/Simulator'
-import { buildRequest, initialForm, type Form } from './scenario'
+import { applyPreset, buildRequest, initialForm, type Form } from './scenario'
 import type { Area, Catalogue, SimulateResponse } from './types'
+
+const City3D = lazy(() => import('./components/City3D'))
+const RiskMap = lazy(() => import('./components/RiskMap'))
+const CAN_DRAW_3D = typeof WebGL2RenderingContext !== 'undefined'
 
 export const MODULES = [
   { id: 'dashboard', label: '1 · Dashboard', accent: 'blue', icon: '◒', summary: 'The corridor at a glance' },
@@ -63,6 +68,7 @@ export default function App() {
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [edited, setEdited] = useState(false)
   const latest = useRef(0)
+  const previous = useRef<SimulateResponse | null>(null)
 
   const run = useCallback(async (next: Form, area: Area, known: Catalogue) => {
     const { request, errors: found } = buildRequest(next, area, known)
@@ -134,14 +140,84 @@ export default function App() {
   }
   const goHome = () => { setRoute('home'); window.location.hash = 'home' }
 
+  // one press from the 3D view: a weather preset, or the ordinary rainfall it opened with
+  const pickScenario = (key: string | null) => {
+    if (!form || !area || !catalogue) return
+    const preset = catalogue.presets.find((p) => p.preset === key)
+    const next = {
+      ...(preset ? applyPreset(form, preset) : { ...initialForm(area, catalogue), budget_inr: form.budget_inr }),
+      manual: false, chosen: [],
+    }
+    setForm(next)
+    void run(next, area, catalogue)
+  }
+
+  const pickUpgrades = (ids: string[] | null) => {
+    if (!form || !area || !catalogue) return
+    const next = { ...form, manual: ids !== null, chosen: ids ?? [] }
+    setForm(next)
+    void run(next, area, catalogue)
+  }
+
+  // the 3D screens stay up, dimmed and marked as updating, while the next run is calculated
+  if (result) previous.current = result
+  const onScreen = result ?? (busy ? previous.current : null)
+  const hasScene = result?.request.area_id === 'koramangala_80ft_real'
+  const picture = (shown: SimulateResponse) => CAN_DRAW_3D && shown.request.area_id === 'koramangala_80ft_real' && (
+    <Suspense fallback={<p className="notice" role="status">Loading the 3D view…</p>}>
+      <City3D result={shown} busy={busy} onScenario={pickScenario} onUpgrades={pickUpgrades} plain />
+    </Suspense>
+  )
+
   const renderModule = (id: ModuleId) => {
-    if (id === 'simulator' && form && catalogue) return <Simulator form={form} catalogue={catalogue} errors={errors} busy={busy} result={result} onChange={change} onRun={submit} />
-    if (id === 'adaptation' && form && area) return <Adaptation area={area} form={form} errors={errors} busy={busy} result={result} onChange={change} onRun={submit} />
+    if (id === 'simulator' && form && catalogue) {
+      return (
+        <>
+          {onScreen && picture(onScreen)}
+          <Simulator form={form} catalogue={catalogue} errors={errors} busy={busy} result={result} onChange={change} onRun={submit} />
+        </>
+      )
+    }
+    if (id === 'adaptation' && form && area) {
+      return (
+        <>
+          {onScreen && <AdaptationOverview result={onScreen} busy={busy} onUpgrades={pickUpgrades} />}
+          <Adaptation area={area} form={form} errors={errors} busy={busy} result={result} onChange={change} onRun={submit} />
+        </>
+      )
+    }
+    if (id === 'dashboard' && onScreen) {
+      return <Dashboard result={onScreen} busy={busy} onScenario={pickScenario} onUpgrades={pickUpgrades} />
+    }
     if (!result) return null
-    if (id === 'dashboard') return <Dashboard result={result} />
-    if (id === 'copilot') return <Copilot key={result.run_id} result={result} />
-    if (id === 'dependencies') return <Dependencies result={result} />
-    if (id === 'report' && area) return <Report key={result.scenario_id} result={result} area={area} />
+    if (id === 'copilot') {
+      return (
+        <div className={CAN_DRAW_3D && hasScene ? 'split' : ''}>
+          {picture(result)}
+          <aside className="assistant" aria-label="Copilot"><Copilot key={result.run_id} result={result} /></aside>
+        </div>
+      )
+    }
+    if (id === 'dependencies') {
+      return (
+        <>
+          <CascadeStages result={result} />
+          <Dependencies result={result} />
+        </>
+      )
+    }
+    if (id === 'report' && area) {
+      return (
+        <>
+          {hasScene && (
+            <Suspense fallback={<p className="notice" role="status">Loading the map…</p>}>
+              <RiskMap result={result} />
+            </Suspense>
+          )}
+          <Report key={result.scenario_id} result={result} area={area} />
+        </>
+      )
+    }
     return null
   }
 
@@ -195,7 +271,6 @@ export default function App() {
 
             {route !== 'home' && <section className="module-stage" aria-label={`${route} workspace`}>
               <div className="stage-glow" aria-hidden="true" />
-              {route !== 'dashboard' && result && <AreaSimulation result={result} compact />}
               <div className={`module-view module-view-${route}`}>{renderModule(route)}</div>
             </section>}
           </>
