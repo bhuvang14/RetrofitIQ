@@ -1,0 +1,48 @@
+{
+  "area_id": "bengaluru_city",
+  "dataset_version": "bengaluru-city-69f9d5bc9c",
+  "feature_counts": {
+    "catchments": 167,
+    "drains": 3786,
+    "roads": 13331,
+    "facilities": 3226,
+    "substations": 187,
+    "tertiary_lines": 5605
+  },
+  "snap_m": 15.0,
+  "assumed_attributes_synthetic_flag": true,
+  "sources": [
+    {
+      "source_id": "osm",
+      "source_url": "https://download.geofabrik.de/asia/india/southern-zone/southern-zone-latest.osm.pbf",
+      "publisher": "OpenStreetMap contributors, extract by Geofabrik",
+      "license": "ODbL 1.0 (attribution required)",
+      "retrieved_at": "2026-12-17",
+      "sha256": "bba1fe1e81dff6415733b684e49370ad176de1c02239fe16537879b3668e56a3"
+    },
+    {
+      "source_id": "swd_primary",
+      "source_url": "https://data.opencity.in/dataset/bengaluru-stormwater-drains-maps",
+      "publisher": "OpenCity (BBMP stormwater drain layers)",
+      "license": "Reported as public domain; confirm on the dataset page",
+      "retrieved_at": "2026-12-17",
+      "sha256": "43063312663ee6080817bda73166ee3cb88e78a37b48869504a8751093388004"
+    },
+    {
+      "source_id": "swd_secondary",
+      "source_url": "https://data.opencity.in/dataset/bengaluru-stormwater-drains-maps",
+      "publisher": "OpenCity (BBMP stormwater drain layers)",
+      "license": "Reported as public domain; confirm on the dataset page",
+      "retrieved_at": "2026-12-17",
+      "sha256": "57bbe5346eb2e482e8e611a2f4a0411468921dfe5c05dbe247c1e6a9a16550c1"
+    },
+    {
+      "source_id": "swd_tertiary",
+      "source_url": "https://data.opencity.in/dataset/bengaluru-stormwater-drains-maps",
+      "publisher": "OpenCity (BBMP stormwater drain layers)",
+      "license": "Reported as public domain; confirm on the dataset page",
+      "retrieved_at": "2026-12-17",
+      "sha256": "6cc55e74b965b4543adb2489c31dbd0160e4af2161323833babfae5c9bb9e2f3"
+    }
+  ]
+}

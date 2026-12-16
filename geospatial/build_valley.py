@@ -143,17 +143,18 @@ def reaches(graph: nx.Graph, outlet) -> tuple:
     names = {v: f"dr_{i:05d}" for i, v in enumerate(sorted(starts), 1)}
     found, reach_of = {}, {}
     for start in sorted(starts):
-        v, length = start, 0.0
+        v, length, path = start, 0.0, [start]
         while True:
             reach_of[v] = names[start]
             down = parent[v]
             length += graph[v][down]["length"]
             v = down
+            path.append(v)
             if v in starts or v == outlet:
                 break
         found[names[start]] = {
             "point": start, "length_m": length, "kind": graph[start][parent[start]]["kind"],
-            "downstream": names.get(v),
+            "downstream": names.get(v), "path": path,
         }
     for name, reach in found.items():
         if reach["downstream"] is None:
