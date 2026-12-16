@@ -367,8 +367,9 @@ def route_drainage(
         own_peak = peak_flow_m3s(hazard.runoff_coefficient, intensity, area_ha)
 
         # a pump drain dies when its power node has failed
-        pumped = not (drain.power_dependency and drain.power_dependency in failed_power_set)
         protect = name in protected_set or _is_protected(network, drain, protected_set)
+        # a hardened pump has backup power, so a dead substation does not stop it
+        pumped = protect or not (drain.power_dependency and drain.power_dependency in failed_power_set)
         explicitly_failed = name in failed_drain_set
 
         capacity_m3s = _effective_capacity(drain, pumped, protect)
