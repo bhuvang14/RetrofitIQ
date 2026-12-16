@@ -82,7 +82,8 @@ None. Merged to `main`. The interface now offers only `koramangala_80ft_real` (m
 - [x] 10. Retry and slow-backend states, 3D fallback, asset list with sources, larger text
 - [x] 11. Qualitative check against public flood reports: too coarse to confirm or refute (`docs/validation.md`)
 - [x] 12. Scaling notes: adding a ward or hazard, and calibration data needed (`docs/architecture.md`)
-- [ ] 13. to 16. Not started
+- [x] 13. Deployment configuration and `docs/DEPLOY.md`; production build checked locally, not deployed
+- [ ] 14. to 16. Not started
 
 ## Latest test results
 | Suite | Result |
