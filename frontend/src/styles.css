@@ -29,7 +29,7 @@ button:disabled { opacity: .5; }
 .node.state-lost :is(rect, circle, polygon) { fill: #ffd7d5; stroke: #cf222e; }
 .node.state-blocked :is(rect, circle, polygon) { fill: #cf222e; stroke: #82071e; }
 .node.selected :is(rect, circle, polygon), .node:focus-visible :is(rect, circle, polygon) { stroke-width: 6; }
-.node text { text-anchor: middle; font-size: 14px; pointer-events: none; fill: #17212b; }
+.node text { text-anchor: middle; font-size: 19px; pointer-events: none; fill: #17212b; }
 .node.state-blocked .node-id { fill: #fff; }
 .node text.node-state { font-weight: 700; paint-order: stroke; stroke: #fff; stroke-width: 4px; }
 .legend { font-size: .85rem; }
@@ -69,7 +69,13 @@ nav.modules a[aria-current='page'] { background: #1f6feb; border-color: #1f6feb;
 .check { display: flex; gap: 6px; align-items: center; font-size: .9rem; }
 .actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 10px; }
 .map svg { width: 100%; height: auto; max-height: 620px; background: #eef2f5; border-radius: 6px; }
-.map text { font-size: 11px; fill: #17212b; }
+.map text { font-size: 11px; fill: #17212b; paint-order: stroke; stroke: #eef2f5; stroke-width: 3px; }
+/* on a phone, scroll the diagrams sideways instead of shrinking their text */
+@media (max-width: 500px) {
+  .corridor, .map { overflow-x: auto; }
+  .corridor svg { min-width: 640px; }
+  .map svg { min-width: 520px; }
+}
 .scroll { overflow-x: auto; }
 tr.fired td { background: #fff3cd; }
 .limitations { border: 1px solid #9a6700; background: #fff8e1; border-radius: 8px; padding: 8px 14px; margin-bottom: 12px; font-size: .9rem; }
