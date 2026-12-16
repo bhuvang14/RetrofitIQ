@@ -150,9 +150,11 @@ def test_no_probability_fields_are_produced():
 def test_asset_states_are_always_one_of_three():
     for factory in (base_graph, graph_with_empty_roads, graph_with_power_failure):
         result = evaluate(factory(), STORM)
-        for state in list(result.drain_states.values()) + list(result.road_states.values()) + list(
-            result.power_states.values()
-        ) + list(result.facility_states.values()):
+        for state in (
+            list(result.drain_states.values())
+            + list(result.power_states.values())
+            + list(result.facility_states.values())
+        ):
             assert state in hazard_model.ASSET_STATES
 
 
@@ -160,5 +162,6 @@ def test_identical_inputs_give_identical_numbers_not_just_identical_labels():
     first = evaluate(base_graph(), STORM)
     second = evaluate(base_graph(), STORM)
     assert first.drain_utilisation == second.drain_utilisation
-    assert first.road_flood_depth_m == second.road_flood_depth_m
+    assert first.drain_overflow_m3 == second.drain_overflow_m3
+    assert first.blocked_roads == second.blocked_roads
     assert first.lost_priority_weight == second.lost_priority_weight

@@ -9,7 +9,7 @@ Six functional nodes:
     hospital  critical service (priority 10), powered by P1, road spur R4
     clinic    critical service (priority 8),  powered by P1, road spur R3
 
-Layout (water flows D1 -> D2 -> D3; each drain floods the road above it)::
+Layout (water flows D1 -> D2 -> D3; each road is linked to the drain above it)::
 
     entry -> R1 -- R2 -- R4 --> hospital
                     |
@@ -17,10 +17,10 @@ Layout (water flows D1 -> D2 -> D3; each drain floods the road above it)::
 
     D1 -> R1,  D2 -> R2,  D3 -> R3 and R4
 
-``base_graph`` is the healthy case: the clinic loses its road access
-deterministically (R3 is flooded beyond the config threshold) while the
-hospital stays reachable.  ``graph_with_empty_roads`` trades drain storage for a
-fully blocked road network so the cascade reaches both facilities.
+``base_graph`` is the healthy case: only the undersized head drain D1 spills,
+and not enough of it to close R1, so no facility is cut off.
+``graph_with_empty_roads`` trades drain storage for a blocked outlet, so D3
+spills onto R3 and R4 and the cascade reaches a facility.
 """
 
 import networkx as nx
@@ -45,22 +45,11 @@ D3_CAPACITY_M3S = 5.0
 D3_STORAGE_M3 = 0.0
 D3_AREA_HA = 0.0
 
-# assumed: 100 m of road, 5 m wide -> 500 m2 of flooded surface per road.  The
-# pavement sits 0.30 m below the kerb, so anything that stands on it closes the
-# road, and 0.05 m of spread water is already "stressed".
-ROAD_LENGTH_M = 100.0
-ROAD_WIDTH_M = 5.0
-ROAD_AREA_M2 = ROAD_LENGTH_M * ROAD_WIDTH_M
-
-# assumed: water standing on the pavement above this depth is "stressed"; the
-# config threshold is what actually closes the road.
-ROAD_WET_DEPTH_M = 0.05
-
 TOTAL_PRIORITY_WEIGHT = 18.0  # hospital 10 + clinic 8
 
 
 def base_graph() -> nx.Graph:
-    """Healthy network: one stressed road, no blocked road, no facility loss."""
+    """Healthy network: no blocked road, no facility loss."""
     graph = nx.Graph()
 
     # --- drainage layer -------------------------------------------------
@@ -96,13 +85,12 @@ def base_graph() -> nx.Graph:
     graph.add_node("P1", layer="power", capacity_mw=8.0, load_mw=4.0)
 
     # --- road layer -----------------------------------------------------
-    # R1 sits under D1, so D1's overflow pools on it.  R3/R4 sit under the
-    # outlet D3, and D3 would also carry whatever the mid-chain drain D2 spills
-    # onto the same surface, so D2 is named as a second contributor.
-    graph.add_node("R1", layer="road", length_m=ROAD_LENGTH_M, drain="D1")
-    graph.add_node("R2", layer="road", length_m=ROAD_LENGTH_M, drain="D2")
-    graph.add_node("R3", layer="road", length_m=ROAD_LENGTH_M, drain="D3", tertiary_drain=["D2"])
-    graph.add_node("R4", layer="road", length_m=ROAD_LENGTH_M, drain="D3", tertiary_drain=["D2"])
+    # each road is blocked when the overflow of the drain it is linked to
+    # reaches config.ROAD_OVERFLOW_THRESHOLD_M3
+    graph.add_node("R1", layer="road", drain="D1")
+    graph.add_node("R2", layer="road", drain="D2")
+    graph.add_node("R3", layer="road", drain="D3")
+    graph.add_node("R4", layer="road", drain="D3")
 
     graph.add_edge("R1", "R2", kind="road", entry=True)
     graph.add_edge("R2", "R4", kind="road")
@@ -141,11 +129,8 @@ def graph_with_empty_roads() -> nx.Graph:
 
 
 def graph_with_a_blocked_road() -> nx.Graph:
-    """Variant where stored water all spills at once, closing the road over D1."""
-    graph = graph_with_empty_roads()
-    for road in ("R1", "R3", "R4"):
-        graph.nodes[road]["area_m2"] = 150.0  # a narrow surface pools deep
-    return graph
+    """Variant where the storm is large enough to close the road over D1 too."""
+    return graph_with_empty_roads()
 
 
 def graph_with_power_failure() -> nx.Graph:

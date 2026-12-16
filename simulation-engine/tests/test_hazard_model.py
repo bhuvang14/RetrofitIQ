@@ -219,22 +219,18 @@ def test_adapter_defaults_capacity_and_storage_when_absent():
     assert network.drains["D2"].storage_m3 == config.DEFAULT_DRAIN_STORAGE_M3
 
 
-def test_road_and_power_states_use_the_config_thresholds():
+def test_road_blocking_uses_the_config_overflow_threshold():
     network = hazard_model.network_from_graph(base_graph())
     result = route_drainage(network, Hazard(rain_depth_mm=25.0))
-    depths = hazard_model.road_flood_depths(network, result)
-    states = hazard_model.road_states(network, result)
+    blocked = hazard_model.blocked_roads(network, result)
 
-    assert set(states) == {"R1", "R2", "R3", "R4"}
-    # R1 floods: 17 m3 of D1 overflow over 800 m2 of road = 0.021 m
-    assert depths["R1"] == pytest.approx(D1_STORAGE_M3 and 17.0 / 800.0)
-    for road, depth in depths.items():
-        if depth >= config.ROAD_FLOOD_DEPTH_THRESHOLD_M:
-            assert states[road] == STATE_FAILED
-        elif depth > 0:
-            assert states[road] == STATE_STRESSED
-        else:
-            assert states[road] == STATE_NORMAL
+    # R1 takes exactly D1's 17 m3 of overflow, which is under the 30 m3 threshold
+    assert hazard_model.road_overflow_volume(network, result, "R1") == pytest.approx(17.0)
+    assert D1_STORAGE_M3 == 50.0
+    assert blocked == set()
+    for road in network.road_drain_links:
+        overflow = hazard_model.road_overflow_volume(network, result, road)
+        assert (road in blocked) == (overflow >= config.ROAD_OVERFLOW_THRESHOLD_M3)
 
 
 def test_default_capacity_constants_are_the_assumed_ones():

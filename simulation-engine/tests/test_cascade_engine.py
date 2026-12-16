@@ -19,8 +19,6 @@ from src.cascade_engine import (
 from src.hazard_model import STATE_FAILED, STATE_NORMAL, STATE_STRESSED, Hazard
 
 from tests.network_fixture import (
-    ROAD_AREA_M2,
-    ROAD_KERB_DEPTH_M,
     TOTAL_PRIORITY_WEIGHT,
     base_graph,
     graph_with_empty_roads,
@@ -29,10 +27,9 @@ from tests.network_fixture import (
 
 STORM = Hazard(rain_depth_mm=25.0)
 
-# rain -> D1 loses 175 - 108 - 50 = 17 m3 down R1; the pavement spreads 0.07 m
-# of it, so 0.02125 m stands on R1.
+# rain -> D1 loses 175 - 108 - 50 = 17 m3, which stays under the road-blocking
+# overflow threshold, so R1 stays open in the base graph.
 R1_OVERFLOW_M3 = 17.0
-R1_FLOOD_DEPTH_M = (0.07 * ROAD_AREA_M2 + R1_OVERFLOW_M3) / ROAD_AREA_M2
 
 
 # ---------------------------------------------------------------------------
@@ -62,9 +59,11 @@ def test_routing_is_upstream_to_downstream():
 def test_direct_stress_classifies_every_asset():
     result = evaluate(base_graph(), STORM)
     assert set(result.drain_states) == {"D1", "D2", "D3"}
-    assert set(result.road_states) == {"R1", "R2", "R3", "R4"}
     assert result.power_states["P1"] == STATE_NORMAL
     assert set(result.facility_states) == {"hospital", "clinic"}
+    # the overflow threshold is what closes a road, and R1 stays under it
+    assert result.blocked_roads == set()
+    assert config.ROAD_OVERFLOW_THRESHOLD_M3 == 30.0
 
 
 def test_healthy_network_baseline_loses_nothing():
@@ -91,10 +90,12 @@ def test_cascade_rain_overflow_blocks_a_road_and_cuts_off_a_clinic():
     # ... and neither can the throttled outlet
     assert result.drain_overflow_m3["D3"] == pytest.approx(108.0)
 
-    # 2. t2: the overflow spreads over R3 and passes the config threshold
-    assert result.road_flood_depth_m["R3"] > ROAD_KERB_DEPTH_M
-    assert result.road_flood_depth_m["R3"] >= config.ROAD_FLOOD_DEPTH_THRESHOLD_M
-    assert result.road_states["R3"] == STATE_FAILED
+    # 2. t2: the linked drain spills more than the config threshold
+    network = hazard_model.network_from_graph(graph)
+    routed = hazard_model.route_drainage(network, STORM)
+    assert hazard_model.road_overflow_volume(network, routed, "R3") >= config.ROAD_OVERFLOW_THRESHOLD_M3
+    assert "R3" in result.blocked_roads
+    assert "R1" in result.blocked_roads
 
     # 3. t3: the clinic hangs off R3, so it has no road path from the entry
     assert "R3" not in result.reachable_nodes
@@ -121,11 +122,15 @@ def test_cascade_reachability_is_computed_from_the_entry_node():
 
 
 def test_blocking_the_hospital_spur_reaches_the_hospital_too():
+    # a smaller storm keeps the head drain under its own threshold, so R1 stays
+    # open while the still-throttled outlet spills over threshold onto R3 and R4
     graph = graph_with_empty_roads()
-    graph.nodes["R4"]["area_m2"] = 60.0  # a much smaller surface pools deeper
-    result = evaluate(graph, STORM)
+    result = evaluate(graph, Hazard(rain_depth_mm=10.0))
 
+    assert result.drain_overflow_m3.get("D1", 0.0) == 0.0
+    assert "R1" not in result.blocked_roads
     assert "R4" in result.blocked_roads
+    assert "R3" in result.blocked_roads
     assert result.unreachable_facilities == {"hospital", "clinic"}
     assert result.service_loss == pytest.approx(TOTAL_PRIORITY_WEIGHT)
 

@@ -209,12 +209,6 @@ class Network:
     road_drain_links: Dict[str, str] = field(default_factory=dict)
     #: power node name -> set of pump drain names it feeds
     pump_power_links: Dict[str, List[str]] = field(default_factory=dict)
-    #: road edge/segment id -> length in metres
-    road_lengths_m: Dict[str, float] = field(default_factory=dict)
-    #: road edge/segment id -> surface area in m2
-    road_areas_m2: Dict[str, float] = field(default_factory=dict)
-    #: roads whose flooding also depends on what the next drain downstream spilt
-    road_tertiary_drains: Dict[str, List[str]] = field(default_factory=dict)
     #: facility name -> road node it is reached from
     facility_access: Dict[str, str] = field(default_factory=dict)
     #: facility name -> drain name its site drains to
@@ -442,86 +436,17 @@ def route_drainage(
     return result
 
 
-def spill_volume_on_road(network: Network, hazard_result: HazardResult, road: str) -> float:
-    """Volume of drain overflow landing on a road, in m3.
+def road_overflow_volume(network: Network, hazard_result: HazardResult, road: str) -> float:
+    """Overflow volume of the drain linked to a road, in m3.
 
-    The road is fed by the drain it is linked to and, when the catalogue names
-    further drains (``road_tertiary_drains``), by those as well.  Splitting the
-    volume between all of them keeps water from being counted twice when a
-    drain spills onto a surface another drain has already flooded.
+    A road is fed by exactly the drain it is linked to; a road with no drain
+    link collects nothing.  The volume is the drain's own overflow, with no
+    surface-area or depth conversion applied.
     """
-    primary = network.road_drain_links.get(road)
-    if primary is None:
+    drain_name = network.road_drain_links.get(road)
+    if drain_name is None or drain_name not in hazard_result.drains:
         return 0.0
-
-    secondaries = network.road_tertiary_drains.get(road)
-    contributors = [primary] + [name for name in (secondaries or []) if name in network.drains]
-    if not contributors:
-        return 0.0
-    share = 1.0 / len(contributors)
-    return sum(
-        share * hazard_result.drains[name].overflow_m3
-        for name in contributors
-        if name in hazard_result.drains
-    )
-
-
-def road_flood_depths(
-    network: Network,
-    hazard_result: HazardResult,
-    upgrades: Sequence[str] = (),
-) -> Dict[str, float]:
-    """Standing-water depth in metres above the road surface, per road.
-
-    Only the water that the linked drains actually spill counts; a road whose
-    drains stay within capacity stays dry (depth 0.0).
-    """
-    upgrade_set = set(upgrades)
-    depths: Dict[str, float] = {}
-    for road in sorted(network.road_drain_links):
-        drain_name = network.road_drain_links[road]
-        if drain_name not in hazard_result.drains:
-            continue
-        upgrade_name = network.infrastructure_upgrades.get(road)
-        if upgrade_name and upgrade_name in upgrade_set:
-            depths[road] = 0.0
-            continue
-        depths[road] = spill_volume_on_road(network, hazard_result, road) / road_surface_area(network, road)
-    return depths
-
-
-def road_surface_area(network: Network, road: str) -> float:
-    """Flooded surface of a road in m2: explicit area, else length x width."""
-    area = network.road_areas_m2.get(road) or 0.0
-    if area > 0:
-        return area
-    length = network.road_lengths_m.get(road, 0.0)
-    if length > 0:
-        return length * config.DEFAULT_ROAD_WIDTH_M
-    return config.DEFAULT_ROAD_AREA_M2
-
-
-def road_states(
-    network: Network,
-    hazard_result: HazardResult,
-    upgrades: Sequence[str] = (),
-) -> Dict[str, str]:
-    """Deterministic state per road, driven by flood depth over the threshold.
-
-    Roads the model knows nothing about (no drain link) are not reported at
-    all, so an unmapped surface is never silently treated as passable.
-    """
-    depths = road_flood_depths(network, hazard_result, upgrades)
-    states: Dict[str, str] = {}
-    for road in sorted(depths):
-        depth = depths[road]
-        if depth >= config.ROAD_FLOOD_DEPTH_THRESHOLD_M - _EPS:
-            states[road] = STATE_FAILED
-        elif depth > 0.0:
-            states[road] = STATE_STRESSED
-        else:
-            states[road] = STATE_NORMAL
-    return states
+    return hazard_result.drains[drain_name].overflow_m3
 
 
 def blocked_roads(
@@ -529,8 +454,24 @@ def blocked_roads(
     hazard_result: HazardResult,
     upgrades: Sequence[str] = (),
 ) -> set:
-    """Roads whose flood depth passes the impassability threshold."""
-    return {r for r, s in road_states(network, hazard_result, upgrades).items() if s == STATE_FAILED}
+    """Roads whose linked drain spills more than the overflow threshold.
+
+    An upgraded road is never blocked.  Roads the model knows nothing about
+    (no drain link) are not reported at all, so an unmapped surface is never
+    silently treated as passable.
+    """
+    upgrade_set = set(upgrades)
+    blocked = set()
+    for road in sorted(network.road_drain_links):
+        drain_name = network.road_drain_links[road]
+        if drain_name not in hazard_result.drains:
+            continue
+        upgrade_name = network.infrastructure_upgrades.get(road)
+        if upgrade_name and upgrade_name in upgrade_set:
+            continue
+        if road_overflow_volume(network, hazard_result, road) >= config.ROAD_OVERFLOW_THRESHOLD_M3 - _EPS:
+            blocked.add(road)
+    return blocked
 
 
 def power_nodes_in_use(network: Network) -> set:
@@ -618,9 +559,6 @@ def network_from_graph(graph: Any) -> Network:
     drains: Dict[str, Drain] = {}
     road_drain_links: Dict[str, str] = {}
     pump_power_links: Dict[str, List[str]] = {}
-    road_lengths_m: Dict[str, float] = {}
-    road_areas_m2: Dict[str, float] = {}
-    road_tertiary_drains: Dict[str, List[str]] = {}
     facility_access: Dict[str, str] = {}
     facility_drains: Dict[str, str] = {}
     drain_upgrades: Dict[str, str] = {}
@@ -649,8 +587,6 @@ def network_from_graph(graph: Any) -> Network:
             if drains[node].power_dependency:
                 pump_power_links.setdefault(drains[node].power_dependency, []).append(node)
         elif layer == config.LAYER_ROAD:
-            road_lengths_m[node] = float(data.get("length_m", 0.0))
-            road_areas_m2[node] = float(data.get("area_m2", 0.0))
             if data.get(config.DRAIN_LINK_ATTRIBUTE):
                 road_drain_links[node] = data[config.DRAIN_LINK_ATTRIBUTE]
         else:
@@ -661,18 +597,8 @@ def network_from_graph(graph: Any) -> Network:
                     facility_drains[node] = data[config.DRAIN_LINK_ATTRIBUTE]
         if data.get(config.UPGRADE_ATTRIBUTE):
             infrastructure_upgrades.setdefault(node, data[config.UPGRADE_ATTRIBUTE])
-        if data.get("tertiary_drain"):
-            primary = data.get(config.DRAIN_LINK_ATTRIBUTE)
-            tertiary = data["tertiary_drain"]
-            road_tertiary_drains[node] = (
-                list(tertiary) if isinstance(tertiary, (list, tuple, set)) else [tertiary]
-            )
-            if primary:
-                road_drain_links.setdefault(node, primary)
-        elif data.get(config.DRAIN_LINK_ATTRIBUTE):
-            extra = data.get("feeds_road")
-            if extra:
-                road_tertiary_drains.setdefault(extra, []).append(node)
+        if layer == config.LAYER_ROAD and data.get(config.DRAIN_LINK_ATTRIBUTE):
+            road_drain_links.setdefault(node, data[config.DRAIN_LINK_ATTRIBUTE])
 
     node_layer = {node: data.get(config.LAYER_ATTRIBUTE) for node, data in graph.nodes(data=True)}
 
@@ -699,8 +625,6 @@ def network_from_graph(graph: Any) -> Network:
             else:  # fall back to the declared order for graphs without layers
                 road, drain_name = source, data.get(config.DRAIN_LINK_ATTRIBUTE) or target
             road_drain_links.setdefault(road, drain_name)
-            road_lengths_m.setdefault(road, float(data.get("length_m", 0.0)))
-            road_areas_m2.setdefault(road, float(data.get("area_m2", 0.0)))
         elif kind == "power" or (data.get(config.POWER_LINK_ATTRIBUTE) and kind is None):
             if _is_power(source):
                 power_name, dependent = source, target
@@ -728,9 +652,6 @@ def network_from_graph(graph: Any) -> Network:
         drains=drains,
         road_drain_links=road_drain_links,
         pump_power_links=pump_power_links,
-        road_lengths_m=road_lengths_m,
-        road_areas_m2=road_areas_m2,
-        road_tertiary_drains=road_tertiary_drains,
         facility_access=facility_access,
         facility_drains=facility_drains,
         entry_node=entry_node or (config.DEFAULT_ENTRY_NODE if graph.has_node(config.DEFAULT_ENTRY_NODE) else None),
@@ -778,8 +699,7 @@ __all__ = [
     "network_from_graph",
     "peak_flow_m3s",
     "power_states",
-    "road_flood_depths",
-    "road_states",
+    "road_overflow_volume",
     "route_drainage",
     "runoff_volume_m3",
     "topological_drain_order",

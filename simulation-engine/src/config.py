@@ -66,18 +66,10 @@ ASSET_STRESS_UTILISATION = 0.80
 # assumed: a component whose utilisation reaches this ratio becomes "failed".
 ASSET_FAILURE_UTILISATION = 1.00
 
-# assumed: depth of standing water on a road, in metres, above which the road
-# is impassable.  Comes from the linked drain node's overflow volume spread
-# over the road's surface area.
-ROAD_FLOOD_DEPTH_THRESHOLD_M = 0.30
-
-# assumed: road surface area in m2 used when a road carries no explicit
-# area_m2 attribute and no positive length_m attribute.
-DEFAULT_ROAD_AREA_M2 = 2000.0
-
-# assumed: effective width in metres used to turn a road's length_m into a
-# surface area when area_m2 is absent.
-DEFAULT_ROAD_WIDTH_M = 8.0
+# assumed: overflow volume, in m3, that a drain may spill onto a linked road
+# before that road is impassable.  A road is blocked when the overflow of the
+# drain it is linked to reaches this volume.
+ROAD_OVERFLOW_THRESHOLD_M3 = 30.0
 
 # ---------------------------------------------------------------------------
 # Facilities and service loss

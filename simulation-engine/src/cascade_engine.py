@@ -82,8 +82,6 @@ class CascadeResult:
     drain_overflow_m3: Dict[str, float] = field(default_factory=dict)
     drain_states: Dict[str, str] = field(default_factory=dict)
 
-    road_flood_depth_m: Dict[str, float] = field(default_factory=dict)
-    road_states: Dict[str, str] = field(default_factory=dict)
     blocked_roads: Set[str] = field(default_factory=set)
     reachable_nodes: Set[str] = field(default_factory=set)
 
@@ -115,8 +113,6 @@ class CascadeResult:
             "drain_utilisation": self.drain_utilisation,
             "drain_overflow_m3": self.drain_overflow_m3,
             "drain_states": self.drain_states,
-            "road_flood_depth_m": self.road_flood_depth_m,
-            "road_states": self.road_states,
             "blocked_roads": sorted(self.blocked_roads),
             "reachable_nodes": sorted(self.reachable_nodes),
             "power_states": self.power_states,
@@ -286,9 +282,6 @@ def _step_t1(network: Network, hazard: Hazard, context: Dict[str, Any]) -> Dict[
     )
     context["hazard_result"] = hazard_result
 
-    road_depths = hazard_model.road_flood_depths(network, hazard_result, upgrades)
-    roads = hazard_model.road_states(network, hazard_result, upgrades)
-
     power = power_states_with_offline_voltage(network, upgrades)
     for node in sorted(context.get("failed_power") or (), key=str):
         power[node] = STATE_FAILED
@@ -314,8 +307,6 @@ def _step_t1(network: Network, hazard: Hazard, context: Dict[str, Any]) -> Dict[
         "drain_states": dict(hazard_result.asset_states),
         "overflow_m3": hazard_result.overflow_by_drain(),
         "mass_balance_residual_m3": hazard_result.mass_balance_residual_m3,
-        "road_states": dict(roads),
-        "road_flood_depth_m": dict(road_depths),
         "power_states": dict(power),
         "failed_power_nodes": sorted(failed_power),
         "stopped_pumps": stopped_pumps,
@@ -401,7 +392,6 @@ def _step_t2(network: Network, hazard: Hazard, context: Dict[str, Any]) -> Dict[
 
     return {
         "blocked_roads": sorted(blocked),
-        "road_states": dict(hazard_model.road_states(network, hazard_result, upgrades)),
         "unpowered_facilities": sorted(unpowered),
         "unreachable_facilities": sorted(unreachable),
         "over_capacity_facilities": sorted(over_capacity),
@@ -540,8 +530,6 @@ def evaluate(network: Any, hazard: Hazard, upgrades: Optional[Iterable[str]] = N
         drain_utilisation={n: d.utilisation for n, d in context["hazard_result"].drains.items()},
         drain_overflow_m3=context["hazard_result"].overflow_by_drain(),
         drain_states=dict(context["hazard_result"].asset_states),
-        road_flood_depth_m=steps[T1_DIRECT_STRESS]["road_flood_depth_m"],
-        road_states=steps[T1_DIRECT_STRESS]["road_states"],
         blocked_roads=set(context.get("blocked_roads") or ()),
         reachable_nodes=set(context.get("reachable_nodes") or ()),
         power_states=steps[T1_DIRECT_STRESS]["power_states"],
