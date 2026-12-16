@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/retrofit-iq/contracts/simulate-request.schema.json",
+  "title": "POST /api/simulate request",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["area_id", "rainfall", "budget_inr"],
+  "properties": {
+    "area_id": { "type": "string", "minLength": 1 },
+    "rainfall": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["rain_depth_mm", "duration_hours", "source_class"],
+      "properties": {
+        "rain_depth_mm": { "type": "number", "minimum": 0, "maximum": 500, "description": "Total depth of a constant-intensity event, mm." },
+        "duration_hours": { "type": "number", "exclusiveMinimum": 0, "maximum": 24, "description": "Event duration, hours." },
+        "runoff_coefficient": { "type": "number", "minimum": 0, "maximum": 1, "description": "Dimensionless. Engine default applies when omitted." },
+        "source_class": { "const": "USER_ASSUMPTION" }
+      }
+    },
+    "budget_inr": { "type": "number", "minimum": 0, "description": "Adaptation budget, Indian rupees." }
+  }
+}

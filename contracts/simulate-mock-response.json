@@ -1,0 +1,928 @@
+{
+  "schema_version": "1.0.0",
+  "run_id": "run_mock_001",
+  "scenario_id": "scenario_mock_001",
+  "status": "COMPLETED",
+  "model_version": "cascade_engine-unversioned",
+  "dataset_version": "synthetic-corridor-0.1",
+  "request": {
+    "area_id": "synthetic_corridor_01",
+    "rainfall": {
+      "rain_depth_mm": 60,
+      "duration_hours": 1,
+      "runoff_coefficient": 0.7,
+      "source_class": "USER_ASSUMPTION"
+    },
+    "budget_inr": 3000000
+  },
+  "network": {
+    "layout": "SCHEMATIC",
+    "assets": [
+      {
+        "asset_id": "entry",
+        "kind": "entry",
+        "label": "Corridor entry",
+        "x": 60,
+        "y": 210,
+        "provenance": "SYNTHETIC_ASSET",
+        "attributes": []
+      },
+      {
+        "asset_id": "R1",
+        "kind": "road",
+        "label": "Road segment 1",
+        "x": 200,
+        "y": 210,
+        "provenance": "SYNTHETIC_ASSET",
+        "attributes": []
+      },
+      {
+        "asset_id": "R2",
+        "kind": "road",
+        "label": "Road segment 2",
+        "x": 360,
+        "y": 210,
+        "provenance": "SYNTHETIC_ASSET",
+        "attributes": []
+      },
+      {
+        "asset_id": "R3",
+        "kind": "road",
+        "label": "Road segment 3",
+        "x": 520,
+        "y": 210,
+        "provenance": "SYNTHETIC_ASSET",
+        "attributes": []
+      },
+      {
+        "asset_id": "R4",
+        "kind": "road",
+        "label": "Road segment 4",
+        "x": 680,
+        "y": 210,
+        "provenance": "SYNTHETIC_ASSET",
+        "attributes": []
+      },
+      {
+        "asset_id": "clinic",
+        "kind": "facility",
+        "label": "Clinic",
+        "x": 360,
+        "y": 90,
+        "provenance": "SYNTHETIC_ASSET",
+        "attributes": [
+          {
+            "name": "priority weight",
+            "value": 8.0,
+            "unit": null,
+            "provenance": "USER_ASSUMPTION"
+          }
+        ]
+      },
+      {
+        "asset_id": "school",
+        "kind": "facility",
+        "label": "School",
+        "x": 520,
+        "y": 90,
+        "provenance": "SYNTHETIC_ASSET",
+        "attributes": [
+          {
+            "name": "priority weight",
+            "value": 6.0,
+            "unit": null,
+            "provenance": "USER_ASSUMPTION"
+          }
+        ]
+      },
+      {
+        "asset_id": "hospital",
+        "kind": "facility",
+        "label": "Hospital",
+        "x": 820,
+        "y": 210,
+        "provenance": "SYNTHETIC_ASSET",
+        "attributes": [
+          {
+            "name": "priority weight",
+            "value": 10.0,
+            "unit": null,
+            "provenance": "USER_ASSUMPTION"
+          }
+        ]
+      },
+      {
+        "asset_id": "D1",
+        "kind": "drain",
+        "label": "Drain 1 (head)",
+        "x": 680,
+        "y": 330,
+        "provenance": "SYNTHETIC_ASSET",
+        "attributes": [
+          {
+            "name": "capacity",
+            "value": 0.25,
+            "unit": "m3/s",
+            "provenance": "USER_ASSUMPTION"
+          },
+          {
+            "name": "storage",
+            "value": 100.0,
+            "unit": "m3",
+            "provenance": "USER_ASSUMPTION"
+          },
+          {
+            "name": "catchment area",
+            "value": 3.0,
+            "unit": "ha",
+            "provenance": "USER_ASSUMPTION"
+          }
+        ]
+      },
+      {
+        "asset_id": "D2",
+        "kind": "drain",
+        "label": "Drain 2",
+        "x": 520,
+        "y": 330,
+        "provenance": "SYNTHETIC_ASSET",
+        "attributes": [
+          {
+            "name": "capacity",
+            "value": 0.4,
+            "unit": "m3/s",
+            "provenance": "USER_ASSUMPTION"
+          },
+          {
+            "name": "storage",
+            "value": 100.0,
+            "unit": "m3",
+            "provenance": "USER_ASSUMPTION"
+          },
+          {
+            "name": "catchment area",
+            "value": 2.0,
+            "unit": "ha",
+            "provenance": "USER_ASSUMPTION"
+          }
+        ]
+      },
+      {
+        "asset_id": "D3",
+        "kind": "drain",
+        "label": "Drain 3 (pumped outlet)",
+        "x": 280,
+        "y": 330,
+        "provenance": "SYNTHETIC_ASSET",
+        "attributes": [
+          {
+            "name": "capacity",
+            "value": 0.4,
+            "unit": "m3/s",
+            "provenance": "USER_ASSUMPTION"
+          },
+          {
+            "name": "storage",
+            "value": 100.0,
+            "unit": "m3",
+            "provenance": "USER_ASSUMPTION"
+          },
+          {
+            "name": "catchment area",
+            "value": 1.0,
+            "unit": "ha",
+            "provenance": "USER_ASSUMPTION"
+          }
+        ]
+      },
+      {
+        "asset_id": "SS1",
+        "kind": "power",
+        "label": "Substation",
+        "x": 200,
+        "y": 90,
+        "provenance": "SYNTHETIC_ASSET",
+        "attributes": []
+      }
+    ],
+    "links": [
+      {
+        "from": "entry",
+        "to": "R1",
+        "kind": "road",
+        "provenance": "SYNTHETIC_ASSET"
+      },
+      {
+        "from": "R1",
+        "to": "R2",
+        "kind": "road",
+        "provenance": "SYNTHETIC_ASSET"
+      },
+      {
+        "from": "R2",
+        "to": "R3",
+        "kind": "road",
+        "provenance": "SYNTHETIC_ASSET"
+      },
+      {
+        "from": "R3",
+        "to": "R4",
+        "kind": "road",
+        "provenance": "SYNTHETIC_ASSET"
+      },
+      {
+        "from": "R2",
+        "to": "clinic",
+        "kind": "access",
+        "provenance": "SYNTHETIC_ASSET"
+      },
+      {
+        "from": "R3",
+        "to": "school",
+        "kind": "access",
+        "provenance": "SYNTHETIC_ASSET"
+      },
+      {
+        "from": "R4",
+        "to": "hospital",
+        "kind": "access",
+        "provenance": "SYNTHETIC_ASSET"
+      },
+      {
+        "from": "D1",
+        "to": "D2",
+        "kind": "drain_flow",
+        "provenance": "SYNTHETIC_ASSET"
+      },
+      {
+        "from": "D2",
+        "to": "D3",
+        "kind": "drain_flow",
+        "provenance": "SYNTHETIC_ASSET"
+      },
+      {
+        "from": "D3",
+        "to": "R1",
+        "kind": "road_drain",
+        "provenance": "SYNTHETIC_ASSET"
+      },
+      {
+        "from": "D3",
+        "to": "R2",
+        "kind": "road_drain",
+        "provenance": "SYNTHETIC_ASSET"
+      },
+      {
+        "from": "D2",
+        "to": "R3",
+        "kind": "road_drain",
+        "provenance": "SYNTHETIC_ASSET"
+      },
+      {
+        "from": "D1",
+        "to": "R4",
+        "kind": "road_drain",
+        "provenance": "SYNTHETIC_ASSET"
+      },
+      {
+        "from": "SS1",
+        "to": "D3",
+        "kind": "power",
+        "provenance": "SYNTHETIC_ASSET"
+      },
+      {
+        "from": "SS1",
+        "to": "clinic",
+        "kind": "power",
+        "provenance": "SYNTHETIC_ASSET"
+      },
+      {
+        "from": "SS1",
+        "to": "school",
+        "kind": "power",
+        "provenance": "SYNTHETIC_ASSET"
+      },
+      {
+        "from": "SS1",
+        "to": "hospital",
+        "kind": "power",
+        "provenance": "SYNTHETIC_ASSET"
+      }
+    ]
+  },
+  "baseline": {
+    "upgrade_ids": [],
+    "frames": [
+      {
+        "step": "t0_baseline",
+        "label": "t0 · Before the storm",
+        "provenance": "MODELLED_OUTPUT",
+        "assets": {
+          "entry": {
+            "state": "normal",
+            "reasons": []
+          },
+          "R1": {
+            "state": "normal",
+            "reasons": []
+          },
+          "R2": {
+            "state": "normal",
+            "reasons": []
+          },
+          "R3": {
+            "state": "normal",
+            "reasons": []
+          },
+          "R4": {
+            "state": "normal",
+            "reasons": []
+          },
+          "clinic": {
+            "state": "normal",
+            "reasons": []
+          },
+          "school": {
+            "state": "normal",
+            "reasons": []
+          },
+          "hospital": {
+            "state": "normal",
+            "reasons": []
+          },
+          "D1": {
+            "state": "normal",
+            "reasons": []
+          },
+          "D2": {
+            "state": "normal",
+            "reasons": []
+          },
+          "D3": {
+            "state": "normal",
+            "reasons": []
+          },
+          "SS1": {
+            "state": "normal",
+            "reasons": []
+          }
+        }
+      },
+      {
+        "step": "t1_direct_stress",
+        "label": "t1 · Drains under load",
+        "provenance": "MODELLED_OUTPUT",
+        "assets": {
+          "entry": {
+            "state": "normal",
+            "reasons": []
+          },
+          "R1": {
+            "state": "normal",
+            "reasons": []
+          },
+          "R2": {
+            "state": "normal",
+            "reasons": []
+          },
+          "R3": {
+            "state": "normal",
+            "reasons": []
+          },
+          "R4": {
+            "state": "normal",
+            "reasons": []
+          },
+          "clinic": {
+            "state": "normal",
+            "reasons": []
+          },
+          "school": {
+            "state": "normal",
+            "reasons": []
+          },
+          "hospital": {
+            "state": "normal",
+            "reasons": []
+          },
+          "D1": {
+            "state": "failed",
+            "reasons": [
+              "overflow"
+            ],
+            "overflow_m3": 260.0,
+            "utilisation": 1.401
+          },
+          "D2": {
+            "state": "normal",
+            "reasons": [
+              "overflow"
+            ],
+            "overflow_m3": 200.0,
+            "utilisation": 0.584
+          },
+          "D3": {
+            "state": "normal",
+            "reasons": [],
+            "overflow_m3": 0.0,
+            "utilisation": 0.195
+          },
+          "SS1": {
+            "state": "normal",
+            "reasons": []
+          }
+        }
+      },
+      {
+        "step": "t2_cascade",
+        "label": "t2 · Roads and access",
+        "provenance": "MODELLED_OUTPUT",
+        "assets": {
+          "entry": {
+            "state": "normal",
+            "reasons": []
+          },
+          "R1": {
+            "state": "normal",
+            "reasons": []
+          },
+          "R2": {
+            "state": "normal",
+            "reasons": []
+          },
+          "R3": {
+            "state": "blocked",
+            "reasons": [
+              "overflow from D2"
+            ]
+          },
+          "R4": {
+            "state": "blocked",
+            "reasons": [
+              "overflow from D1"
+            ]
+          },
+          "clinic": {
+            "state": "normal",
+            "reasons": []
+          },
+          "school": {
+            "state": "stressed",
+            "reasons": [
+              "unreachable"
+            ]
+          },
+          "hospital": {
+            "state": "stressed",
+            "reasons": [
+              "unreachable"
+            ]
+          },
+          "D1": {
+            "state": "failed",
+            "reasons": [
+              "overflow"
+            ],
+            "overflow_m3": 260.0,
+            "utilisation": 1.401
+          },
+          "D2": {
+            "state": "normal",
+            "reasons": [
+              "overflow"
+            ],
+            "overflow_m3": 200.0,
+            "utilisation": 0.584
+          },
+          "D3": {
+            "state": "normal",
+            "reasons": [],
+            "overflow_m3": 0.0,
+            "utilisation": 0.195
+          },
+          "SS1": {
+            "state": "normal",
+            "reasons": []
+          }
+        }
+      },
+      {
+        "step": "t3_service_impact",
+        "label": "t3 · Services lost",
+        "provenance": "MODELLED_OUTPUT",
+        "assets": {
+          "entry": {
+            "state": "normal",
+            "reasons": []
+          },
+          "R1": {
+            "state": "normal",
+            "reasons": []
+          },
+          "R2": {
+            "state": "normal",
+            "reasons": []
+          },
+          "R3": {
+            "state": "blocked",
+            "reasons": [
+              "overflow from D2"
+            ]
+          },
+          "R4": {
+            "state": "blocked",
+            "reasons": [
+              "overflow from D1"
+            ]
+          },
+          "clinic": {
+            "state": "normal",
+            "reasons": []
+          },
+          "school": {
+            "state": "lost",
+            "reasons": [
+              "unreachable"
+            ]
+          },
+          "hospital": {
+            "state": "lost",
+            "reasons": [
+              "unreachable"
+            ]
+          },
+          "D1": {
+            "state": "failed",
+            "reasons": [
+              "overflow"
+            ],
+            "overflow_m3": 260.0,
+            "utilisation": 1.401
+          },
+          "D2": {
+            "state": "normal",
+            "reasons": [
+              "overflow"
+            ],
+            "overflow_m3": 200.0,
+            "utilisation": 0.584
+          },
+          "D3": {
+            "state": "normal",
+            "reasons": [],
+            "overflow_m3": 0.0,
+            "utilisation": 0.195
+          },
+          "SS1": {
+            "state": "normal",
+            "reasons": []
+          }
+        }
+      }
+    ]
+  },
+  "intervention": {
+    "budget_inr": 3000000,
+    "spent_inr": 2500000,
+    "remaining_inr": 500000,
+    "selection_method": "MOCK_HAND_PICKED",
+    "options": [
+      {
+        "upgrade_id": "upgrade_D1",
+        "target_asset_id": "D1",
+        "label": "Enlarge Drain 1",
+        "cost_inr": 2000000,
+        "cost_provenance": "USER_ASSUMPTION",
+        "selected": false,
+        "reason": "Does not fit in the remaining budget"
+      },
+      {
+        "upgrade_id": "upgrade_D2",
+        "target_asset_id": "D2",
+        "label": "Enlarge Drain 2",
+        "cost_inr": 2500000,
+        "cost_provenance": "USER_ASSUMPTION",
+        "selected": true,
+        "reason": "Selected for this example"
+      }
+    ]
+  },
+  "after": {
+    "upgrade_ids": [
+      "upgrade_D2"
+    ],
+    "frames": [
+      {
+        "step": "t0_baseline",
+        "label": "t0 · Before the storm",
+        "provenance": "MODELLED_OUTPUT",
+        "assets": {
+          "entry": {
+            "state": "normal",
+            "reasons": []
+          },
+          "R1": {
+            "state": "normal",
+            "reasons": []
+          },
+          "R2": {
+            "state": "normal",
+            "reasons": []
+          },
+          "R3": {
+            "state": "normal",
+            "reasons": []
+          },
+          "R4": {
+            "state": "normal",
+            "reasons": []
+          },
+          "clinic": {
+            "state": "normal",
+            "reasons": []
+          },
+          "school": {
+            "state": "normal",
+            "reasons": []
+          },
+          "hospital": {
+            "state": "normal",
+            "reasons": []
+          },
+          "D1": {
+            "state": "normal",
+            "reasons": []
+          },
+          "D2": {
+            "state": "normal",
+            "reasons": []
+          },
+          "D3": {
+            "state": "normal",
+            "reasons": []
+          },
+          "SS1": {
+            "state": "normal",
+            "reasons": []
+          }
+        }
+      },
+      {
+        "step": "t1_direct_stress",
+        "label": "t1 · Drains under load",
+        "provenance": "MODELLED_OUTPUT",
+        "assets": {
+          "entry": {
+            "state": "normal",
+            "reasons": []
+          },
+          "R1": {
+            "state": "normal",
+            "reasons": []
+          },
+          "R2": {
+            "state": "normal",
+            "reasons": []
+          },
+          "R3": {
+            "state": "normal",
+            "reasons": []
+          },
+          "R4": {
+            "state": "normal",
+            "reasons": []
+          },
+          "clinic": {
+            "state": "normal",
+            "reasons": []
+          },
+          "school": {
+            "state": "normal",
+            "reasons": []
+          },
+          "hospital": {
+            "state": "normal",
+            "reasons": []
+          },
+          "D1": {
+            "state": "failed",
+            "reasons": [
+              "overflow"
+            ],
+            "overflow_m3": 260.0,
+            "utilisation": 1.401
+          },
+          "D2": {
+            "state": "normal",
+            "reasons": [],
+            "overflow_m3": 0.0,
+            "utilisation": 0.0
+          },
+          "D3": {
+            "state": "normal",
+            "reasons": [],
+            "overflow_m3": 0.0,
+            "utilisation": 0.195
+          },
+          "SS1": {
+            "state": "normal",
+            "reasons": []
+          }
+        }
+      },
+      {
+        "step": "t2_cascade",
+        "label": "t2 · Roads and access",
+        "provenance": "MODELLED_OUTPUT",
+        "assets": {
+          "entry": {
+            "state": "normal",
+            "reasons": []
+          },
+          "R1": {
+            "state": "normal",
+            "reasons": []
+          },
+          "R2": {
+            "state": "normal",
+            "reasons": []
+          },
+          "R3": {
+            "state": "normal",
+            "reasons": []
+          },
+          "R4": {
+            "state": "blocked",
+            "reasons": [
+              "overflow from D1"
+            ]
+          },
+          "clinic": {
+            "state": "normal",
+            "reasons": []
+          },
+          "school": {
+            "state": "normal",
+            "reasons": []
+          },
+          "hospital": {
+            "state": "stressed",
+            "reasons": [
+              "unreachable"
+            ]
+          },
+          "D1": {
+            "state": "failed",
+            "reasons": [
+              "overflow"
+            ],
+            "overflow_m3": 260.0,
+            "utilisation": 1.401
+          },
+          "D2": {
+            "state": "normal",
+            "reasons": [],
+            "overflow_m3": 0.0,
+            "utilisation": 0.0
+          },
+          "D3": {
+            "state": "normal",
+            "reasons": [],
+            "overflow_m3": 0.0,
+            "utilisation": 0.195
+          },
+          "SS1": {
+            "state": "normal",
+            "reasons": []
+          }
+        }
+      },
+      {
+        "step": "t3_service_impact",
+        "label": "t3 · Services lost",
+        "provenance": "MODELLED_OUTPUT",
+        "assets": {
+          "entry": {
+            "state": "normal",
+            "reasons": []
+          },
+          "R1": {
+            "state": "normal",
+            "reasons": []
+          },
+          "R2": {
+            "state": "normal",
+            "reasons": []
+          },
+          "R3": {
+            "state": "normal",
+            "reasons": []
+          },
+          "R4": {
+            "state": "blocked",
+            "reasons": [
+              "overflow from D1"
+            ]
+          },
+          "clinic": {
+            "state": "normal",
+            "reasons": []
+          },
+          "school": {
+            "state": "normal",
+            "reasons": []
+          },
+          "hospital": {
+            "state": "lost",
+            "reasons": [
+              "unreachable"
+            ]
+          },
+          "D1": {
+            "state": "failed",
+            "reasons": [
+              "overflow"
+            ],
+            "overflow_m3": 260.0,
+            "utilisation": 1.401
+          },
+          "D2": {
+            "state": "normal",
+            "reasons": [],
+            "overflow_m3": 0.0,
+            "utilisation": 0.0
+          },
+          "D3": {
+            "state": "normal",
+            "reasons": [],
+            "overflow_m3": 0.0,
+            "utilisation": 0.195
+          },
+          "SS1": {
+            "state": "normal",
+            "reasons": []
+          }
+        }
+      }
+    ]
+  },
+  "comparison": [
+    {
+      "key": "service_loss",
+      "label": "Service loss",
+      "unit": "priority points",
+      "baseline": 16.0,
+      "after": 10.0,
+      "delta": -6.0,
+      "provenance": "MODELLED_OUTPUT"
+    },
+    {
+      "key": "lost_facility_count",
+      "label": "Facilities lost",
+      "unit": null,
+      "baseline": 2,
+      "after": 1,
+      "delta": -1,
+      "provenance": "MODELLED_OUTPUT"
+    },
+    {
+      "key": "blocked_road_count",
+      "label": "Road segments blocked (proxy)",
+      "unit": null,
+      "baseline": 2,
+      "after": 1,
+      "delta": -1,
+      "provenance": "MODELLED_OUTPUT"
+    },
+    {
+      "key": "overflow_volume_m3",
+      "label": "Drain overflow",
+      "unit": "m3",
+      "baseline": 460.0,
+      "after": 260.0,
+      "delta": -200.0,
+      "provenance": "MODELLED_OUTPUT"
+    },
+    {
+      "key": "runoff_volume_m3",
+      "label": "Runoff volume",
+      "unit": "m3",
+      "baseline": 2520.0,
+      "after": 2520.0,
+      "delta": 0.0,
+      "provenance": "MODELLED_OUTPUT"
+    }
+  ],
+  "assumptions": [
+    "The corridor, its assets and their connections are synthetic, not surveyed Bengaluru data.",
+    "Drain capacities, storage, catchment areas and priority weights are assumptions.",
+    "A road is treated as blocked when its linked drain overflows by at least 30 m3.",
+    "An upgraded drain is treated as having unlimited capacity, which is optimistic.",
+    "Upgrade costs are illustrative and have no source."
+  ],
+  "warnings": [
+    "Screening model only: not a calibrated flood prediction, flood depth or live warning.",
+    "Road blocking is a modelled disruption proxy, not observed flooding.",
+    "Example response: upgrades were hand-picked, not optimised."
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "area_id": "synthetic_corridor_01",
+  "rainfall": {
+    "rain_depth_mm": 60,
+    "duration_hours": 1,
+    "runoff_coefficient": 0.7,
+    "source_class": "USER_ASSUMPTION"
+  },
+  "budget_inr": 3000000
+}

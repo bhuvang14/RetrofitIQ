@@ -1,0 +1,165 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/retrofit-iq/contracts/simulate-response.schema.json",
+  "title": "POST /api/simulate response",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version", "run_id", "scenario_id", "status", "model_version", "dataset_version",
+    "request", "network", "baseline", "intervention", "after", "comparison", "assumptions", "warnings"
+  ],
+  "properties": {
+    "schema_version": { "const": "1.0.0" },
+    "run_id": { "type": "string" },
+    "scenario_id": { "type": "string" },
+    "status": { "const": "COMPLETED" },
+    "model_version": { "type": "string" },
+    "dataset_version": { "type": "string" },
+    "request": { "$ref": "simulate-request.schema.json" },
+    "network": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["layout", "assets", "links"],
+      "properties": {
+        "layout": { "const": "SCHEMATIC", "description": "x/y are drawing positions, not geographic coordinates." },
+        "assets": { "type": "array", "items": { "$ref": "#/$defs/asset" } },
+        "links": { "type": "array", "items": { "$ref": "#/$defs/link" } }
+      }
+    },
+    "baseline": { "$ref": "#/$defs/run", "description": "No upgrades applied." },
+    "intervention": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["budget_inr", "spent_inr", "remaining_inr", "selection_method", "options"],
+      "properties": {
+        "budget_inr": { "type": "number", "minimum": 0 },
+        "spent_inr": { "type": "number", "minimum": 0 },
+        "remaining_inr": { "type": "number", "minimum": 0 },
+        "selection_method": { "type": "string", "description": "How upgrades were chosen within the budget." },
+        "options": { "type": "array", "items": { "$ref": "#/$defs/option" } }
+      }
+    },
+    "after": { "$ref": "#/$defs/run", "description": "Same storm with the selected upgrades." },
+    "comparison": { "type": "array", "items": { "$ref": "#/$defs/metric" } },
+    "assumptions": { "type": "array", "items": { "type": "string" } },
+    "warnings": { "type": "array", "items": { "type": "string" } }
+  },
+  "$defs": {
+    "provenance": {
+      "enum": ["REAL_SOURCE_GEOMETRY", "ESTIMATED_ATTRIBUTE", "SYNTHETIC_ASSET", "USER_ASSUMPTION", "MODELLED_OUTPUT"]
+    },
+    "asset": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["asset_id", "kind", "label", "x", "y", "provenance", "attributes"],
+      "properties": {
+        "asset_id": { "type": "string" },
+        "kind": { "enum": ["entry", "road", "drain", "power", "facility"] },
+        "label": { "type": "string" },
+        "x": { "type": "number" },
+        "y": { "type": "number" },
+        "provenance": { "$ref": "#/$defs/provenance" },
+        "attributes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["name", "value", "unit", "provenance"],
+            "properties": {
+              "name": { "type": "string" },
+              "value": { "type": ["number", "string"] },
+              "unit": { "type": ["string", "null"] },
+              "provenance": { "$ref": "#/$defs/provenance" }
+            }
+          }
+        }
+      }
+    },
+    "link": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["from", "to", "kind", "provenance"],
+      "properties": {
+        "from": { "type": "string" },
+        "to": { "type": "string" },
+        "kind": { "enum": ["road", "access", "drain_flow", "road_drain", "power"] },
+        "provenance": { "$ref": "#/$defs/provenance" }
+      }
+    },
+    "run": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["upgrade_ids", "frames"],
+      "properties": {
+        "upgrade_ids": { "type": "array", "items": { "type": "string" } },
+        "frames": {
+          "type": "array",
+          "minItems": 4,
+          "maxItems": 4,
+          "prefixItems": [
+            { "$ref": "#/$defs/frame", "properties": { "step": { "const": "t0_baseline" } } },
+            { "$ref": "#/$defs/frame", "properties": { "step": { "const": "t1_direct_stress" } } },
+            { "$ref": "#/$defs/frame", "properties": { "step": { "const": "t2_cascade" } } },
+            { "$ref": "#/$defs/frame", "properties": { "step": { "const": "t3_service_impact" } } }
+          ]
+        }
+      }
+    },
+    "frame": {
+      "type": "object",
+      "required": ["step", "label", "assets", "provenance"],
+      "additionalProperties": false,
+      "properties": {
+        "step": { "enum": ["t0_baseline", "t1_direct_stress", "t2_cascade", "t3_service_impact"] },
+        "label": { "type": "string" },
+        "provenance": { "const": "MODELLED_OUTPUT" },
+        "assets": {
+          "type": "object",
+          "description": "State of every asset at this step, keyed by asset_id.",
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["state", "reasons"],
+            "properties": {
+              "state": {
+                "enum": ["normal", "stressed", "failed", "blocked", "lost"],
+                "description": "blocked applies to roads (modelled disruption proxy); lost applies to facilities."
+              },
+              "reasons": { "type": "array", "items": { "type": "string" } },
+              "overflow_m3": { "type": ["number", "null"], "minimum": 0 },
+              "utilisation": { "type": ["number", "null"], "minimum": 0, "description": "Drains only. null when not finite." }
+            }
+          }
+        }
+      }
+    },
+    "option": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["upgrade_id", "target_asset_id", "label", "cost_inr", "cost_provenance", "selected", "reason"],
+      "properties": {
+        "upgrade_id": { "type": "string" },
+        "target_asset_id": { "type": "string" },
+        "label": { "type": "string" },
+        "cost_inr": { "type": "number", "minimum": 0 },
+        "cost_provenance": { "$ref": "#/$defs/provenance" },
+        "selected": { "type": "boolean" },
+        "reason": { "type": "string" }
+      }
+    },
+    "metric": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["key", "label", "unit", "baseline", "after", "delta", "provenance"],
+      "properties": {
+        "key": { "type": "string" },
+        "label": { "type": "string" },
+        "unit": { "type": ["string", "null"] },
+        "baseline": { "type": "number" },
+        "after": { "type": "number" },
+        "delta": { "type": "number", "description": "after - baseline" },
+        "provenance": { "const": "MODELLED_OUTPUT" }
+      }
+    }
+  }
+}
