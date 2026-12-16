@@ -150,10 +150,33 @@ def load_network(path: Optional[Path] = None):
     return network_from_graph(load_corridor(path))
 
 
-def load_upgrades(path: Optional[Path] = None) -> Dict[str, Any]:
-    """Load the upgrade catalogue (``upgrades.json``)."""
+def validate_upgrades(catalogue: Dict[str, Any], corridor: Dict[str, Any]) -> None:
+    """Check the upgrade catalogue against the corridor it claims to improve."""
+    nodes = {n["id"]: n for n in corridor["nodes"]}
+    seen: set = set()
+    for item in catalogue.get("upgrades", []):
+        upgrade_id = item.get("id")
+        if not upgrade_id or upgrade_id in seen:
+            raise ProvenanceError(f"upgrade id missing or repeated: {upgrade_id!r}")
+        seen.add(upgrade_id)
+        node = nodes.get(item.get("node"))
+        if node is None:
+            raise ProvenanceError(f"{upgrade_id}: unknown node {item.get('node')!r}")
+        if node["attributes"].get("upgrade") != upgrade_id:
+            raise ProvenanceError(f"{upgrade_id}: node {node['id']!r} does not name this upgrade")
+        cost = item.get("cost_inr")
+        if isinstance(cost, bool) or not isinstance(cost, (int, float)) or cost < 0:
+            raise ProvenanceError(f"{upgrade_id}: cost_inr must be a non-negative number")
+        if item.get("cost_provenance") not in PROVENANCE_CLASSES:
+            raise ProvenanceError(f"{upgrade_id}: cost has no provenance class")
+
+
+def load_upgrades(path: Optional[Path] = None, corridor_path: Optional[Path] = None) -> Dict[str, Any]:
+    """Load the upgrade catalogue (``upgrades.json``) and validate it."""
     source = Path(path) if path else GEOSPATIAL_DIR / "upgrades.json"
-    return json.loads(source.read_text(encoding="utf-8"))
+    catalogue = json.loads(source.read_text(encoding="utf-8"))
+    validate_upgrades(catalogue, _read_payload(corridor_path))
+    return catalogue
 
 
 __all__ = [
@@ -165,4 +188,5 @@ __all__ = [
     "load_network",
     "load_upgrades",
     "validate",
+    "validate_upgrades",
 ]
