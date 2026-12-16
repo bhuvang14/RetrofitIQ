@@ -1,4 +1,4 @@
-import type { Catalogue, SensitivityResponse, SimulateRequest, SimulateResponse } from '../types'
+import type { Catalogue, CopilotReply, SensitivityResponse, SimulateRequest, SimulateResponse } from '../types'
 
 // Only for UI development without a backend. The real workflow never uses saved data.
 export const USE_MOCK = import.meta.env.VITE_USE_MOCK === 'true'
@@ -56,10 +56,10 @@ function looksComplete(body: any): body is SimulateResponse {
   )
 }
 
-async function call(url: string, init?: RequestInit): Promise<any> {
+async function call(url: string, init?: RequestInit, timeout = TIMEOUT_MS): Promise<any> {
   let response: Response
   try {
-    response = await fetch(url, { ...init, signal: AbortSignal.timeout(TIMEOUT_MS) })
+    response = await fetch(url, { ...init, signal: AbortSignal.timeout(timeout) })
   } catch (error) {
     if (error instanceof DOMException && error.name === 'TimeoutError') {
       throw new SimulateError('The simulation backend took too long. Try again.')
@@ -106,6 +106,24 @@ export async function sensitivity(request: SimulateRequest): Promise<Sensitivity
   if (USE_MOCK) throw new SimulateError('Sensitivity needs the backend; it is not available in mock mode.')
   const body = await call('/api/sensitivity', post(request))
   if (!Array.isArray(body?.variations)) {
+    throw new SimulateError('The backend response does not match the expected format.')
+  }
+  return body
+}
+
+// a model answer can take several tool rounds
+const COPILOT_TIMEOUT_MS = 120_000
+
+export async function copilotStatus(): Promise<{ available: boolean; message: string }> {
+  if (USE_MOCK) return { available: false, message: 'There is no backend in mock mode.' }
+  const body = await call('/api/copilot/status')
+  if (typeof body?.available !== 'boolean') throw new SimulateError('The copilot status is not readable.')
+  return body
+}
+
+export async function askCopilot(question: string, scenario: SimulateRequest): Promise<CopilotReply> {
+  const body = await call('/api/copilot', post({ question, scenario }), COPILOT_TIMEOUT_MS)
+  if (!Array.isArray(body?.tool_calls)) {
     throw new SimulateError('The backend response does not match the expected format.')
   }
   return body

@@ -33,6 +33,10 @@ test('dashboard → storm → replay → choke point → budget → strategies �
   await expect(page.getByRole('region', { name: 'Ranked choke points' })).toContainText(top.label)
   await shot('3-dependencies')
 
+  await go(page, /Copilot/)
+  await expect(page.getByText(/Copilot unavailable/)).toBeVisible()
+  await shot('4-copilot')
+
   await go(page, /Adaptation/)
   await page.getByLabel(/Budget/).fill('6000000')
   const compared = await runAndRead(page, 'Compare strategies')

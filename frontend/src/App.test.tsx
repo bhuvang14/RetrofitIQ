@@ -40,6 +40,12 @@ const SENSITIVITY = {
 }
 
 let onSimulate: () => Promise<Response>
+let available = true
+const COPILOT = {
+  status: 'ok', answer: 'The Head drain ranks first.', message: null, unverified_numbers: [],
+  run_id: example.run_id, scenario_id: example.scenario_id, limitations: [],
+  tool_calls: [{ tool: 'get_ranked_assets', arguments: {}, result: {}, is_error: false }],
+}
 const posted = () => fetchMock.mock.calls
   .filter(([url]) => url === '/api/simulate')
   .map(([, init]) => JSON.parse(init.body))
@@ -47,9 +53,12 @@ const posted = () => fetchMock.mock.calls
 beforeEach(() => {
   window.location.hash = ''
   onSimulate = async () => reply(example)
+  available = true
   fetchMock.mockReset().mockImplementation(async (url: string) =>
     url === '/api/v1/areas' ? reply(CATALOGUE)
-      : url === '/api/sensitivity' ? reply(SENSITIVITY) : onSimulate())
+      : url === '/api/sensitivity' ? reply(SENSITIVITY)
+        : url === '/api/copilot/status' ? reply({ available, message: available ? '' : 'No key.' })
+          : url === '/api/copilot' ? reply(COPILOT) : onSimulate())
   vi.stubGlobal('fetch', fetchMock)
 })
 afterEach(() => {
@@ -72,7 +81,7 @@ async function open(module?: RegExp) {
 describe('shell', () => {
   it('shows the banner and the limitations panel in every module', async () => {
     await open()
-    for (const name of [/Dashboard/, /Scenario simulator/, /Dependencies/, /Adaptation/, /Impact report/]) {
+    for (const name of [/Dashboard/, /Scenario simulator/, /Dependencies/, /Copilot/, /Adaptation/, /Impact report/]) {
       go(name)
       expect(screen.getByText('Screening-level prototype. Synthetic corridor data. Not a forecast.',
         { selector: '.banner' })).toBeTruthy()
@@ -246,5 +255,31 @@ describe('6 · impact report', () => {
     expect(html).toContain('Screening-level prototype. Synthetic corridor data. Not a forecast.')
     expect(html).toContain('not calibrated flood depths')
     expect(html).not.toMatch(/<script|https?:\/\//)
+  })
+})
+
+describe('copilot', () => {
+  it('asks about the scenario on screen and shows the tool calls', async () => {
+    await open(/Copilot/)
+    const button = screen.getByRole('button', { name: 'Which assets are most vulnerable?' }) as HTMLButtonElement
+    await vi.waitFor(() => expect(button.disabled).toBe(false))
+    fireEvent.click(button)
+    const answer = await screen.findByTestId('copilot-answer')
+    expect(answer.textContent).toContain('The Head drain ranks first.')
+    expect(answer.textContent).toContain('get_ranked_assets')
+    expect(answer.textContent).toContain('the same result as the dashboard')
+    const sent = fetchMock.mock.calls.find(([url]) => url === '/api/copilot')!
+    expect(JSON.parse(sent[1].body)).toEqual({
+      question: 'Which assets are most vulnerable?', scenario: example.request,
+    })
+  })
+
+  it('says when it is unavailable and leaves the rest working', async () => {
+    available = false
+    await open(/Copilot/)
+    expect((await screen.findByText(/Copilot unavailable: No key\./)).textContent).toContain('All other modules work')
+    expect((screen.getByRole('button', { name: 'Ask' }) as HTMLButtonElement).disabled).toBe(true)
+    go(/Dashboard/)
+    expect(screen.getAllByText(/Service loss/).length).toBeGreaterThan(0)
   })
 })

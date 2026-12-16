@@ -11,7 +11,8 @@ export default defineConfig({
     {
       command: `"${python}" -m uvicorn app.main:app --app-dir ../backend --port 8055`,
       url: 'http://127.0.0.1:8055/health',
-      env: { PYTHONDONTWRITEBYTECODE: '1' },
+      // blank key: the tests must never call the paid model service
+      env: { PYTHONDONTWRITEBYTECODE: '1', ANTHROPIC_API_KEY: '' },
     },
     {
       command: 'node node_modules/vite/bin/vite.js --port 5299 --strictPort --bypass-lock',

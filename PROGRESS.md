@@ -3,7 +3,7 @@
 Branch: `feat/finalize-integration` (not to be merged into `main` without the integration owner).
 
 ## Next step
-Phase 5, task 24: Module 4 copilot panel in the UI.
+Phase 6, task 25: docs/team-roles.md ownership paths, then STATUS.md, setup script, DEMO.md, CI.
 
 ## Checklist
 - [x] 1. Baseline test run; skipped engine tests reviewed
@@ -20,10 +20,10 @@ Phase 5, task 24: Module 4 copilot panel in the UI.
 - [x] 12. Air quality (engine and API; UI with task 17)
 - [x] 13. Compound presets (engine and API; UI with task 17)
 - [x] 14. Repair hours, facility weights, ambulance route, +20% rain, sensitivity (endpoint and script)
-- [x] 15-20. App shell and modules 1, 2, 3, 5, 6 (module 4 is task 24)
+- [x] 15-20. App shell and modules 1, 2, 3, 5, 6
 - [x] 21. Limitations panel
 - [x] 22. Frontend tests per module and a live browser walk (`npm run e2e`)
-- [ ] 23-24. Copilot
+- [x] 23-24. Copilot
 - [ ] 25-30. Docs, STATUS, scripts, demo, CI, graph
 
 ## Decisions and assumptions
@@ -72,5 +72,5 @@ Phase 5, task 24: Module 4 copilot panel in the UI.
 |---|---|
 | Backend | 124 passed |
 | Engine + geospatial | 344 passed, 0 skipped |
-| Frontend | 18 passed, build OK |
+| Frontend | 20 passed, build OK |
 | Browser end-to-end (live backend) | 2 passed |

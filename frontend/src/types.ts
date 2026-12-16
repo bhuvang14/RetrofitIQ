@@ -279,3 +279,15 @@ export interface SimulateResponse {
   assumptions: string[]
   warnings: string[]
 }
+
+/** contracts/copilot-response.schema.json */
+export interface CopilotReply {
+  status: 'ok' | 'unavailable' | 'refused' | 'ungrounded' | 'error'
+  answer: string | null
+  message: string | null
+  tool_calls: { tool: string; arguments: unknown; result: unknown; is_error: boolean }[]
+  unverified_numbers: string[]
+  run_id: string
+  scenario_id: string
+  limitations: string[]
+}

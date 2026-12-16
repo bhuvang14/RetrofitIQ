@@ -80,3 +80,7 @@ tr.fired td { background: #fff3cd; }
   body { background: #fff; }
   .card { break-inside: avoid; }
 }
+
+input.question { width: min(100%, 36rem); }
+.answer { white-space: pre-wrap; }
+pre { overflow: auto; max-height: 20rem; font-size: .75rem; }

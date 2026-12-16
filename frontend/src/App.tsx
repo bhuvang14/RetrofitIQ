@@ -4,6 +4,7 @@ import Limitations from './components/Limitations'
 import ProvenanceBadge from './components/ProvenanceBadge'
 import { inr } from './format'
 import Adaptation from './modules/Adaptation'
+import Copilot from './modules/Copilot'
 import Dashboard from './modules/Dashboard'
 import Dependencies from './modules/Dependencies'
 import Report from './modules/Report'
@@ -16,6 +17,7 @@ export const MODULES = [
   { id: 'dashboard', label: '1 · Dashboard' },
   { id: 'simulator', label: '2 · Scenario simulator' },
   { id: 'dependencies', label: '3 · Dependencies' },
+  { id: 'copilot', label: '4 · Copilot' },
   { id: 'adaptation', label: '5 · Adaptation' },
   { id: 'report', label: '6 · Impact report' },
 ] as const
@@ -167,6 +169,7 @@ export default function App() {
                 onChange={change} onRun={submit} />
             )}
             {result && module === 'dashboard' && <Dashboard result={result} />}
+            {result && module === 'copilot' && <Copilot key={result.run_id} result={result} />}
             {result && module === 'dependencies' && <Dependencies result={result} />}
             {result && module === 'report' && <Report key={result.scenario_id} result={result} area={area} />}
           </>
