@@ -1,4 +1,5 @@
 import CorridorMap from '../components/CorridorMap'
+import AreaSimulation from '../components/AreaSimulation'
 import ProvenanceBadge from '../components/ProvenanceBadge'
 import { number } from '../format'
 import type { Provenance, SimulateResponse } from '../types'
@@ -23,6 +24,7 @@ export default function Dashboard({ result }: { result: SimulateResponse }) {
 
   return (
     <>
+      <AreaSimulation result={result} />
       <h2>Urban Intelligence Dashboard</h2>
       <p>
         Active hazards: <strong>{activeHazards(result)}</strong> <ProvenanceBadge value="USER_ASSUMPTION" /> ·{' '}
