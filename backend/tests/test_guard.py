@@ -76,3 +76,20 @@ def test_each_model_call_is_capped_and_the_question_has_a_total(monkeypatch):
     reply = copilot.ask("Hello", SCENARIO, fake)
     assert [request["max_tokens"] for request in fake.requests] == [100, 50]
     assert reply["status"] == "error"
+
+
+def test_origins_default_to_local_dev_and_can_be_configured(monkeypatch):
+    monkeypatch.delenv(guard.ORIGINS_VARIABLE, raising=False)
+    assert "http://localhost:5173" in guard.allowed_origins()
+    monkeypatch.setenv(guard.ORIGINS_VARIABLE, " https://demo.example.app/ , *,")
+    assert guard.allowed_origins() == ["https://demo.example.app"]
+    monkeypatch.setenv(guard.ORIGINS_VARIABLE, "*")
+    assert guard.allowed_origins() == guard.LOCAL_ORIGINS
+
+
+def test_only_listed_origins_get_cors_headers():
+    preflight = {"Access-Control-Request-Method": "POST"}
+    allowed = client.options("/api/copilot", headers={**preflight, "Origin": "http://localhost:5173"})
+    assert allowed.headers["access-control-allow-origin"] == "http://localhost:5173"
+    other = client.options("/api/copilot", headers={**preflight, "Origin": "https://elsewhere.example"})
+    assert "access-control-allow-origin" not in other.headers

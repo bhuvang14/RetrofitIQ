@@ -10,6 +10,7 @@ import uuid
 
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
 from . import copilot, guard
@@ -22,6 +23,10 @@ from .simulate import ScenarioError, run_simulation
 
 app = FastAPI(title="RetrofitIQ")
 log = logging.getLogger("retrofitiq")
+# only needed when the site and the API are on different hosts; local dev uses the Vite proxy
+app.add_middleware(CORSMiddleware, allow_origins=guard.allowed_origins(),
+                   allow_methods=["GET", "POST"], allow_headers=["Content-Type", guard.TOKEN_HEADER],
+                   expose_headers=["Retry-After"])
 
 
 def _error(status: int, code: str, message: str, field_errors=None, headers=None) -> JSONResponse:

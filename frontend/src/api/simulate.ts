@@ -3,6 +3,9 @@ import type { Catalogue, CopilotReply, SensitivityResponse, SimulateRequest, Sim
 // Only for UI development without a backend. The real workflow never uses saved data.
 export const USE_MOCK = import.meta.env.VITE_USE_MOCK === 'true'
 
+// Empty when the site and API share a host (local dev uses the Vite proxy). Set at build time otherwise.
+const API_BASE = (import.meta.env.VITE_API_BASE ?? '').replace(/\/$/, '')
+
 async function savedExample(): Promise<SimulateResponse> {
   const file = await import('../../../contracts/simulate-mock-response.json')
   return file.default as unknown as SimulateResponse
@@ -59,7 +62,7 @@ function looksComplete(body: any): body is SimulateResponse {
 async function call(url: string, init?: RequestInit, timeout = TIMEOUT_MS): Promise<any> {
   let response: Response
   try {
-    response = await fetch(url, { ...init, signal: AbortSignal.timeout(timeout) })
+    response = await fetch(API_BASE + url, { ...init, signal: AbortSignal.timeout(timeout) })
   } catch (error) {
     if (error instanceof DOMException && error.name === 'TimeoutError') {
       throw new SimulateError('The simulation backend took too long. Try again.')

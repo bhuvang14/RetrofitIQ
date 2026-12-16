@@ -63,3 +63,16 @@ class RateLimit:
 
 
 copilot_limit = RateLimit()
+
+
+ORIGINS_VARIABLE = "RETROFITIQ_ALLOWED_ORIGINS"
+LOCAL_ORIGINS = ["http://localhost:5173", "http://127.0.0.1:5173", "http://localhost:4173", "http://127.0.0.1:4173"]
+
+
+def allowed_origins() -> list[str]:
+    """Comma-separated list from the environment; the local dev and preview addresses when unset.
+
+    "*" is ignored: the origins must be named.
+    """
+    listed = [o.strip().rstrip("/") for o in os.environ.get(ORIGINS_VARIABLE, "").split(",")]
+    return [o for o in listed if o and o != "*"] or LOCAL_ORIGINS
