@@ -4,27 +4,21 @@ One React + TypeScript (Vite) application.
 
 ## Run
 
+Start the backend first (see `../backend/README.md`), then:
+
 ```bash
 cd frontend
 npm install
-npm run dev     # http://localhost:5173
+npm run dev     # http://localhost:5173, proxies /api to 127.0.0.1:8000
 npm test
 npm run build
 ```
 
-## Mock and real backend
-
-The app uses `../contracts/simulate-mock-response.json` by default. To call a backend at `http://127.0.0.1:8000`:
-
-```bash
-VITE_USE_MOCK=false npm run dev
-```
-
-In mock mode the results do not change with the inputs, and the screen says so.
+Without a backend, set `VITE_USE_MOCK=true` to show the saved example response. The screen says that inputs are not simulated. In PowerShell: `$env:VITE_USE_MOCK='true'; npm run dev`.
 
 ## What is here
 
-Rain and budget inputs, a schematic corridor view, t0–t3 replay, before/after comparison and provenance labels. No backend for `POST /api/simulate` exists yet. There is no map, copilot or report view.
+Rain and budget inputs with validation, loading and error states, a schematic corridor view, t0–t3 replay, per-step impact lists, before/after comparison and provenance labels. There is no map, copilot or report view.
 
 ## Rules
 

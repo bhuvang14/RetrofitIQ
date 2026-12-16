@@ -44,3 +44,7 @@ section.card { overflow-x: auto; }
 .badge-USER_ASSUMPTION { background: #fff1d6; }
 .badge-MODELLED_OUTPUT { background: #ddf4ff; }
 .badge-REAL_SOURCE_GEOMETRY { background: #dafbe1; }
+.field { display: flex; flex-direction: column; gap: 4px; max-width: 220px; }
+.field-error { color: #cf222e; font-size: .8rem; }
+.inputs input[aria-invalid='true'] { border: 2px solid #cf222e; }
+.notice p { margin: 0 0 8px; }

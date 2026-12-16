@@ -9,20 +9,19 @@ One call that returns the baseline cascade, the cascade after budgeted upgrades,
 | `simulate-mock-request.json` | Example request |
 | `simulate-mock-response.json` | Example response |
 
-Regenerate both examples with `python backend/tools/generate_simulate_mock.py` (needs `networkx`).
-
-The example response comes from running `simulation-engine/src` on a synthetic six-drain/road corridor. The network, the costs and the upgrade choice are invented; only the step outputs are computed by the engine.
+Implemented by `backend/app`. The example response is a real backend response; regenerate it with `python backend/tools/generate_simulate_mock.py`. The network and costs are synthetic.
 
 ## Status and open points
 
-Proposed; needs approval from the integration owner.
+Proposed; needs approval from the integration owner. The schemas have not changed since they were first proposed.
 
-1. **Path.** `api.md` puts endpoints under `/api/v1`. This one is `/api/simulate`, as requested. It should either move to `/api/v1/simulate` or be listed in `api.md` as an exception.
-2. **Overlap.** `scenario.schema.json` and `simulation-result.schema.json` describe a two-call flow with intensity blocks. The engine takes total depth plus duration, so this contract follows the engine. The existing schemas are unchanged.
-3. **Upgrade selection.** The engine applies upgrades by name but has no costs, budget or selection logic. The backend must add these; `selection_method` states which method produced the result.
-4. **Upgrade effect.** The engine treats an upgraded drain as having unlimited capacity. This is optimistic and should be replaced by a declared capacity.
-5. **Not finite.** The engine can return infinite utilisation. The backend must send `null`, because JSON has no infinity.
+1. **Path.** `api.md` puts endpoints under `/api/v1`. This one is `/api/simulate`, as requested.
+2. **Overlap.** `scenario.schema.json` and `simulation-result.schema.json` describe a two-call flow with intensity blocks. The engine takes total depth plus duration, so this contract follows the engine.
+3. **Upgrade selection** is a placeholder (`PLACEHOLDER_EXHAUSTIVE_SEARCH`) until the adaptation optimiser exists. It ranks by service loss, then blocked roads, then overflow, then cost.
+4. **Upgrade effect.** The engine treats an upgraded drain as having unlimited capacity. This is optimistic, and it can push the overflow downstream: upgrading both drains in the 60 mm example is worse than upgrading neither.
+5. **Drain state.** The engine judges a drain's state on its own catchment, so a drain can report overflow and still be `normal`.
+6. **Not finite.** The backend sends `null` for infinite utilisation, because JSON has no infinity.
 
 ## Errors
 
-Invalid input returns HTTP 422 with `error_code`, `message`, optional `field_errors` and `request_id`, as in `api.md`.
+Invalid input returns HTTP 422 with `error_code`, `message`, `field_errors` and `request_id`, as in `api.md`. An engine failure returns HTTP 500 without internal details.

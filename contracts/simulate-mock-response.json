@@ -1,19 +1,19 @@
 {
   "schema_version": "1.0.0",
-  "run_id": "run_mock_001",
-  "scenario_id": "scenario_mock_001",
+  "run_id": "run_ec7d08f88b94",
+  "scenario_id": "scenario_77ee6703e31c",
   "status": "COMPLETED",
-  "model_version": "cascade_engine-unversioned",
+  "model_version": "cascade_engine-35a51e91",
   "dataset_version": "synthetic-corridor-0.1",
   "request": {
     "area_id": "synthetic_corridor_01",
     "rainfall": {
-      "rain_depth_mm": 60,
-      "duration_hours": 1,
+      "rain_depth_mm": 60.0,
+      "duration_hours": 1.0,
       "runoff_coefficient": 0.7,
       "source_class": "USER_ASSUMPTION"
     },
-    "budget_inr": 3000000
+    "budget_inr": 3000000.0
   },
   "network": {
     "layout": "SCHEMATIC",
@@ -582,10 +582,10 @@
     ]
   },
   "intervention": {
-    "budget_inr": 3000000,
+    "budget_inr": 3000000.0,
     "spent_inr": 2500000,
-    "remaining_inr": 500000,
-    "selection_method": "MOCK_HAND_PICKED",
+    "remaining_inr": 500000.0,
+    "selection_method": "PLACEHOLDER_EXHAUSTIVE_SEARCH",
     "options": [
       {
         "upgrade_id": "upgrade_D1",
@@ -594,7 +594,7 @@
         "cost_inr": 2000000,
         "cost_provenance": "USER_ASSUMPTION",
         "selected": false,
-        "reason": "Does not fit in the remaining budget"
+        "reason": "Not part of the best affordable combination"
       },
       {
         "upgrade_id": "upgrade_D2",
@@ -603,7 +603,7 @@
         "cost_inr": 2500000,
         "cost_provenance": "USER_ASSUMPTION",
         "selected": true,
-        "reason": "Selected for this example"
+        "reason": "Part of the best affordable combination"
       }
     ]
   },
@@ -916,6 +916,7 @@
   "assumptions": [
     "The corridor, its assets and their connections are synthetic, not surveyed Bengaluru data.",
     "Drain capacities, storage, catchment areas and priority weights are assumptions.",
+    "Runoff coefficient used: 0.7.",
     "A road is treated as blocked when its linked drain overflows by at least 30 m3.",
     "An upgraded drain is treated as having unlimited capacity, which is optimistic.",
     "Upgrade costs are illustrative and have no source."
@@ -923,6 +924,6 @@
   "warnings": [
     "Screening model only: not a calibrated flood prediction, flood depth or live warning.",
     "Road blocking is a modelled disruption proxy, not observed flooding.",
-    "Example response: upgrades were hand-picked, not optimised."
+    "Upgrades are chosen by a placeholder search, not the adaptation optimiser."
   ]
 }
