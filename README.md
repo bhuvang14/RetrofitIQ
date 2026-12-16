@@ -94,6 +94,10 @@ A published drain line does not by itself establish hydraulic direction, depth o
 - AI tool calls must invoke the same deterministic backend services used by the UI. The AI must not invent or recalculate metrics.
 - The core simulation must still work if the LLM provider is unavailable.
 
+## Scaling to new wards and hazards
+
+A new ward means ingesting its map and drain data, passing the provenance checks and registering a dataset; the API contracts stay the same. The ingest script is currently specific to this corridor, and the 3D view exists only for it. See [`docs/architecture.md`](docs/architecture.md) for the steps, how a new hazard plugs in, and which survey data would replace which assumptions.
+
 ## Current status
 
 See [`STATUS.md`](STATUS.md).
