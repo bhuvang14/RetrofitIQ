@@ -283,3 +283,17 @@ describe('copilot', () => {
     expect(screen.getAllByText(/Service loss/).length).toBeGreaterThan(0)
   })
 })
+
+describe('mapped-location dataset', () => {
+  it('does not call its locations synthetic, and shows its own limitations', async () => {
+    const real = { ...AREA, area_id: 'koramangala_80ft_real', label: 'Mapped', provenance: 'REAL_SOURCE_GEOMETRY' }
+    fetchMock.mockImplementation(async (url: string) =>
+      url === '/api/v1/areas' ? reply({ ...CATALOGUE, areas: [real] })
+        : reply({ ...example, limitations: ['Only locations come from mapped sources.'] }))
+    await open()
+    expect(document.querySelector('.banner')!.textContent).toContain('Mapped locations, assumed engineering values')
+    const panel = screen.getByTestId('limitations')
+    expect(panel.textContent).toContain('Only locations come from mapped sources.')
+    expect(panel.textContent).not.toContain('corridor data is synthetic')
+  })
+})

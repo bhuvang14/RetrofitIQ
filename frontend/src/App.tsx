@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { getCatalogue, simulate, SimulateError, USE_MOCK } from './api/simulate'
-import Limitations from './components/Limitations'
+import Limitations, { bannerText } from './components/Limitations'
 import ProvenanceBadge from './components/ProvenanceBadge'
 import { inr } from './format'
 import Adaptation from './modules/Adaptation'
@@ -105,7 +105,7 @@ export default function App() {
 
   return (
     <>
-      <div className="banner">Screening-level prototype. Synthetic corridor data. Not a forecast.</div>
+      <div className="banner">{bannerText(area)}</div>
       <main>
         <header>
           <h1>RetrofitIQ</h1>
@@ -119,7 +119,7 @@ export default function App() {
             </a>
           ))}
         </nav>
-        <Limitations assumptions={result?.assumptions} />
+        <Limitations assumptions={result?.assumptions} limits={result?.limitations} />
 
         {!catalogue && !catalogueError && <p className="notice" role="status">Loading datasets…</p>}
         {catalogueError && (

@@ -1,8 +1,8 @@
 """Networks the API can simulate.
 
-The first and default one is the corridor from ``geospatial/``. The older
-``synthetic_corridor_01`` and the engine's ``engine_fixture_*`` test networks stay
-available. All datasets here are synthetic.
+The interface offers only ``koramangala_80ft_real``: locations and road connectivity
+come from mapped sources; hydraulic, power and cost values are assumed. The synthetic
+networks stay defined, unlisted, as fixtures for the tests.
 """
 
 from __future__ import annotations
@@ -41,6 +41,14 @@ class Dataset:
     provenance: str = SYNTHETIC
     #: id -> short label drawn inside the node
     codes: Dict[str, str] = field(default_factory=dict)
+    #: link kind -> provenance, where it differs from the assets'
+    link_provenance: Dict[str, str] = field(default_factory=dict)
+    #: offered in the interface; unlisted datasets remain for tests
+    listed: bool = False
+    #: empty means the default synthetic-data wording
+    limitations: Tuple[str, ...] = ()
+    #: statements about this dataset's network, replacing the synthetic-network ones
+    notes: Dict[str, str] = field(default_factory=dict)
 
     def label_of(self, asset_id: str) -> str:
         entry = self.layout.get(asset_id)
@@ -65,7 +73,8 @@ class Dataset:
 
         def link(source, target, kind):
             links.setdefault((frozenset((source, target)), kind),
-                             {"from": source, "to": target, "kind": kind, "provenance": self.provenance})
+                             {"from": source, "to": target, "kind": kind,
+                              "provenance": self.link_provenance.get(kind, self.provenance)})
 
         kinds = {asset_id: entry[0] for asset_id, entry in self.layout.items()}
         for a, b, data in graph.edges(data=True):
@@ -174,9 +183,103 @@ def _koramangala() -> Dataset:
     )
 
 
+REAL_FILE = loader.GEOSPATIAL_DIR / "koramangala_80ft_real.json"
+REAL_UPGRADES_FILE = loader.GEOSPATIAL_DIR / "upgrades_real.json"
+_REAL_KINDS = {"road": "road", "drainage": "drain", "critical_service": "facility", "power": "power"}
+
+
+def _schematic(graph, width=900, height=420, gap=(76, 48)) -> Dict[str, Tuple[int, int]]:
+    """Drawing positions that keep the geography but push overlapping boxes apart."""
+    lats = [d["lat"] for _n, d in graph.nodes(data=True)]
+    lons = [d["lon"] for _n, d in graph.nodes(data=True)]
+    at = {n: [50 + (d["lon"] - min(lons)) / (max(lons) - min(lons)) * width,
+              50 + (max(lats) - d["lat"]) / (max(lats) - min(lats)) * height]
+          for n, d in graph.nodes(data=True)}
+    names = list(at)
+    for _round in range(300):
+        moved = False
+        for i, a in enumerate(names):
+            for b in names[i + 1:]:
+                dx, dy = at[b][0] - at[a][0], at[b][1] - at[a][1]
+                if abs(dx) < gap[0] and abs(dy) < gap[1]:
+                    moved = True
+                    if gap[0] - abs(dx) < gap[1] - abs(dy):
+                        push = (gap[0] - abs(dx)) / 2 + 1
+                        push = push if dx >= 0 else -push
+                        at[a][0] -= push
+                        at[b][0] += push
+                    else:
+                        push = (gap[1] - abs(dy)) / 2 + 1
+                        push = push if dy >= 0 else -push
+                        at[a][1] -= push
+                        at[b][1] += push
+        if not moved:
+            break
+    left, top = min(x for x, _y in at.values()), min(y for _x, y in at.values())
+    return {n: (round(x - left + 45), round(y - top + 35)) for n, (x, y) in at.items()}
+
+
+def _koramangala_real() -> Dataset:
+    """Built by ``geospatial/build_corridor.py`` from OpenStreetMap and drain layers."""
+    def build_graph():
+        return loader.load_corridor(REAL_FILE)
+
+    graph = build_graph()
+    positions = _schematic(graph)
+    layout, codes, counts = {}, {}, {}
+    for node, data in graph.nodes(data=True):
+        kind = _REAL_KINDS[data["layer"]]
+        counts[kind] = counts.get(kind, 0) + 1
+        code = {"road": "R", "drain": "D", "power": "P", "facility": "F"}[kind] + str(counts[kind])
+        if kind == "facility":
+            label, code = data["name"], data["service_type"].title()
+        elif kind == "road":
+            label = f"{data['name']} ({code})"
+        else:
+            label = f"Stormwater drain {code}" if kind == "drain" else "Substation"
+        layout[node] = (kind, label, *positions[node])
+        codes[node] = code
+
+    upgrades = tuple(
+        (item["id"], item["node"], f"{item['description']} ({layout[item['node']][1]})"
+         if item["type"] != "drain" else item["description"], item["cost_inr"])
+        for item in loader.load_upgrades(REAL_UPGRADES_FILE, REAL_FILE)["upgrades"]
+    )
+    return Dataset(
+        "koramangala_80ft_real", "80 Feet Road, Koramangala (mapped locations)",
+        "Road, drain, facility and substation locations from OpenStreetMap (ODbL) and OpenCity "
+        "drain layers. Capacities, flow direction, power links and costs are assumptions.",
+        "koramangala-80ft-real-0.1", build_graph, layout, upgrades,
+        default_rain_mm=20, default_budget_inr=6_000_000, codes=codes, listed=True,
+        provenance="REAL_SOURCE_GEOMETRY",
+        link_provenance={"road_drain": ASSUMED, "drain_flow": ASSUMED, "power": ASSUMED,
+                         "access": ASSUMED},
+        limitations=(
+            "Only locations, street names and road connectivity come from mapped sources; they "
+            "are not field-verified.",
+            "Drain capacities and flow directions are assumed, not surveyed.",
+            "Costs in INR are illustrative and unverified.",
+            "Road blocking uses a proxy rule, not flood depth or extent.",
+            "Which facilities and drains each substation and road serves is assumed.",
+            "Only one route to each facility is modelled, so real alternative routes are ignored.",
+            "The model has not been validated against observations.",
+            "Outputs are not calibrated flood depths, surveyed municipal data, verified costs or "
+            "live warnings.",
+        ),
+        notes={
+            "network": "Locations and road connectivity come from mapped sources; how assets "
+                       "affect each other is assumed.",
+            "power": "Which assets the substation serves is assumed.",
+            "access": "Each facility is assumed to be reached from one mapped road point.",
+            "road": "Road connectivity is mapped; only one route per facility is kept.",
+        },
+    )
+
+
 DATASETS: Dict[str, Dataset] = {
     dataset.area_id: dataset
     for dataset in (
+        _koramangala_real(),
         _koramangala(),
         Dataset(
             corridor.AREA_ID, "Demo corridor (synthetic)",

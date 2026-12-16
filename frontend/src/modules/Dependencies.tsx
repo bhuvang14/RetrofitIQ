@@ -35,7 +35,7 @@ export default function Dependencies({ result }: { result: SimulateResponse }) {
       </div>
       <p className="legend">
         Lines: <span className="key road">road</span> <span className="key drain">drain flow</span>{' '}
-        <span className="key dependency">dependency</span> · assets <ProvenanceBadge value="SYNTHETIC_ASSET" /> ·
+        <span className="key dependency">dependency</span> · assets <ProvenanceBadge value={result.network.assets[0].provenance} /> ·
         states <ProvenanceBadge value={before.provenance} />. Select an asset for details.
       </p>
       {asset && <AssetDetail asset={asset} before={before} after={after} />}

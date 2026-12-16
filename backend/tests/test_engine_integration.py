@@ -73,7 +73,7 @@ def test_power_failure_dataset_reports_stopped_pump_and_substation():
 def test_datasets_endpoint_matches_its_schema():
     body = client.get("/api/v1/areas").json()
     Draft202012Validator(load("areas-response.schema.json")).validate(body)
-    assert [a["area_id"] for a in body["areas"]] == list(DATASETS)
+    assert [a["area_id"] for a in body["areas"]] == ["koramangala_80ft_real"]
 
 
 def test_health():

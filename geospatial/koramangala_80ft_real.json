@@ -1,0 +1,770 @@
+{
+  "schema": "retrofitiq.layered_corridor.v1",
+  "corridor": {
+    "name": "80 Feet Road, Koramangala (mapped locations)",
+    "city": "Bengaluru",
+    "note": "Locations, street names and road connectivity come from OpenStreetMap and the BBMP stormwater drain layers. Hydraulic, power and cost values are assumptions.",
+    "entry_road": "rd_01",
+    "attribution": "Map data (c) OpenStreetMap contributors (ODbL); stormwater drains from OpenCity."
+  },
+  "nodes": [
+    {
+      "id": "dr_sw1",
+      "layer": "drainage",
+      "attributes": {
+        "capacity_m3s": 0.03,
+        "storage_m3": 50.0,
+        "area_ha": 1.2,
+        "upstream": null,
+        "downstream": "dr_sw2",
+        "node_type": null,
+        "power": null,
+        "upgrade": "UPG-R01",
+        "lat": 12.935872,
+        "lon": 77.62152
+      },
+      "provenance": {
+        "capacity_m3s": "USER_ASSUMPTION",
+        "storage_m3": "USER_ASSUMPTION",
+        "area_ha": "USER_ASSUMPTION",
+        "upstream": "USER_ASSUMPTION",
+        "downstream": "USER_ASSUMPTION",
+        "node_type": "USER_ASSUMPTION",
+        "power": "USER_ASSUMPTION",
+        "upgrade": "SYNTHETIC_ASSET",
+        "lat": "REAL_SOURCE_GEOMETRY",
+        "lon": "REAL_SOURCE_GEOMETRY"
+      }
+    },
+    {
+      "id": "dr_sw2",
+      "layer": "drainage",
+      "attributes": {
+        "capacity_m3s": 0.04,
+        "storage_m3": 60.0,
+        "area_ha": 0.8,
+        "upstream": "dr_sw1",
+        "downstream": "dr_sw3",
+        "node_type": null,
+        "power": null,
+        "upgrade": "UPG-R02",
+        "lat": 12.937176,
+        "lon": 77.622278
+      },
+      "provenance": {
+        "capacity_m3s": "USER_ASSUMPTION",
+        "storage_m3": "USER_ASSUMPTION",
+        "area_ha": "USER_ASSUMPTION",
+        "upstream": "USER_ASSUMPTION",
+        "downstream": "USER_ASSUMPTION",
+        "node_type": "USER_ASSUMPTION",
+        "power": "USER_ASSUMPTION",
+        "upgrade": "SYNTHETIC_ASSET",
+        "lat": "REAL_SOURCE_GEOMETRY",
+        "lon": "REAL_SOURCE_GEOMETRY"
+      }
+    },
+    {
+      "id": "dr_sw3",
+      "layer": "drainage",
+      "attributes": {
+        "capacity_m3s": 0.06,
+        "storage_m3": 80.0,
+        "area_ha": 1.0,
+        "upstream": "dr_sw2",
+        "downstream": "dr_sw4",
+        "node_type": null,
+        "power": null,
+        "upgrade": "UPG-R03",
+        "lat": 12.938177,
+        "lon": 77.62334,
+        "debris_exposed": true
+      },
+      "provenance": {
+        "capacity_m3s": "USER_ASSUMPTION",
+        "storage_m3": "USER_ASSUMPTION",
+        "area_ha": "USER_ASSUMPTION",
+        "upstream": "USER_ASSUMPTION",
+        "downstream": "USER_ASSUMPTION",
+        "node_type": "USER_ASSUMPTION",
+        "power": "USER_ASSUMPTION",
+        "upgrade": "SYNTHETIC_ASSET",
+        "lat": "REAL_SOURCE_GEOMETRY",
+        "lon": "REAL_SOURCE_GEOMETRY",
+        "debris_exposed": "USER_ASSUMPTION"
+      }
+    },
+    {
+      "id": "dr_sw4",
+      "layer": "drainage",
+      "attributes": {
+        "capacity_m3s": 0.07,
+        "storage_m3": 90.0,
+        "area_ha": 0.9,
+        "upstream": "dr_sw3",
+        "downstream": "dr_sw5",
+        "node_type": null,
+        "power": null,
+        "upgrade": "UPG-R04",
+        "lat": 12.939132,
+        "lon": 77.624515,
+        "debris_exposed": true
+      },
+      "provenance": {
+        "capacity_m3s": "USER_ASSUMPTION",
+        "storage_m3": "USER_ASSUMPTION",
+        "area_ha": "USER_ASSUMPTION",
+        "upstream": "USER_ASSUMPTION",
+        "downstream": "USER_ASSUMPTION",
+        "node_type": "USER_ASSUMPTION",
+        "power": "USER_ASSUMPTION",
+        "upgrade": "SYNTHETIC_ASSET",
+        "lat": "REAL_SOURCE_GEOMETRY",
+        "lon": "REAL_SOURCE_GEOMETRY",
+        "debris_exposed": "USER_ASSUMPTION"
+      }
+    },
+    {
+      "id": "dr_sw5",
+      "layer": "drainage",
+      "attributes": {
+        "capacity_m3s": 0.09,
+        "storage_m3": 100.0,
+        "area_ha": 0.8,
+        "upstream": "dr_sw4",
+        "downstream": "dr_sw6",
+        "node_type": null,
+        "power": null,
+        "upgrade": null,
+        "lat": 12.940139,
+        "lon": 77.625648
+      },
+      "provenance": {
+        "capacity_m3s": "USER_ASSUMPTION",
+        "storage_m3": "USER_ASSUMPTION",
+        "area_ha": "USER_ASSUMPTION",
+        "upstream": "USER_ASSUMPTION",
+        "downstream": "USER_ASSUMPTION",
+        "node_type": "USER_ASSUMPTION",
+        "power": "USER_ASSUMPTION",
+        "upgrade": "SYNTHETIC_ASSET",
+        "lat": "REAL_SOURCE_GEOMETRY",
+        "lon": "REAL_SOURCE_GEOMETRY"
+      }
+    },
+    {
+      "id": "dr_sw6",
+      "layer": "drainage",
+      "attributes": {
+        "capacity_m3s": 0.05,
+        "storage_m3": 40.0,
+        "area_ha": 0.6,
+        "upstream": "dr_sw5",
+        "downstream": "dr_sw7",
+        "node_type": null,
+        "power": null,
+        "upgrade": "UPG-R05",
+        "lat": 12.940826,
+        "lon": 77.627011,
+        "debris_exposed": true
+      },
+      "provenance": {
+        "capacity_m3s": "USER_ASSUMPTION",
+        "storage_m3": "USER_ASSUMPTION",
+        "area_ha": "USER_ASSUMPTION",
+        "upstream": "USER_ASSUMPTION",
+        "downstream": "USER_ASSUMPTION",
+        "node_type": "USER_ASSUMPTION",
+        "power": "USER_ASSUMPTION",
+        "upgrade": "SYNTHETIC_ASSET",
+        "lat": "REAL_SOURCE_GEOMETRY",
+        "lon": "REAL_SOURCE_GEOMETRY",
+        "debris_exposed": "USER_ASSUMPTION"
+      }
+    },
+    {
+      "id": "dr_sw7",
+      "layer": "drainage",
+      "attributes": {
+        "capacity_m3s": 0.1,
+        "storage_m3": 0.0,
+        "area_ha": 0.4,
+        "upstream": "dr_sw6",
+        "downstream": null,
+        "node_type": null,
+        "power": null,
+        "upgrade": null,
+        "lat": 12.942596,
+        "lon": 77.626098
+      },
+      "provenance": {
+        "capacity_m3s": "USER_ASSUMPTION",
+        "storage_m3": "USER_ASSUMPTION",
+        "area_ha": "USER_ASSUMPTION",
+        "upstream": "USER_ASSUMPTION",
+        "downstream": "USER_ASSUMPTION",
+        "node_type": "USER_ASSUMPTION",
+        "power": "USER_ASSUMPTION",
+        "upgrade": "SYNTHETIC_ASSET",
+        "lat": "REAL_SOURCE_GEOMETRY",
+        "lon": "REAL_SOURCE_GEOMETRY"
+      }
+    },
+    {
+      "id": "rd_01",
+      "layer": "road",
+      "attributes": {
+        "name": "80 Feet Road",
+        "drain": null,
+        "upgrade": null,
+        "lat": 12.935922,
+        "lon": 77.628241
+      },
+      "provenance": {
+        "name": "REAL_SOURCE_GEOMETRY",
+        "drain": "USER_ASSUMPTION",
+        "upgrade": "SYNTHETIC_ASSET",
+        "lat": "REAL_SOURCE_GEOMETRY",
+        "lon": "REAL_SOURCE_GEOMETRY"
+      }
+    },
+    {
+      "id": "rd_02",
+      "layer": "road",
+      "attributes": {
+        "name": "17th A Main Road",
+        "drain": null,
+        "upgrade": null,
+        "lat": 12.934102,
+        "lon": 77.62295
+      },
+      "provenance": {
+        "name": "REAL_SOURCE_GEOMETRY",
+        "drain": "USER_ASSUMPTION",
+        "upgrade": "SYNTHETIC_ASSET",
+        "lat": "REAL_SOURCE_GEOMETRY",
+        "lon": "REAL_SOURCE_GEOMETRY"
+      }
+    },
+    {
+      "id": "rd_03",
+      "layer": "road",
+      "attributes": {
+        "name": "6th Cross Road",
+        "drain": "dr_sw2",
+        "upgrade": null,
+        "lat": 12.9369,
+        "lon": 77.62298,
+        "tree_exposed": true
+      },
+      "provenance": {
+        "name": "REAL_SOURCE_GEOMETRY",
+        "drain": "USER_ASSUMPTION",
+        "upgrade": "SYNTHETIC_ASSET",
+        "lat": "REAL_SOURCE_GEOMETRY",
+        "lon": "REAL_SOURCE_GEOMETRY",
+        "tree_exposed": "USER_ASSUMPTION"
+      }
+    },
+    {
+      "id": "rd_04",
+      "layer": "road",
+      "attributes": {
+        "name": "15th Main Road",
+        "drain": null,
+        "upgrade": null,
+        "lat": 12.934868,
+        "lon": 77.62799,
+        "tree_exposed": true
+      },
+      "provenance": {
+        "name": "REAL_SOURCE_GEOMETRY",
+        "drain": "USER_ASSUMPTION",
+        "upgrade": "SYNTHETIC_ASSET",
+        "lat": "REAL_SOURCE_GEOMETRY",
+        "lon": "REAL_SOURCE_GEOMETRY",
+        "tree_exposed": "USER_ASSUMPTION"
+      }
+    },
+    {
+      "id": "rd_05",
+      "layer": "road",
+      "attributes": {
+        "name": "Unnamed road",
+        "drain": "dr_sw6",
+        "upgrade": null,
+        "lat": 12.940626,
+        "lon": 77.627508,
+        "tree_exposed": true
+      },
+      "provenance": {
+        "name": "REAL_SOURCE_GEOMETRY",
+        "drain": "USER_ASSUMPTION",
+        "upgrade": "SYNTHETIC_ASSET",
+        "lat": "REAL_SOURCE_GEOMETRY",
+        "lon": "REAL_SOURCE_GEOMETRY",
+        "tree_exposed": "USER_ASSUMPTION"
+      }
+    },
+    {
+      "id": "rd_06",
+      "layer": "road",
+      "attributes": {
+        "name": "80 Feet Road",
+        "drain": null,
+        "upgrade": null,
+        "lat": 12.937249,
+        "lon": 77.627005
+      },
+      "provenance": {
+        "name": "REAL_SOURCE_GEOMETRY",
+        "drain": "USER_ASSUMPTION",
+        "upgrade": "SYNTHETIC_ASSET",
+        "lat": "REAL_SOURCE_GEOMETRY",
+        "lon": "REAL_SOURCE_GEOMETRY"
+      }
+    },
+    {
+      "id": "rd_07",
+      "layer": "road",
+      "attributes": {
+        "name": "80 Feet Road",
+        "drain": null,
+        "upgrade": null,
+        "lat": 12.937333,
+        "lon": 77.626937
+      },
+      "provenance": {
+        "name": "REAL_SOURCE_GEOMETRY",
+        "drain": "USER_ASSUMPTION",
+        "upgrade": "SYNTHETIC_ASSET",
+        "lat": "REAL_SOURCE_GEOMETRY",
+        "lon": "REAL_SOURCE_GEOMETRY"
+      }
+    },
+    {
+      "id": "rd_08",
+      "layer": "road",
+      "attributes": {
+        "name": "80 Feet Road",
+        "drain": null,
+        "upgrade": null,
+        "lat": 12.937197,
+        "lon": 77.626942
+      },
+      "provenance": {
+        "name": "REAL_SOURCE_GEOMETRY",
+        "drain": "USER_ASSUMPTION",
+        "upgrade": "SYNTHETIC_ASSET",
+        "lat": "REAL_SOURCE_GEOMETRY",
+        "lon": "REAL_SOURCE_GEOMETRY"
+      }
+    },
+    {
+      "id": "rd_09",
+      "layer": "road",
+      "attributes": {
+        "name": "Sri Rama Temple Road",
+        "drain": "dr_sw6",
+        "upgrade": null,
+        "lat": 12.940717,
+        "lon": 77.626926
+      },
+      "provenance": {
+        "name": "REAL_SOURCE_GEOMETRY",
+        "drain": "USER_ASSUMPTION",
+        "upgrade": "SYNTHETIC_ASSET",
+        "lat": "REAL_SOURCE_GEOMETRY",
+        "lon": "REAL_SOURCE_GEOMETRY"
+      }
+    },
+    {
+      "id": "rd_10",
+      "layer": "road",
+      "attributes": {
+        "name": "Sri Rama Temple Road",
+        "drain": "dr_sw5",
+        "upgrade": null,
+        "lat": 12.940167,
+        "lon": 77.625696
+      },
+      "provenance": {
+        "name": "REAL_SOURCE_GEOMETRY",
+        "drain": "USER_ASSUMPTION",
+        "upgrade": "SYNTHETIC_ASSET",
+        "lat": "REAL_SOURCE_GEOMETRY",
+        "lon": "REAL_SOURCE_GEOMETRY"
+      }
+    },
+    {
+      "id": "rd_11",
+      "layer": "road",
+      "attributes": {
+        "name": "17 D Main Road",
+        "drain": "dr_sw3",
+        "upgrade": null,
+        "lat": 12.937614,
+        "lon": 77.624094
+      },
+      "provenance": {
+        "name": "REAL_SOURCE_GEOMETRY",
+        "drain": "USER_ASSUMPTION",
+        "upgrade": "SYNTHETIC_ASSET",
+        "lat": "REAL_SOURCE_GEOMETRY",
+        "lon": "REAL_SOURCE_GEOMETRY"
+      }
+    },
+    {
+      "id": "pw_substation",
+      "layer": "power",
+      "attributes": {
+        "heat_sensitive": true,
+        "capacity_mw": 5.0,
+        "load_mw": 2.0,
+        "overhead_line_exposed": true,
+        "upgrade": "UPG-R06",
+        "lat": 12.936261,
+        "lon": 77.623762
+      },
+      "provenance": {
+        "heat_sensitive": "USER_ASSUMPTION",
+        "capacity_mw": "USER_ASSUMPTION",
+        "load_mw": "USER_ASSUMPTION",
+        "overhead_line_exposed": "USER_ASSUMPTION",
+        "upgrade": "SYNTHETIC_ASSET",
+        "lat": "REAL_SOURCE_GEOMETRY",
+        "lon": "REAL_SOURCE_GEOMETRY"
+      }
+    },
+    {
+      "id": "f_hcg_hospital",
+      "layer": "critical_service",
+      "attributes": {
+        "name": "HCG, Koramangala",
+        "service_type": "hospital",
+        "priority_weight": 10.0,
+        "road": "rd_02",
+        "drain": "dr_sw1",
+        "power": "pw_substation",
+        "lat": 12.934328,
+        "lon": 77.622885
+      },
+      "provenance": {
+        "name": "REAL_SOURCE_GEOMETRY",
+        "service_type": "REAL_SOURCE_GEOMETRY",
+        "priority_weight": "ESTIMATED_ATTRIBUTE",
+        "road": "USER_ASSUMPTION",
+        "drain": "USER_ASSUMPTION",
+        "power": "USER_ASSUMPTION",
+        "lat": "REAL_SOURCE_GEOMETRY",
+        "lon": "REAL_SOURCE_GEOMETRY"
+      }
+    },
+    {
+      "id": "f_poly_clinic",
+      "layer": "critical_service",
+      "attributes": {
+        "name": "Koramangala Poly Clinic",
+        "service_type": "clinic",
+        "priority_weight": 8.0,
+        "road": "rd_03",
+        "drain": "dr_sw2",
+        "power": "pw_substation",
+        "lat": 12.936673,
+        "lon": 77.622896
+      },
+      "provenance": {
+        "name": "REAL_SOURCE_GEOMETRY",
+        "service_type": "REAL_SOURCE_GEOMETRY",
+        "priority_weight": "ESTIMATED_ATTRIBUTE",
+        "road": "USER_ASSUMPTION",
+        "drain": "USER_ASSUMPTION",
+        "power": "USER_ASSUMPTION",
+        "lat": "REAL_SOURCE_GEOMETRY",
+        "lon": "REAL_SOURCE_GEOMETRY"
+      }
+    },
+    {
+      "id": "f_chinmaya_school",
+      "layer": "critical_service",
+      "attributes": {
+        "name": "Chinmaya Vidyalaya, Koramangala",
+        "service_type": "school",
+        "priority_weight": 6.0,
+        "road": "rd_04",
+        "drain": "dr_sw4",
+        "power": "pw_substation",
+        "lat": 12.935018,
+        "lon": 77.62768
+      },
+      "provenance": {
+        "name": "REAL_SOURCE_GEOMETRY",
+        "service_type": "REAL_SOURCE_GEOMETRY",
+        "priority_weight": "ESTIMATED_ATTRIBUTE",
+        "road": "USER_ASSUMPTION",
+        "drain": "USER_ASSUMPTION",
+        "power": "USER_ASSUMPTION",
+        "lat": "REAL_SOURCE_GEOMETRY",
+        "lon": "REAL_SOURCE_GEOMETRY"
+      }
+    },
+    {
+      "id": "f_everest_school",
+      "layer": "critical_service",
+      "attributes": {
+        "name": "Everest High School",
+        "service_type": "school",
+        "priority_weight": 6.0,
+        "road": "rd_05",
+        "drain": "dr_sw6",
+        "power": "pw_substation",
+        "lat": 12.940472,
+        "lon": 77.62753
+      },
+      "provenance": {
+        "name": "REAL_SOURCE_GEOMETRY",
+        "service_type": "REAL_SOURCE_GEOMETRY",
+        "priority_weight": "ESTIMATED_ATTRIBUTE",
+        "road": "USER_ASSUMPTION",
+        "drain": "USER_ASSUMPTION",
+        "power": "USER_ASSUMPTION",
+        "lat": "REAL_SOURCE_GEOMETRY",
+        "lon": "REAL_SOURCE_GEOMETRY"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "source": "rd_03",
+      "target": "dr_sw2",
+      "attributes": {
+        "link": "drain"
+      },
+      "provenance": {
+        "link": "USER_ASSUMPTION"
+      }
+    },
+    {
+      "source": "rd_05",
+      "target": "dr_sw6",
+      "attributes": {
+        "link": "drain"
+      },
+      "provenance": {
+        "link": "USER_ASSUMPTION"
+      }
+    },
+    {
+      "source": "rd_09",
+      "target": "dr_sw6",
+      "attributes": {
+        "link": "drain"
+      },
+      "provenance": {
+        "link": "USER_ASSUMPTION"
+      }
+    },
+    {
+      "source": "rd_10",
+      "target": "dr_sw5",
+      "attributes": {
+        "link": "drain"
+      },
+      "provenance": {
+        "link": "USER_ASSUMPTION"
+      }
+    },
+    {
+      "source": "rd_11",
+      "target": "dr_sw3",
+      "attributes": {
+        "link": "drain"
+      },
+      "provenance": {
+        "link": "USER_ASSUMPTION"
+      }
+    },
+    {
+      "source": "rd_04",
+      "target": "rd_08",
+      "attributes": {
+        "kind": "road"
+      },
+      "provenance": {
+        "kind": "REAL_SOURCE_GEOMETRY"
+      }
+    },
+    {
+      "source": "rd_02",
+      "target": "rd_08",
+      "attributes": {
+        "kind": "road"
+      },
+      "provenance": {
+        "kind": "REAL_SOURCE_GEOMETRY"
+      }
+    },
+    {
+      "source": "rd_09",
+      "target": "rd_10",
+      "attributes": {
+        "kind": "road"
+      },
+      "provenance": {
+        "kind": "REAL_SOURCE_GEOMETRY"
+      }
+    },
+    {
+      "source": "rd_09",
+      "target": "rd_05",
+      "attributes": {
+        "kind": "road"
+      },
+      "provenance": {
+        "kind": "REAL_SOURCE_GEOMETRY"
+      }
+    },
+    {
+      "source": "rd_01",
+      "target": "rd_06",
+      "attributes": {
+        "kind": "road",
+        "entry": true
+      },
+      "provenance": {
+        "kind": "REAL_SOURCE_GEOMETRY",
+        "entry": "USER_ASSUMPTION"
+      }
+    },
+    {
+      "source": "rd_06",
+      "target": "rd_07",
+      "attributes": {
+        "kind": "road"
+      },
+      "provenance": {
+        "kind": "REAL_SOURCE_GEOMETRY"
+      }
+    },
+    {
+      "source": "rd_06",
+      "target": "rd_08",
+      "attributes": {
+        "kind": "road"
+      },
+      "provenance": {
+        "kind": "REAL_SOURCE_GEOMETRY"
+      }
+    },
+    {
+      "source": "rd_07",
+      "target": "rd_10",
+      "attributes": {
+        "kind": "road"
+      },
+      "provenance": {
+        "kind": "REAL_SOURCE_GEOMETRY"
+      }
+    },
+    {
+      "source": "rd_07",
+      "target": "rd_11",
+      "attributes": {
+        "kind": "road"
+      },
+      "provenance": {
+        "kind": "REAL_SOURCE_GEOMETRY"
+      }
+    },
+    {
+      "source": "rd_11",
+      "target": "rd_03",
+      "attributes": {
+        "kind": "road"
+      },
+      "provenance": {
+        "kind": "REAL_SOURCE_GEOMETRY"
+      }
+    },
+    {
+      "source": "rd_02",
+      "target": "f_hcg_hospital",
+      "attributes": {
+        "kind": "access"
+      },
+      "provenance": {
+        "kind": "USER_ASSUMPTION"
+      }
+    },
+    {
+      "source": "f_hcg_hospital",
+      "target": "pw_substation",
+      "attributes": {
+        "link": "power"
+      },
+      "provenance": {
+        "link": "USER_ASSUMPTION"
+      }
+    },
+    {
+      "source": "rd_03",
+      "target": "f_poly_clinic",
+      "attributes": {
+        "kind": "access"
+      },
+      "provenance": {
+        "kind": "USER_ASSUMPTION"
+      }
+    },
+    {
+      "source": "f_poly_clinic",
+      "target": "pw_substation",
+      "attributes": {
+        "link": "power"
+      },
+      "provenance": {
+        "link": "USER_ASSUMPTION"
+      }
+    },
+    {
+      "source": "rd_04",
+      "target": "f_chinmaya_school",
+      "attributes": {
+        "kind": "access"
+      },
+      "provenance": {
+        "kind": "USER_ASSUMPTION"
+      }
+    },
+    {
+      "source": "f_chinmaya_school",
+      "target": "pw_substation",
+      "attributes": {
+        "link": "power"
+      },
+      "provenance": {
+        "link": "USER_ASSUMPTION"
+      }
+    },
+    {
+      "source": "rd_05",
+      "target": "f_everest_school",
+      "attributes": {
+        "kind": "access"
+      },
+      "provenance": {
+        "kind": "USER_ASSUMPTION"
+      }
+    },
+    {
+      "source": "f_everest_school",
+      "target": "pw_substation",
+      "attributes": {
+        "link": "power"
+      },
+      "provenance": {
+        "link": "USER_ASSUMPTION"
+      }
+    }
+  ]
+}

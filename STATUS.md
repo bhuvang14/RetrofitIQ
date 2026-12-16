@@ -6,7 +6,7 @@
 
 ## Current state (2026-12-16)
 
-A screening-level prototype with six modules is built and tested on branch `feat/finalize-integration`. **It is not yet merged into `main`** and needs review. Detail: `PROGRESS.md`; demo: `docs/DEMO.md`.
+A screening-level prototype with six modules is built, tested and merged into `main` (pull request #5). Detail: `PROGRESS.md`; demo: `docs/DEMO.md`.
 
 - [x] Deterministic engine: rainfall, drainage, road proxy, facility access, heat, wind rules, air-quality indicators, adaptation optimiser.
 - [x] Geospatial loader and synthetic corridor with per-value provenance.
@@ -14,7 +14,7 @@ A screening-level prototype with six modules is built and tested on branch `feat
 - [x] Six-module interface, limitations panel, report export.
 - [x] Copilot with an allow-listed tool set (tested with a mocked client only).
 - [x] Setup script, CI workflow, offline demo fallback.
-- [ ] Review and merge to `main`.
+- [x] Merged to `main`.
 - [ ] Integration owner approves contract 1.1 and the `upgrade_ids` request field.
 - [ ] Copilot tried against the live model service.
 - [ ] Model validation against observations. Not done; no observed data is used.
@@ -24,14 +24,14 @@ A screening-level prototype with six modules is built and tested on branch `feat
 
 | Suite | Result |
 |---|---|
-| Backend | 125 passed |
+| Backend | 134 passed |
 | Engine and geospatial | 344 passed, 0 skipped |
-| Frontend | 20 passed, build OK |
+| Frontend | 21 passed, build OK |
 | Browser end-to-end (live backend, local only, not in CI) | 2 passed |
 
 ## Resolved blockers
 
-- Study area: a synthetic corridor named after 80 Feet Road, Koramangala. Only the name is real.
+- Study area: 80 Feet Road, Koramangala, with mapped road, drain, facility and substation locations; engineering values are assumed. The synthetic networks remain only as test fixtures.
 - Five skipped cascade tests corrected and re-enabled.
 - A hardened pumped drain no longer fails when its substation does.
 - The heat model and geospatial loader are connected to the API and interface.
@@ -39,7 +39,7 @@ A screening-level prototype with six modules is built and tested on branch `feat
 ## Open items
 
 - Integration owner not named.
-- No surveyed drainage, road or power data; costs are unverified.
+- No surveyed drain capacities, flow directions or power links; costs are unverified.
 - The copilot endpoint has no authentication or rate limit.
 - `graphify-out/.graphify_python` and `.graphify_root` are tracked and hold one laptop's local paths.
 

@@ -3,35 +3,35 @@
   "after": {
    "ambulance_route": {
     "blocked_on_usual_route": [],
-    "from": "rd_entry_north",
+    "from": "rd_01",
     "path": [
-     "rd_entry_north",
-     "rd_sona",
-     "rd_forum",
-     "rd_hospital_spur",
-     "f_hospital"
+     "rd_01",
+     "rd_06",
+     "rd_08",
+     "rd_02",
+     "f_hcg_hospital"
     ],
     "provenance": "MODELLED_OUTPUT",
-    "to": "f_hospital",
+    "to": "f_hcg_hospital",
     "usual_path": [
-     "rd_entry_north",
-     "rd_sona",
-     "rd_forum",
-     "rd_hospital_spur",
-     "f_hospital"
+     "rd_01",
+     "rd_06",
+     "rd_08",
+     "rd_02",
+     "f_hcg_hospital"
     ]
    },
    "blocked_roads": [
-    "rd_5th_block",
-    "rd_clinic_spur",
-    "rd_school_spur",
-    "rd_stp",
-    "rd_water_spur"
+    "rd_03",
+    "rd_04",
+    "rd_05",
+    "rd_09",
+    "rd_11"
    ],
    "facilities": [
     {
-     "asset_id": "f_hospital",
-     "label": "Hospital",
+     "asset_id": "f_hcg_hospital",
+     "label": "HCG, Koramangala",
      "lost": false,
      "powered": true,
      "priority_weight": 10.0,
@@ -39,92 +39,84 @@
      "within_capacity": true
     },
     {
-     "asset_id": "f_clinic",
-     "label": "Clinic",
+     "asset_id": "f_poly_clinic",
+     "label": "Koramangala Poly Clinic",
      "lost": true,
      "powered": true,
      "priority_weight": 8.0,
      "road_access": false,
-     "within_capacity": false
+     "within_capacity": true
     },
     {
-     "asset_id": "f_school",
-     "label": "School",
+     "asset_id": "f_chinmaya_school",
+     "label": "Chinmaya Vidyalaya, Koramangala",
      "lost": true,
-     "powered": false,
+     "powered": true,
      "priority_weight": 6.0,
      "road_access": false,
      "within_capacity": true
     },
     {
-     "asset_id": "f_shelter",
-     "label": "Shelter",
+     "asset_id": "f_everest_school",
+     "label": "Everest High School",
      "lost": true,
      "powered": true,
-     "priority_weight": 5.0,
+     "priority_weight": 6.0,
      "road_access": false,
-     "within_capacity": true
-    },
-    {
-     "asset_id": "f_water_station",
-     "label": "Water station",
-     "lost": true,
-     "powered": false,
-     "priority_weight": 4.0,
-     "road_access": false,
-     "within_capacity": true
+     "within_capacity": false
     }
    ]
   },
   "baseline": {
    "ambulance_route": {
-    "blocked_on_usual_route": [
-     "rd_entry_north",
-     "rd_sona"
+    "blocked_on_usual_route": [],
+    "from": "rd_01",
+    "path": [
+     "rd_01",
+     "rd_06",
+     "rd_08",
+     "rd_02",
+     "f_hcg_hospital"
     ],
-    "from": "rd_entry_north",
-    "path": null,
     "provenance": "MODELLED_OUTPUT",
-    "to": "f_hospital",
+    "to": "f_hcg_hospital",
     "usual_path": [
-     "rd_entry_north",
-     "rd_sona",
-     "rd_forum",
-     "rd_hospital_spur",
-     "f_hospital"
+     "rd_01",
+     "rd_06",
+     "rd_08",
+     "rd_02",
+     "f_hcg_hospital"
     ]
    },
    "blocked_roads": [
-    "rd_5th_block",
-    "rd_clinic_spur",
-    "rd_entry_north",
-    "rd_school_spur",
-    "rd_sona",
-    "rd_stp",
-    "rd_water_spur"
+    "rd_03",
+    "rd_04",
+    "rd_05",
+    "rd_09",
+    "rd_11"
    ],
    "facilities": [
     {
-     "asset_id": "f_hospital",
-     "label": "Hospital",
+     "asset_id": "f_hcg_hospital",
+     "label": "HCG, Koramangala",
      "lost": true,
-     "powered": true,
+     "powered": false,
      "priority_weight": 10.0,
-     "road_access": false,
+     "road_access": true,
      "within_capacity": true
     },
     {
-     "asset_id": "f_clinic",
-     "label": "Clinic",
+     "asset_id": "f_poly_clinic",
+     "label": "Koramangala Poly Clinic",
      "lost": true,
-     "powered": true,
+     "powered": false,
      "priority_weight": 8.0,
      "road_access": false,
      "within_capacity": true
     },
     {
-     "asset_id": "f_school",
-     "label": "School",
+     "asset_id": "f_chinmaya_school",
+     "label": "Chinmaya Vidyalaya, Koramangala",
      "lost": true,
      "powered": false,
      "priority_weight": 6.0,
@@ -132,22 +124,13 @@
      "within_capacity": true
     },
     {
-     "asset_id": "f_shelter",
-     "label": "Shelter",
-     "lost": true,
-     "powered": true,
-     "priority_weight": 5.0,
-     "road_access": false,
-     "within_capacity": true
-    },
-    {
-     "asset_id": "f_water_station",
-     "label": "Water station",
+     "asset_id": "f_everest_school",
+     "label": "Everest High School",
      "lost": true,
      "powered": false,
-     "priority_weight": 4.0,
+     "priority_weight": 6.0,
      "road_access": false,
-     "within_capacity": true
+     "within_capacity": false
     }
    ]
   }
@@ -159,28 +142,29 @@
  "affected_assets": {
   "after": [
    {
-    "asset_id": "rd_5th_block",
+    "asset_id": "dr_sw1",
     "reasons": [
-     "overflow from 5th Block drain"
+     "overflow"
     ],
-    "state": "blocked"
+    "state": "failed"
    },
    {
-    "asset_id": "rd_stp",
+    "asset_id": "dr_sw2",
     "reasons": [
-     "overflow from STP inlet drain"
+     "overflow"
     ],
-    "state": "blocked"
+    "state": "stressed"
    },
    {
-    "asset_id": "dr_forum_mall",
+    "asset_id": "dr_sw3",
     "reasons": [
+     "overflow",
      "debris (wind)"
     ],
-    "state": "normal"
+    "state": "failed"
    },
    {
-    "asset_id": "dr_5th_block",
+    "asset_id": "dr_sw4",
     "reasons": [
      "overflow",
      "debris (wind)"
@@ -188,7 +172,7 @@
     "state": "stressed"
    },
    {
-    "asset_id": "dr_stp_inlet",
+    "asset_id": "dr_sw6",
     "reasons": [
      "overflow",
      "debris (wind)"
@@ -196,127 +180,90 @@
     "state": "stressed"
    },
    {
-    "asset_id": "rd_water_spur",
+    "asset_id": "rd_03",
+    "reasons": [
+     "fallen tree (wind)",
+     "overflow from Stormwater drain D2"
+    ],
+    "state": "blocked"
+   },
+   {
+    "asset_id": "rd_04",
     "reasons": [
      "fallen tree (wind)"
     ],
     "state": "blocked"
    },
    {
-    "asset_id": "f_water_station",
-    "reasons": [
-     "unreachable",
-     "unpowered"
-    ],
-    "state": "lost"
-   },
-   {
-    "asset_id": "rd_clinic_spur",
+    "asset_id": "rd_05",
     "reasons": [
      "fallen tree (wind)",
-     "overflow from 5th Block drain"
+     "overflow from Stormwater drain D6"
     ],
     "state": "blocked"
    },
    {
-    "asset_id": "f_clinic",
+    "asset_id": "rd_09",
+    "reasons": [
+     "overflow from Stormwater drain D6"
+    ],
+    "state": "blocked"
+   },
+   {
+    "asset_id": "rd_11",
+    "reasons": [
+     "overflow from Stormwater drain D3"
+    ],
+    "state": "blocked"
+   },
+   {
+    "asset_id": "f_poly_clinic",
+    "reasons": [
+     "unreachable"
+    ],
+    "state": "lost"
+   },
+   {
+    "asset_id": "f_chinmaya_school",
+    "reasons": [
+     "unreachable"
+    ],
+    "state": "lost"
+   },
+   {
+    "asset_id": "f_everest_school",
     "reasons": [
      "unreachable",
      "over_capacity"
     ],
     "state": "lost"
-   },
-   {
-    "asset_id": "rd_school_spur",
-    "reasons": [
-     "fallen tree (wind)"
-    ],
-    "state": "blocked"
-   },
-   {
-    "asset_id": "f_school",
-    "reasons": [
-     "unreachable",
-     "unpowered"
-    ],
-    "state": "lost"
-   },
-   {
-    "asset_id": "f_shelter",
-    "reasons": [
-     "unreachable"
-    ],
-    "state": "lost"
-   },
-   {
-    "asset_id": "pw_stp_sub",
-    "reasons": [
-     "overhead line down (wind)"
-    ],
-    "state": "failed"
    }
   ],
   "baseline": [
    {
-    "asset_id": "rd_entry_north",
-    "reasons": [
-     "overflow from Head drain"
-    ],
-    "state": "blocked"
-   },
-   {
-    "asset_id": "rd_sona",
-    "reasons": [
-     "overflow from Sona junction drain"
-    ],
-    "state": "blocked"
-   },
-   {
-    "asset_id": "rd_5th_block",
-    "reasons": [
-     "overflow from 5th Block drain"
-    ],
-    "state": "blocked"
-   },
-   {
-    "asset_id": "rd_stp",
-    "reasons": [
-     "overflow from STP inlet drain"
-    ],
-    "state": "blocked"
-   },
-   {
-    "asset_id": "dr_koramangala_head",
+    "asset_id": "dr_sw1",
     "reasons": [
      "overflow"
     ],
     "state": "failed"
    },
    {
-    "asset_id": "dr_sona_jn",
+    "asset_id": "dr_sw2",
     "reasons": [
      "overflow"
     ],
     "state": "stressed"
    },
    {
-    "asset_id": "dr_forum_mall",
+    "asset_id": "dr_sw3",
     "reasons": [
      "overflow",
      "debris (wind)"
     ],
-    "state": "normal"
+    "state": "failed"
    },
    {
-    "asset_id": "dr_5th_block",
-    "reasons": [
-     "overflow",
-     "debris (wind)"
-    ],
-    "state": "stressed"
-   },
-   {
-    "asset_id": "dr_stp_inlet",
+    "asset_id": "dr_sw4",
     "reasons": [
      "overflow",
      "debris (wind)"
@@ -324,52 +271,66 @@
     "state": "stressed"
    },
    {
-    "asset_id": "rd_water_spur",
+    "asset_id": "dr_sw6",
+    "reasons": [
+     "overflow",
+     "debris (wind)"
+    ],
+    "state": "stressed"
+   },
+   {
+    "asset_id": "rd_03",
     "reasons": [
      "fallen tree (wind)",
-     "overflow from Sona junction drain"
+     "overflow from Stormwater drain D2"
     ],
     "state": "blocked"
    },
    {
-    "asset_id": "f_water_station",
-    "reasons": [
-     "unreachable",
-     "unpowered"
-    ],
-    "state": "lost"
-   },
-   {
-    "asset_id": "f_hospital",
-    "reasons": [
-     "unreachable"
-    ],
-    "state": "lost"
-   },
-   {
-    "asset_id": "rd_clinic_spur",
-    "reasons": [
-     "fallen tree (wind)",
-     "overflow from 5th Block drain"
-    ],
-    "state": "blocked"
-   },
-   {
-    "asset_id": "f_clinic",
-    "reasons": [
-     "unreachable"
-    ],
-    "state": "lost"
-   },
-   {
-    "asset_id": "rd_school_spur",
+    "asset_id": "rd_04",
     "reasons": [
      "fallen tree (wind)"
     ],
     "state": "blocked"
    },
    {
-    "asset_id": "f_school",
+    "asset_id": "rd_05",
+    "reasons": [
+     "fallen tree (wind)",
+     "overflow from Stormwater drain D6"
+    ],
+    "state": "blocked"
+   },
+   {
+    "asset_id": "rd_09",
+    "reasons": [
+     "overflow from Stormwater drain D6"
+    ],
+    "state": "blocked"
+   },
+   {
+    "asset_id": "rd_11",
+    "reasons": [
+     "overflow from Stormwater drain D3"
+    ],
+    "state": "blocked"
+   },
+   {
+    "asset_id": "pw_substation",
+    "reasons": [
+     "overhead line down (wind)"
+    ],
+    "state": "failed"
+   },
+   {
+    "asset_id": "f_hcg_hospital",
+    "reasons": [
+     "unpowered"
+    ],
+    "state": "lost"
+   },
+   {
+    "asset_id": "f_poly_clinic",
     "reasons": [
      "unreachable",
      "unpowered"
@@ -377,18 +338,21 @@
     "state": "lost"
    },
    {
-    "asset_id": "f_shelter",
+    "asset_id": "f_chinmaya_school",
     "reasons": [
-     "unreachable"
+     "unreachable",
+     "unpowered"
     ],
     "state": "lost"
    },
    {
-    "asset_id": "pw_stp_sub",
+    "asset_id": "f_everest_school",
     "reasons": [
-     "overhead line down (wind)"
+     "unreachable",
+     "unpowered",
+     "over_capacity"
     ],
-    "state": "failed"
+    "state": "lost"
    }
   ]
  },
@@ -396,103 +360,95 @@
   "frames": [
    {
     "assets": {
-     "dr_5th_block": {
+     "dr_sw1": {
       "reasons": [],
       "state": "normal"
      },
-     "dr_80ft_4thblk": {
+     "dr_sw2": {
       "reasons": [],
       "state": "normal"
      },
-     "dr_forum_mall": {
+     "dr_sw3": {
       "reasons": [],
       "state": "normal"
      },
-     "dr_koramangala_head": {
+     "dr_sw4": {
       "reasons": [],
       "state": "normal"
      },
-     "dr_outlet": {
+     "dr_sw5": {
       "reasons": [],
       "state": "normal"
      },
-     "dr_sona_jn": {
+     "dr_sw6": {
       "reasons": [],
       "state": "normal"
      },
-     "dr_stp_inlet": {
+     "dr_sw7": {
       "reasons": [],
       "state": "normal"
      },
-     "f_clinic": {
+     "f_chinmaya_school": {
       "reasons": [],
       "state": "normal"
      },
-     "f_hospital": {
+     "f_everest_school": {
       "reasons": [],
       "state": "normal"
      },
-     "f_school": {
+     "f_hcg_hospital": {
       "reasons": [],
       "state": "normal"
      },
-     "f_shelter": {
+     "f_poly_clinic": {
       "reasons": [],
       "state": "normal"
      },
-     "f_water_station": {
+     "pw_substation": {
       "reasons": [],
       "state": "normal"
      },
-     "pw_koramangala_sub": {
+     "rd_01": {
       "reasons": [],
       "state": "normal"
      },
-     "pw_stp_sub": {
+     "rd_02": {
       "reasons": [],
       "state": "normal"
      },
-     "rd_5th_block": {
+     "rd_03": {
       "reasons": [],
       "state": "normal"
      },
-     "rd_80ft_4thblk": {
+     "rd_04": {
       "reasons": [],
       "state": "normal"
      },
-     "rd_clinic_spur": {
+     "rd_05": {
       "reasons": [],
       "state": "normal"
      },
-     "rd_entry_north": {
+     "rd_06": {
       "reasons": [],
       "state": "normal"
      },
-     "rd_forum": {
+     "rd_07": {
       "reasons": [],
       "state": "normal"
      },
-     "rd_hospital_spur": {
+     "rd_08": {
       "reasons": [],
       "state": "normal"
      },
-     "rd_school_spur": {
+     "rd_09": {
       "reasons": [],
       "state": "normal"
      },
-     "rd_shelter_spur": {
+     "rd_10": {
       "reasons": [],
       "state": "normal"
      },
-     "rd_sona": {
-      "reasons": [],
-      "state": "normal"
-     },
-     "rd_stp": {
-      "reasons": [],
-      "state": "normal"
-     },
-     "rd_water_spur": {
+     "rd_11": {
       "reasons": [],
       "state": "normal"
      }
@@ -503,8 +459,33 @@
    },
    {
     "assets": {
-     "dr_5th_block": {
-      "overflow_m3": 416.1,
+     "dr_sw1": {
+      "overflow_m3": 52.0,
+      "reasons": [
+       "overflow"
+      ],
+      "state": "failed",
+      "utilisation": 1.946
+     },
+     "dr_sw2": {
+      "overflow_m3": 44.0,
+      "reasons": [
+       "overflow"
+      ],
+      "state": "stressed",
+      "utilisation": 0.973
+     },
+     "dr_sw3": {
+      "overflow_m3": 87.8,
+      "reasons": [
+       "overflow",
+       "debris (wind)"
+      ],
+      "state": "failed",
+      "utilisation": 1.158
+     },
+     "dr_sw4": {
+      "overflow_m3": 42.3,
       "reasons": [
        "overflow",
        "debris (wind)"
@@ -512,39 +493,13 @@
       "state": "stressed",
       "utilisation": 0.894
      },
-     "dr_80ft_4thblk": {
+     "dr_sw5": {
       "overflow_m3": 0.0,
       "reasons": [],
       "state": "normal",
       "utilisation": 0.432
      },
-     "dr_forum_mall": {
-      "overflow_m3": 0.0,
-      "reasons": [
-       "debris (wind)"
-      ],
-      "state": "normal",
-      "utilisation": 0.0
-     },
-     "dr_koramangala_head": {
-      "overflow_m3": 0.0,
-      "reasons": [],
-      "state": "normal",
-      "utilisation": 0.0
-     },
-     "dr_outlet": {
-      "overflow_m3": 0.0,
-      "reasons": [],
-      "state": "normal",
-      "utilisation": 0.195
-     },
-     "dr_sona_jn": {
-      "overflow_m3": 0.0,
-      "reasons": [],
-      "state": "normal",
-      "utilisation": 0.0
-     },
-     "dr_stp_inlet": {
+     "dr_sw6": {
       "overflow_m3": 255.4,
       "reasons": [
        "overflow",
@@ -553,77 +508,73 @@
       "state": "stressed",
       "utilisation": 0.834
      },
-     "f_clinic": {
+     "dr_sw7": {
+      "overflow_m3": 0.0,
+      "reasons": [],
+      "state": "normal",
+      "utilisation": 0.195
+     },
+     "f_chinmaya_school": {
       "reasons": [],
       "state": "normal"
      },
-     "f_hospital": {
+     "f_everest_school": {
       "reasons": [],
       "state": "normal"
      },
-     "f_school": {
+     "f_hcg_hospital": {
       "reasons": [],
       "state": "normal"
      },
-     "f_shelter": {
+     "f_poly_clinic": {
       "reasons": [],
       "state": "normal"
      },
-     "f_water_station": {
+     "pw_substation": {
       "reasons": [],
       "state": "normal"
      },
-     "pw_koramangala_sub": {
+     "rd_01": {
       "reasons": [],
       "state": "normal"
      },
-     "pw_stp_sub": {
-      "reasons": [
-       "overhead line down (wind)"
-      ],
-      "state": "failed"
-     },
-     "rd_5th_block": {
+     "rd_02": {
       "reasons": [],
       "state": "normal"
      },
-     "rd_80ft_4thblk": {
+     "rd_03": {
       "reasons": [],
       "state": "normal"
      },
-     "rd_clinic_spur": {
+     "rd_04": {
       "reasons": [],
       "state": "normal"
      },
-     "rd_entry_north": {
+     "rd_05": {
       "reasons": [],
       "state": "normal"
      },
-     "rd_forum": {
+     "rd_06": {
       "reasons": [],
       "state": "normal"
      },
-     "rd_hospital_spur": {
+     "rd_07": {
       "reasons": [],
       "state": "normal"
      },
-     "rd_school_spur": {
+     "rd_08": {
       "reasons": [],
       "state": "normal"
      },
-     "rd_shelter_spur": {
+     "rd_09": {
       "reasons": [],
       "state": "normal"
      },
-     "rd_sona": {
+     "rd_10": {
       "reasons": [],
       "state": "normal"
      },
-     "rd_stp": {
-      "reasons": [],
-      "state": "normal"
-     },
-     "rd_water_spur": {
+     "rd_11": {
       "reasons": [],
       "state": "normal"
      }
@@ -634,8 +585,33 @@
    },
    {
     "assets": {
-     "dr_5th_block": {
-      "overflow_m3": 416.1,
+     "dr_sw1": {
+      "overflow_m3": 52.0,
+      "reasons": [
+       "overflow"
+      ],
+      "state": "failed",
+      "utilisation": 1.946
+     },
+     "dr_sw2": {
+      "overflow_m3": 44.0,
+      "reasons": [
+       "overflow"
+      ],
+      "state": "stressed",
+      "utilisation": 0.973
+     },
+     "dr_sw3": {
+      "overflow_m3": 87.8,
+      "reasons": [
+       "overflow",
+       "debris (wind)"
+      ],
+      "state": "failed",
+      "utilisation": 1.158
+     },
+     "dr_sw4": {
+      "overflow_m3": 42.3,
       "reasons": [
        "overflow",
        "debris (wind)"
@@ -643,39 +619,13 @@
       "state": "stressed",
       "utilisation": 0.894
      },
-     "dr_80ft_4thblk": {
+     "dr_sw5": {
       "overflow_m3": 0.0,
       "reasons": [],
       "state": "normal",
       "utilisation": 0.432
      },
-     "dr_forum_mall": {
-      "overflow_m3": 0.0,
-      "reasons": [
-       "debris (wind)"
-      ],
-      "state": "normal",
-      "utilisation": 0.0
-     },
-     "dr_koramangala_head": {
-      "overflow_m3": 0.0,
-      "reasons": [],
-      "state": "normal",
-      "utilisation": 0.0
-     },
-     "dr_outlet": {
-      "overflow_m3": 0.0,
-      "reasons": [],
-      "state": "normal",
-      "utilisation": 0.195
-     },
-     "dr_sona_jn": {
-      "overflow_m3": 0.0,
-      "reasons": [],
-      "state": "normal",
-      "utilisation": 0.0
-     },
-     "dr_stp_inlet": {
+     "dr_sw6": {
       "overflow_m3": 255.4,
       "reasons": [
        "overflow",
@@ -684,99 +634,92 @@
       "state": "stressed",
       "utilisation": 0.834
      },
-     "f_clinic": {
+     "dr_sw7": {
+      "overflow_m3": 0.0,
+      "reasons": [],
+      "state": "normal",
+      "utilisation": 0.195
+     },
+     "f_chinmaya_school": {
+      "reasons": [
+       "unreachable"
+      ],
+      "state": "stressed"
+     },
+     "f_everest_school": {
       "reasons": [
        "unreachable",
        "over_capacity"
       ],
       "state": "stressed"
      },
-     "f_hospital": {
+     "f_hcg_hospital": {
       "reasons": [],
       "state": "normal"
      },
-     "f_school": {
-      "reasons": [
-       "unreachable",
-       "unpowered"
-      ],
-      "state": "stressed"
-     },
-     "f_shelter": {
+     "f_poly_clinic": {
       "reasons": [
        "unreachable"
       ],
       "state": "stressed"
      },
-     "f_water_station": {
-      "reasons": [
-       "unreachable",
-       "unpowered"
-      ],
-      "state": "stressed"
-     },
-     "pw_koramangala_sub": {
+     "pw_substation": {
       "reasons": [],
       "state": "normal"
      },
-     "pw_stp_sub": {
-      "reasons": [
-       "overhead line down (wind)"
-      ],
-      "state": "failed"
-     },
-     "rd_5th_block": {
-      "reasons": [
-       "overflow from 5th Block drain"
-      ],
-      "state": "blocked"
-     },
-     "rd_80ft_4thblk": {
+     "rd_01": {
       "reasons": [],
       "state": "normal"
      },
-     "rd_clinic_spur": {
+     "rd_02": {
+      "reasons": [],
+      "state": "normal"
+     },
+     "rd_03": {
       "reasons": [
        "fallen tree (wind)",
-       "overflow from 5th Block drain"
+       "overflow from Stormwater drain D2"
       ],
       "state": "blocked"
      },
-     "rd_entry_north": {
-      "reasons": [],
-      "state": "normal"
-     },
-     "rd_forum": {
-      "reasons": [],
-      "state": "normal"
-     },
-     "rd_hospital_spur": {
-      "reasons": [],
-      "state": "normal"
-     },
-     "rd_school_spur": {
+     "rd_04": {
       "reasons": [
        "fallen tree (wind)"
       ],
       "state": "blocked"
      },
-     "rd_shelter_spur": {
-      "reasons": [],
-      "state": "normal"
-     },
-     "rd_sona": {
-      "reasons": [],
-      "state": "normal"
-     },
-     "rd_stp": {
+     "rd_05": {
       "reasons": [
-       "overflow from STP inlet drain"
+       "fallen tree (wind)",
+       "overflow from Stormwater drain D6"
       ],
       "state": "blocked"
      },
-     "rd_water_spur": {
+     "rd_06": {
+      "reasons": [],
+      "state": "normal"
+     },
+     "rd_07": {
+      "reasons": [],
+      "state": "normal"
+     },
+     "rd_08": {
+      "reasons": [],
+      "state": "normal"
+     },
+     "rd_09": {
       "reasons": [
-       "fallen tree (wind)"
+       "overflow from Stormwater drain D6"
+      ],
+      "state": "blocked"
+     },
+     "rd_10": {
+      "reasons": [],
+      "state": "normal"
+     },
+     "rd_11": {
+      "reasons": [
+       "overflow from Stormwater drain D3"
       ],
       "state": "blocked"
      }
@@ -787,8 +730,33 @@
    },
    {
     "assets": {
-     "dr_5th_block": {
-      "overflow_m3": 416.1,
+     "dr_sw1": {
+      "overflow_m3": 52.0,
+      "reasons": [
+       "overflow"
+      ],
+      "state": "failed",
+      "utilisation": 1.946
+     },
+     "dr_sw2": {
+      "overflow_m3": 44.0,
+      "reasons": [
+       "overflow"
+      ],
+      "state": "stressed",
+      "utilisation": 0.973
+     },
+     "dr_sw3": {
+      "overflow_m3": 87.8,
+      "reasons": [
+       "overflow",
+       "debris (wind)"
+      ],
+      "state": "failed",
+      "utilisation": 1.158
+     },
+     "dr_sw4": {
+      "overflow_m3": 42.3,
       "reasons": [
        "overflow",
        "debris (wind)"
@@ -796,39 +764,13 @@
       "state": "stressed",
       "utilisation": 0.894
      },
-     "dr_80ft_4thblk": {
+     "dr_sw5": {
       "overflow_m3": 0.0,
       "reasons": [],
       "state": "normal",
       "utilisation": 0.432
      },
-     "dr_forum_mall": {
-      "overflow_m3": 0.0,
-      "reasons": [
-       "debris (wind)"
-      ],
-      "state": "normal",
-      "utilisation": 0.0
-     },
-     "dr_koramangala_head": {
-      "overflow_m3": 0.0,
-      "reasons": [],
-      "state": "normal",
-      "utilisation": 0.0
-     },
-     "dr_outlet": {
-      "overflow_m3": 0.0,
-      "reasons": [],
-      "state": "normal",
-      "utilisation": 0.195
-     },
-     "dr_sona_jn": {
-      "overflow_m3": 0.0,
-      "reasons": [],
-      "state": "normal",
-      "utilisation": 0.0
-     },
-     "dr_stp_inlet": {
+     "dr_sw6": {
       "overflow_m3": 255.4,
       "reasons": [
        "overflow",
@@ -837,99 +779,92 @@
       "state": "stressed",
       "utilisation": 0.834
      },
-     "f_clinic": {
+     "dr_sw7": {
+      "overflow_m3": 0.0,
+      "reasons": [],
+      "state": "normal",
+      "utilisation": 0.195
+     },
+     "f_chinmaya_school": {
+      "reasons": [
+       "unreachable"
+      ],
+      "state": "lost"
+     },
+     "f_everest_school": {
       "reasons": [
        "unreachable",
        "over_capacity"
       ],
       "state": "lost"
      },
-     "f_hospital": {
+     "f_hcg_hospital": {
       "reasons": [],
       "state": "normal"
      },
-     "f_school": {
-      "reasons": [
-       "unreachable",
-       "unpowered"
-      ],
-      "state": "lost"
-     },
-     "f_shelter": {
+     "f_poly_clinic": {
       "reasons": [
        "unreachable"
       ],
       "state": "lost"
      },
-     "f_water_station": {
-      "reasons": [
-       "unreachable",
-       "unpowered"
-      ],
-      "state": "lost"
-     },
-     "pw_koramangala_sub": {
+     "pw_substation": {
       "reasons": [],
       "state": "normal"
      },
-     "pw_stp_sub": {
-      "reasons": [
-       "overhead line down (wind)"
-      ],
-      "state": "failed"
-     },
-     "rd_5th_block": {
-      "reasons": [
-       "overflow from 5th Block drain"
-      ],
-      "state": "blocked"
-     },
-     "rd_80ft_4thblk": {
+     "rd_01": {
       "reasons": [],
       "state": "normal"
      },
-     "rd_clinic_spur": {
+     "rd_02": {
+      "reasons": [],
+      "state": "normal"
+     },
+     "rd_03": {
       "reasons": [
        "fallen tree (wind)",
-       "overflow from 5th Block drain"
+       "overflow from Stormwater drain D2"
       ],
       "state": "blocked"
      },
-     "rd_entry_north": {
-      "reasons": [],
-      "state": "normal"
-     },
-     "rd_forum": {
-      "reasons": [],
-      "state": "normal"
-     },
-     "rd_hospital_spur": {
-      "reasons": [],
-      "state": "normal"
-     },
-     "rd_school_spur": {
+     "rd_04": {
       "reasons": [
        "fallen tree (wind)"
       ],
       "state": "blocked"
      },
-     "rd_shelter_spur": {
-      "reasons": [],
-      "state": "normal"
-     },
-     "rd_sona": {
-      "reasons": [],
-      "state": "normal"
-     },
-     "rd_stp": {
+     "rd_05": {
       "reasons": [
-       "overflow from STP inlet drain"
+       "fallen tree (wind)",
+       "overflow from Stormwater drain D6"
       ],
       "state": "blocked"
      },
-     "rd_water_spur": {
+     "rd_06": {
+      "reasons": [],
+      "state": "normal"
+     },
+     "rd_07": {
+      "reasons": [],
+      "state": "normal"
+     },
+     "rd_08": {
+      "reasons": [],
+      "state": "normal"
+     },
+     "rd_09": {
       "reasons": [
-       "fallen tree (wind)"
+       "overflow from Stormwater drain D6"
+      ],
+      "state": "blocked"
+     },
+     "rd_10": {
+      "reasons": [],
+      "state": "normal"
+     },
+     "rd_11": {
+      "reasons": [
+       "overflow from Stormwater drain D3"
       ],
       "state": "blocked"
      }
@@ -940,13 +875,11 @@
    }
   ],
   "upgrade_ids": [
-   "UPG-001",
-   "UPG-002",
-   "UPG-003"
+   "UPG-R06"
   ]
  },
  "assumptions": [
-  "The network, its assets and their connections are synthetic, not surveyed Bengaluru data.",
+  "Locations and road connectivity come from mapped sources; how assets affect each other is assumed.",
   "Drain capacities, storage, catchment areas and priority weights are assumptions.",
   "Runoff coefficient used: 0.7.",
   "A road is treated as blocked when its linked drain overflows by at least 30 m3.",
@@ -960,103 +893,95 @@
   "frames": [
    {
     "assets": {
-     "dr_5th_block": {
+     "dr_sw1": {
       "reasons": [],
       "state": "normal"
      },
-     "dr_80ft_4thblk": {
+     "dr_sw2": {
       "reasons": [],
       "state": "normal"
      },
-     "dr_forum_mall": {
+     "dr_sw3": {
       "reasons": [],
       "state": "normal"
      },
-     "dr_koramangala_head": {
+     "dr_sw4": {
       "reasons": [],
       "state": "normal"
      },
-     "dr_outlet": {
+     "dr_sw5": {
       "reasons": [],
       "state": "normal"
      },
-     "dr_sona_jn": {
+     "dr_sw6": {
       "reasons": [],
       "state": "normal"
      },
-     "dr_stp_inlet": {
+     "dr_sw7": {
       "reasons": [],
       "state": "normal"
      },
-     "f_clinic": {
+     "f_chinmaya_school": {
       "reasons": [],
       "state": "normal"
      },
-     "f_hospital": {
+     "f_everest_school": {
       "reasons": [],
       "state": "normal"
      },
-     "f_school": {
+     "f_hcg_hospital": {
       "reasons": [],
       "state": "normal"
      },
-     "f_shelter": {
+     "f_poly_clinic": {
       "reasons": [],
       "state": "normal"
      },
-     "f_water_station": {
+     "pw_substation": {
       "reasons": [],
       "state": "normal"
      },
-     "pw_koramangala_sub": {
+     "rd_01": {
       "reasons": [],
       "state": "normal"
      },
-     "pw_stp_sub": {
+     "rd_02": {
       "reasons": [],
       "state": "normal"
      },
-     "rd_5th_block": {
+     "rd_03": {
       "reasons": [],
       "state": "normal"
      },
-     "rd_80ft_4thblk": {
+     "rd_04": {
       "reasons": [],
       "state": "normal"
      },
-     "rd_clinic_spur": {
+     "rd_05": {
       "reasons": [],
       "state": "normal"
      },
-     "rd_entry_north": {
+     "rd_06": {
       "reasons": [],
       "state": "normal"
      },
-     "rd_forum": {
+     "rd_07": {
       "reasons": [],
       "state": "normal"
      },
-     "rd_hospital_spur": {
+     "rd_08": {
       "reasons": [],
       "state": "normal"
      },
-     "rd_school_spur": {
+     "rd_09": {
       "reasons": [],
       "state": "normal"
      },
-     "rd_shelter_spur": {
+     "rd_10": {
       "reasons": [],
       "state": "normal"
      },
-     "rd_sona": {
-      "reasons": [],
-      "state": "normal"
-     },
-     "rd_stp": {
-      "reasons": [],
-      "state": "normal"
-     },
-     "rd_water_spur": {
+     "rd_11": {
       "reasons": [],
       "state": "normal"
      }
@@ -1067,31 +992,7 @@
    },
    {
     "assets": {
-     "dr_5th_block": {
-      "overflow_m3": 117.9,
-      "reasons": [
-       "overflow",
-       "debris (wind)"
-      ],
-      "state": "stressed",
-      "utilisation": 0.894
-     },
-     "dr_80ft_4thblk": {
-      "overflow_m3": 0.0,
-      "reasons": [],
-      "state": "normal",
-      "utilisation": 0.432
-     },
-     "dr_forum_mall": {
-      "overflow_m3": 12.2,
-      "reasons": [
-       "overflow",
-       "debris (wind)"
-      ],
-      "state": "normal",
-      "utilisation": 0.772
-     },
-     "dr_koramangala_head": {
+     "dr_sw1": {
       "overflow_m3": 52.0,
       "reasons": [
        "overflow"
@@ -1099,13 +1000,7 @@
       "state": "failed",
       "utilisation": 1.946
      },
-     "dr_outlet": {
-      "overflow_m3": 0.0,
-      "reasons": [],
-      "state": "normal",
-      "utilisation": 0.195
-     },
-     "dr_sona_jn": {
+     "dr_sw2": {
       "overflow_m3": 44.0,
       "reasons": [
        "overflow"
@@ -1113,7 +1008,31 @@
       "state": "stressed",
       "utilisation": 0.973
      },
-     "dr_stp_inlet": {
+     "dr_sw3": {
+      "overflow_m3": 87.8,
+      "reasons": [
+       "overflow",
+       "debris (wind)"
+      ],
+      "state": "failed",
+      "utilisation": 1.158
+     },
+     "dr_sw4": {
+      "overflow_m3": 42.3,
+      "reasons": [
+       "overflow",
+       "debris (wind)"
+      ],
+      "state": "stressed",
+      "utilisation": 0.894
+     },
+     "dr_sw5": {
+      "overflow_m3": 0.0,
+      "reasons": [],
+      "state": "normal",
+      "utilisation": 0.432
+     },
+     "dr_sw6": {
       "overflow_m3": 255.4,
       "reasons": [
        "overflow",
@@ -1122,77 +1041,75 @@
       "state": "stressed",
       "utilisation": 0.834
      },
-     "f_clinic": {
+     "dr_sw7": {
+      "overflow_m3": 0.0,
+      "reasons": [],
+      "state": "normal",
+      "utilisation": 0.195
+     },
+     "f_chinmaya_school": {
       "reasons": [],
       "state": "normal"
      },
-     "f_hospital": {
+     "f_everest_school": {
       "reasons": [],
       "state": "normal"
      },
-     "f_school": {
+     "f_hcg_hospital": {
       "reasons": [],
       "state": "normal"
      },
-     "f_shelter": {
+     "f_poly_clinic": {
       "reasons": [],
       "state": "normal"
      },
-     "f_water_station": {
-      "reasons": [],
-      "state": "normal"
-     },
-     "pw_koramangala_sub": {
-      "reasons": [],
-      "state": "normal"
-     },
-     "pw_stp_sub": {
+     "pw_substation": {
       "reasons": [
        "overhead line down (wind)"
       ],
       "state": "failed"
      },
-     "rd_5th_block": {
+     "rd_01": {
       "reasons": [],
       "state": "normal"
      },
-     "rd_80ft_4thblk": {
+     "rd_02": {
       "reasons": [],
       "state": "normal"
      },
-     "rd_clinic_spur": {
+     "rd_03": {
       "reasons": [],
       "state": "normal"
      },
-     "rd_entry_north": {
+     "rd_04": {
       "reasons": [],
       "state": "normal"
      },
-     "rd_forum": {
+     "rd_05": {
       "reasons": [],
       "state": "normal"
      },
-     "rd_hospital_spur": {
+     "rd_06": {
       "reasons": [],
       "state": "normal"
      },
-     "rd_school_spur": {
+     "rd_07": {
       "reasons": [],
       "state": "normal"
      },
-     "rd_shelter_spur": {
+     "rd_08": {
       "reasons": [],
       "state": "normal"
      },
-     "rd_sona": {
+     "rd_09": {
       "reasons": [],
       "state": "normal"
      },
-     "rd_stp": {
+     "rd_10": {
       "reasons": [],
       "state": "normal"
      },
-     "rd_water_spur": {
+     "rd_11": {
       "reasons": [],
       "state": "normal"
      }
@@ -1203,31 +1120,7 @@
    },
    {
     "assets": {
-     "dr_5th_block": {
-      "overflow_m3": 117.9,
-      "reasons": [
-       "overflow",
-       "debris (wind)"
-      ],
-      "state": "stressed",
-      "utilisation": 0.894
-     },
-     "dr_80ft_4thblk": {
-      "overflow_m3": 0.0,
-      "reasons": [],
-      "state": "normal",
-      "utilisation": 0.432
-     },
-     "dr_forum_mall": {
-      "overflow_m3": 12.2,
-      "reasons": [
-       "overflow",
-       "debris (wind)"
-      ],
-      "state": "normal",
-      "utilisation": 0.772
-     },
-     "dr_koramangala_head": {
+     "dr_sw1": {
       "overflow_m3": 52.0,
       "reasons": [
        "overflow"
@@ -1235,13 +1128,7 @@
       "state": "failed",
       "utilisation": 1.946
      },
-     "dr_outlet": {
-      "overflow_m3": 0.0,
-      "reasons": [],
-      "state": "normal",
-      "utilisation": 0.195
-     },
-     "dr_sona_jn": {
+     "dr_sw2": {
       "overflow_m3": 44.0,
       "reasons": [
        "overflow"
@@ -1249,7 +1136,31 @@
       "state": "stressed",
       "utilisation": 0.973
      },
-     "dr_stp_inlet": {
+     "dr_sw3": {
+      "overflow_m3": 87.8,
+      "reasons": [
+       "overflow",
+       "debris (wind)"
+      ],
+      "state": "failed",
+      "utilisation": 1.158
+     },
+     "dr_sw4": {
+      "overflow_m3": 42.3,
+      "reasons": [
+       "overflow",
+       "debris (wind)"
+      ],
+      "state": "stressed",
+      "utilisation": 0.894
+     },
+     "dr_sw5": {
+      "overflow_m3": 0.0,
+      "reasons": [],
+      "state": "normal",
+      "utilisation": 0.432
+     },
+     "dr_sw6": {
       "overflow_m3": 255.4,
       "reasons": [
        "overflow",
@@ -1258,105 +1169,99 @@
       "state": "stressed",
       "utilisation": 0.834
      },
-     "f_clinic": {
-      "reasons": [
-       "unreachable"
-      ],
-      "state": "stressed"
-     },
-     "f_hospital": {
-      "reasons": [
-       "unreachable"
-      ],
-      "state": "stressed"
-     },
-     "f_school": {
-      "reasons": [
-       "unreachable",
-       "unpowered"
-      ],
-      "state": "stressed"
-     },
-     "f_shelter": {
-      "reasons": [
-       "unreachable"
-      ],
-      "state": "stressed"
-     },
-     "f_water_station": {
-      "reasons": [
-       "unreachable",
-       "unpowered"
-      ],
-      "state": "stressed"
-     },
-     "pw_koramangala_sub": {
+     "dr_sw7": {
+      "overflow_m3": 0.0,
       "reasons": [],
-      "state": "normal"
+      "state": "normal",
+      "utilisation": 0.195
      },
-     "pw_stp_sub": {
+     "f_chinmaya_school": {
+      "reasons": [
+       "unreachable",
+       "unpowered"
+      ],
+      "state": "stressed"
+     },
+     "f_everest_school": {
+      "reasons": [
+       "unreachable",
+       "unpowered",
+       "over_capacity"
+      ],
+      "state": "stressed"
+     },
+     "f_hcg_hospital": {
+      "reasons": [
+       "unpowered"
+      ],
+      "state": "stressed"
+     },
+     "f_poly_clinic": {
+      "reasons": [
+       "unreachable",
+       "unpowered"
+      ],
+      "state": "stressed"
+     },
+     "pw_substation": {
       "reasons": [
        "overhead line down (wind)"
       ],
       "state": "failed"
      },
-     "rd_5th_block": {
-      "reasons": [
-       "overflow from 5th Block drain"
-      ],
-      "state": "blocked"
-     },
-     "rd_80ft_4thblk": {
+     "rd_01": {
       "reasons": [],
       "state": "normal"
      },
-     "rd_clinic_spur": {
+     "rd_02": {
+      "reasons": [],
+      "state": "normal"
+     },
+     "rd_03": {
       "reasons": [
        "fallen tree (wind)",
-       "overflow from 5th Block drain"
+       "overflow from Stormwater drain D2"
       ],
       "state": "blocked"
      },
-     "rd_entry_north": {
-      "reasons": [
-       "overflow from Head drain"
-      ],
-      "state": "blocked"
-     },
-     "rd_forum": {
-      "reasons": [],
-      "state": "normal"
-     },
-     "rd_hospital_spur": {
-      "reasons": [],
-      "state": "normal"
-     },
-     "rd_school_spur": {
+     "rd_04": {
       "reasons": [
        "fallen tree (wind)"
       ],
       "state": "blocked"
      },
-     "rd_shelter_spur": {
+     "rd_05": {
+      "reasons": [
+       "fallen tree (wind)",
+       "overflow from Stormwater drain D6"
+      ],
+      "state": "blocked"
+     },
+     "rd_06": {
       "reasons": [],
       "state": "normal"
      },
-     "rd_sona": {
+     "rd_07": {
+      "reasons": [],
+      "state": "normal"
+     },
+     "rd_08": {
+      "reasons": [],
+      "state": "normal"
+     },
+     "rd_09": {
       "reasons": [
-       "overflow from Sona junction drain"
+       "overflow from Stormwater drain D6"
       ],
       "state": "blocked"
      },
-     "rd_stp": {
-      "reasons": [
-       "overflow from STP inlet drain"
-      ],
-      "state": "blocked"
+     "rd_10": {
+      "reasons": [],
+      "state": "normal"
      },
-     "rd_water_spur": {
+     "rd_11": {
       "reasons": [
-       "fallen tree (wind)",
-       "overflow from Sona junction drain"
+       "overflow from Stormwater drain D3"
       ],
       "state": "blocked"
      }
@@ -1367,31 +1272,7 @@
    },
    {
     "assets": {
-     "dr_5th_block": {
-      "overflow_m3": 117.9,
-      "reasons": [
-       "overflow",
-       "debris (wind)"
-      ],
-      "state": "stressed",
-      "utilisation": 0.894
-     },
-     "dr_80ft_4thblk": {
-      "overflow_m3": 0.0,
-      "reasons": [],
-      "state": "normal",
-      "utilisation": 0.432
-     },
-     "dr_forum_mall": {
-      "overflow_m3": 12.2,
-      "reasons": [
-       "overflow",
-       "debris (wind)"
-      ],
-      "state": "normal",
-      "utilisation": 0.772
-     },
-     "dr_koramangala_head": {
+     "dr_sw1": {
       "overflow_m3": 52.0,
       "reasons": [
        "overflow"
@@ -1399,13 +1280,7 @@
       "state": "failed",
       "utilisation": 1.946
      },
-     "dr_outlet": {
-      "overflow_m3": 0.0,
-      "reasons": [],
-      "state": "normal",
-      "utilisation": 0.195
-     },
-     "dr_sona_jn": {
+     "dr_sw2": {
       "overflow_m3": 44.0,
       "reasons": [
        "overflow"
@@ -1413,7 +1288,31 @@
       "state": "stressed",
       "utilisation": 0.973
      },
-     "dr_stp_inlet": {
+     "dr_sw3": {
+      "overflow_m3": 87.8,
+      "reasons": [
+       "overflow",
+       "debris (wind)"
+      ],
+      "state": "failed",
+      "utilisation": 1.158
+     },
+     "dr_sw4": {
+      "overflow_m3": 42.3,
+      "reasons": [
+       "overflow",
+       "debris (wind)"
+      ],
+      "state": "stressed",
+      "utilisation": 0.894
+     },
+     "dr_sw5": {
+      "overflow_m3": 0.0,
+      "reasons": [],
+      "state": "normal",
+      "utilisation": 0.432
+     },
+     "dr_sw6": {
       "overflow_m3": 255.4,
       "reasons": [
        "overflow",
@@ -1422,105 +1321,99 @@
       "state": "stressed",
       "utilisation": 0.834
      },
-     "f_clinic": {
-      "reasons": [
-       "unreachable"
-      ],
-      "state": "lost"
-     },
-     "f_hospital": {
-      "reasons": [
-       "unreachable"
-      ],
-      "state": "lost"
-     },
-     "f_school": {
-      "reasons": [
-       "unreachable",
-       "unpowered"
-      ],
-      "state": "lost"
-     },
-     "f_shelter": {
-      "reasons": [
-       "unreachable"
-      ],
-      "state": "lost"
-     },
-     "f_water_station": {
-      "reasons": [
-       "unreachable",
-       "unpowered"
-      ],
-      "state": "lost"
-     },
-     "pw_koramangala_sub": {
+     "dr_sw7": {
+      "overflow_m3": 0.0,
       "reasons": [],
-      "state": "normal"
+      "state": "normal",
+      "utilisation": 0.195
      },
-     "pw_stp_sub": {
+     "f_chinmaya_school": {
+      "reasons": [
+       "unreachable",
+       "unpowered"
+      ],
+      "state": "lost"
+     },
+     "f_everest_school": {
+      "reasons": [
+       "unreachable",
+       "unpowered",
+       "over_capacity"
+      ],
+      "state": "lost"
+     },
+     "f_hcg_hospital": {
+      "reasons": [
+       "unpowered"
+      ],
+      "state": "lost"
+     },
+     "f_poly_clinic": {
+      "reasons": [
+       "unreachable",
+       "unpowered"
+      ],
+      "state": "lost"
+     },
+     "pw_substation": {
       "reasons": [
        "overhead line down (wind)"
       ],
       "state": "failed"
      },
-     "rd_5th_block": {
-      "reasons": [
-       "overflow from 5th Block drain"
-      ],
-      "state": "blocked"
-     },
-     "rd_80ft_4thblk": {
+     "rd_01": {
       "reasons": [],
       "state": "normal"
      },
-     "rd_clinic_spur": {
+     "rd_02": {
+      "reasons": [],
+      "state": "normal"
+     },
+     "rd_03": {
       "reasons": [
        "fallen tree (wind)",
-       "overflow from 5th Block drain"
+       "overflow from Stormwater drain D2"
       ],
       "state": "blocked"
      },
-     "rd_entry_north": {
-      "reasons": [
-       "overflow from Head drain"
-      ],
-      "state": "blocked"
-     },
-     "rd_forum": {
-      "reasons": [],
-      "state": "normal"
-     },
-     "rd_hospital_spur": {
-      "reasons": [],
-      "state": "normal"
-     },
-     "rd_school_spur": {
+     "rd_04": {
       "reasons": [
        "fallen tree (wind)"
       ],
       "state": "blocked"
      },
-     "rd_shelter_spur": {
+     "rd_05": {
+      "reasons": [
+       "fallen tree (wind)",
+       "overflow from Stormwater drain D6"
+      ],
+      "state": "blocked"
+     },
+     "rd_06": {
       "reasons": [],
       "state": "normal"
      },
-     "rd_sona": {
+     "rd_07": {
+      "reasons": [],
+      "state": "normal"
+     },
+     "rd_08": {
+      "reasons": [],
+      "state": "normal"
+     },
+     "rd_09": {
       "reasons": [
-       "overflow from Sona junction drain"
+       "overflow from Stormwater drain D6"
       ],
       "state": "blocked"
      },
-     "rd_stp": {
-      "reasons": [
-       "overflow from STP inlet drain"
-      ],
-      "state": "blocked"
+     "rd_10": {
+      "reasons": [],
+      "state": "normal"
      },
-     "rd_water_spur": {
+     "rd_11": {
       "reasons": [
-       "fallen tree (wind)",
-       "overflow from Sona junction drain"
+       "overflow from Stormwater drain D3"
       ],
       "state": "blocked"
      }
@@ -1536,7 +1429,7 @@
   "after": [
    {
     "assumption": "Exposure and the gust limit are assumptions.",
-    "destination": "rd_clinic_spur",
+    "destination": "rd_03",
     "effect": "road obstructed by a fallen tree",
     "provenance": "MODELLED_OUTPUT",
     "source": "wind",
@@ -1546,7 +1439,7 @@
    },
    {
     "assumption": "Exposure and the gust limit are assumptions.",
-    "destination": "rd_school_spur",
+    "destination": "rd_04",
     "effect": "road obstructed by a fallen tree",
     "provenance": "MODELLED_OUTPUT",
     "source": "wind",
@@ -1556,7 +1449,7 @@
    },
    {
     "assumption": "Exposure and the gust limit are assumptions.",
-    "destination": "rd_water_spur",
+    "destination": "rd_05",
     "effect": "road obstructed by a fallen tree",
     "provenance": "MODELLED_OUTPUT",
     "source": "wind",
@@ -1566,7 +1459,7 @@
    },
    {
     "assumption": "Exposure and the gust limit are assumptions.",
-    "destination": "pw_stp_sub",
+    "destination": "pw_substation",
     "effect": "power lost (overhead line down)",
     "provenance": "MODELLED_OUTPUT",
     "source": "wind",
@@ -1576,7 +1469,7 @@
    },
    {
     "assumption": "Exposure and the gust limit are assumptions.",
-    "destination": "dr_5th_block",
+    "destination": "dr_sw3",
     "effect": "drain capacity reduced by debris",
     "provenance": "MODELLED_OUTPUT",
     "source": "wind",
@@ -1586,7 +1479,7 @@
    },
    {
     "assumption": "Exposure and the gust limit are assumptions.",
-    "destination": "dr_forum_mall",
+    "destination": "dr_sw4",
     "effect": "drain capacity reduced by debris",
     "provenance": "MODELLED_OUTPUT",
     "source": "wind",
@@ -1596,7 +1489,7 @@
    },
    {
     "assumption": "Exposure and the gust limit are assumptions.",
-    "destination": "dr_stp_inlet",
+    "destination": "dr_sw6",
     "effect": "drain capacity reduced by debris",
     "provenance": "MODELLED_OUTPUT",
     "source": "wind",
@@ -1606,110 +1499,120 @@
    },
    {
     "assumption": "Flow direction is assumed, not surveyed.",
-    "destination": "dr_80ft_4thblk",
+    "destination": "dr_sw2",
     "effect": "upstream drain is over capacity",
     "provenance": "MODELLED_OUTPUT",
-    "source": "dr_5th_block",
+    "source": "dr_sw1",
     "step": "t1_direct_stress",
     "trigger": "water passed downstream",
     "type": "drain_flow"
    },
    {
     "assumption": "Flow direction is assumed, not surveyed.",
-    "destination": "dr_outlet",
+    "destination": "dr_sw3",
     "effect": "upstream drain is over capacity",
     "provenance": "MODELLED_OUTPUT",
-    "source": "dr_stp_inlet",
+    "source": "dr_sw2",
+    "step": "t1_direct_stress",
+    "trigger": "water passed downstream",
+    "type": "drain_flow"
+   },
+   {
+    "assumption": "Flow direction is assumed, not surveyed.",
+    "destination": "dr_sw4",
+    "effect": "upstream drain is over capacity",
+    "provenance": "MODELLED_OUTPUT",
+    "source": "dr_sw3",
+    "step": "t1_direct_stress",
+    "trigger": "water passed downstream",
+    "type": "drain_flow"
+   },
+   {
+    "assumption": "Flow direction is assumed, not surveyed.",
+    "destination": "dr_sw5",
+    "effect": "upstream drain is over capacity",
+    "provenance": "MODELLED_OUTPUT",
+    "source": "dr_sw4",
+    "step": "t1_direct_stress",
+    "trigger": "water passed downstream",
+    "type": "drain_flow"
+   },
+   {
+    "assumption": "Flow direction is assumed, not surveyed.",
+    "destination": "dr_sw7",
+    "effect": "upstream drain is over capacity",
+    "provenance": "MODELLED_OUTPUT",
+    "source": "dr_sw6",
     "step": "t1_direct_stress",
     "trigger": "water passed downstream",
     "type": "drain_flow"
    },
    {
     "assumption": "Road blocking is a proxy rule, not a flood depth.",
-    "destination": "rd_5th_block",
+    "destination": "rd_03",
     "effect": "road blocked (proxy)",
     "provenance": "MODELLED_OUTPUT",
-    "source": "dr_5th_block",
+    "source": "dr_sw2",
     "step": "t2_cascade",
     "trigger": "overflow of at least 30 m3",
     "type": "road_drain"
    },
    {
     "assumption": "Road blocking is a proxy rule, not a flood depth.",
-    "destination": "rd_clinic_spur",
+    "destination": "rd_05",
     "effect": "road blocked (proxy)",
     "provenance": "MODELLED_OUTPUT",
-    "source": "dr_5th_block",
+    "source": "dr_sw6",
     "step": "t2_cascade",
     "trigger": "overflow of at least 30 m3",
     "type": "road_drain"
    },
    {
     "assumption": "Road blocking is a proxy rule, not a flood depth.",
-    "destination": "rd_stp",
+    "destination": "rd_09",
     "effect": "road blocked (proxy)",
     "provenance": "MODELLED_OUTPUT",
-    "source": "dr_stp_inlet",
+    "source": "dr_sw6",
     "step": "t2_cascade",
     "trigger": "overflow of at least 30 m3",
     "type": "road_drain"
    },
    {
-    "assumption": "The power layout is synthetic.",
-    "destination": "f_school",
-    "effect": "facility unpowered",
+    "assumption": "Road blocking is a proxy rule, not a flood depth.",
+    "destination": "rd_11",
+    "effect": "road blocked (proxy)",
     "provenance": "MODELLED_OUTPUT",
-    "source": "pw_stp_sub",
+    "source": "dr_sw3",
     "step": "t2_cascade",
-    "trigger": "substation fails",
-    "type": "power"
+    "trigger": "overflow of at least 30 m3",
+    "type": "road_drain"
    },
    {
-    "assumption": "The power layout is synthetic.",
-    "destination": "f_water_station",
-    "effect": "facility unpowered",
-    "provenance": "MODELLED_OUTPUT",
-    "source": "pw_stp_sub",
-    "step": "t2_cascade",
-    "trigger": "substation fails",
-    "type": "power"
-   },
-   {
-    "assumption": "Each facility has one synthetic access road.",
-    "destination": "f_clinic",
+    "assumption": "Each facility is assumed to be reached from one mapped road point.",
+    "destination": "f_chinmaya_school",
     "effect": "facility unreachable",
     "provenance": "MODELLED_OUTPUT",
-    "source": "rd_clinic_spur",
+    "source": "rd_04",
     "step": "t2_cascade",
     "trigger": "no unblocked road path from the entry",
     "type": "access"
    },
    {
-    "assumption": "Each facility has one synthetic access road.",
-    "destination": "f_school",
+    "assumption": "Each facility is assumed to be reached from one mapped road point.",
+    "destination": "f_everest_school",
     "effect": "facility unreachable",
     "provenance": "MODELLED_OUTPUT",
-    "source": "rd_school_spur",
+    "source": "rd_05",
     "step": "t2_cascade",
     "trigger": "no unblocked road path from the entry",
     "type": "access"
    },
    {
-    "assumption": "Each facility has one synthetic access road.",
-    "destination": "f_shelter",
+    "assumption": "Each facility is assumed to be reached from one mapped road point.",
+    "destination": "f_poly_clinic",
     "effect": "facility unreachable",
     "provenance": "MODELLED_OUTPUT",
-    "source": "rd_shelter_spur",
-    "step": "t2_cascade",
-    "trigger": "no unblocked road path from the entry",
-    "type": "access"
-   },
-   {
-    "assumption": "Each facility has one synthetic access road.",
-    "destination": "f_water_station",
-    "effect": "facility unreachable",
-    "provenance": "MODELLED_OUTPUT",
-    "source": "rd_water_spur",
+    "source": "rd_03",
     "step": "t2_cascade",
     "trigger": "no unblocked road path from the entry",
     "type": "access"
@@ -1718,7 +1621,7 @@
   "baseline": [
    {
     "assumption": "Exposure and the gust limit are assumptions.",
-    "destination": "rd_clinic_spur",
+    "destination": "rd_03",
     "effect": "road obstructed by a fallen tree",
     "provenance": "MODELLED_OUTPUT",
     "source": "wind",
@@ -1728,7 +1631,7 @@
    },
    {
     "assumption": "Exposure and the gust limit are assumptions.",
-    "destination": "rd_school_spur",
+    "destination": "rd_04",
     "effect": "road obstructed by a fallen tree",
     "provenance": "MODELLED_OUTPUT",
     "source": "wind",
@@ -1738,7 +1641,7 @@
    },
    {
     "assumption": "Exposure and the gust limit are assumptions.",
-    "destination": "rd_water_spur",
+    "destination": "rd_05",
     "effect": "road obstructed by a fallen tree",
     "provenance": "MODELLED_OUTPUT",
     "source": "wind",
@@ -1748,7 +1651,7 @@
    },
    {
     "assumption": "Exposure and the gust limit are assumptions.",
-    "destination": "pw_stp_sub",
+    "destination": "pw_substation",
     "effect": "power lost (overhead line down)",
     "provenance": "MODELLED_OUTPUT",
     "source": "wind",
@@ -1758,7 +1661,7 @@
    },
    {
     "assumption": "Exposure and the gust limit are assumptions.",
-    "destination": "dr_5th_block",
+    "destination": "dr_sw3",
     "effect": "drain capacity reduced by debris",
     "provenance": "MODELLED_OUTPUT",
     "source": "wind",
@@ -1768,7 +1671,7 @@
    },
    {
     "assumption": "Exposure and the gust limit are assumptions.",
-    "destination": "dr_forum_mall",
+    "destination": "dr_sw4",
     "effect": "drain capacity reduced by debris",
     "provenance": "MODELLED_OUTPUT",
     "source": "wind",
@@ -1778,7 +1681,7 @@
    },
    {
     "assumption": "Exposure and the gust limit are assumptions.",
-    "destination": "dr_stp_inlet",
+    "destination": "dr_sw6",
     "effect": "drain capacity reduced by debris",
     "provenance": "MODELLED_OUTPUT",
     "source": "wind",
@@ -1788,180 +1691,160 @@
    },
    {
     "assumption": "Flow direction is assumed, not surveyed.",
-    "destination": "dr_80ft_4thblk",
+    "destination": "dr_sw2",
     "effect": "upstream drain is over capacity",
     "provenance": "MODELLED_OUTPUT",
-    "source": "dr_5th_block",
+    "source": "dr_sw1",
     "step": "t1_direct_stress",
     "trigger": "water passed downstream",
     "type": "drain_flow"
    },
    {
     "assumption": "Flow direction is assumed, not surveyed.",
-    "destination": "dr_5th_block",
+    "destination": "dr_sw3",
     "effect": "upstream drain is over capacity",
     "provenance": "MODELLED_OUTPUT",
-    "source": "dr_forum_mall",
+    "source": "dr_sw2",
     "step": "t1_direct_stress",
     "trigger": "water passed downstream",
     "type": "drain_flow"
    },
    {
     "assumption": "Flow direction is assumed, not surveyed.",
-    "destination": "dr_sona_jn",
+    "destination": "dr_sw4",
     "effect": "upstream drain is over capacity",
     "provenance": "MODELLED_OUTPUT",
-    "source": "dr_koramangala_head",
+    "source": "dr_sw3",
     "step": "t1_direct_stress",
     "trigger": "water passed downstream",
     "type": "drain_flow"
    },
    {
     "assumption": "Flow direction is assumed, not surveyed.",
-    "destination": "dr_forum_mall",
+    "destination": "dr_sw5",
     "effect": "upstream drain is over capacity",
     "provenance": "MODELLED_OUTPUT",
-    "source": "dr_sona_jn",
+    "source": "dr_sw4",
     "step": "t1_direct_stress",
     "trigger": "water passed downstream",
     "type": "drain_flow"
    },
    {
     "assumption": "Flow direction is assumed, not surveyed.",
-    "destination": "dr_outlet",
+    "destination": "dr_sw7",
     "effect": "upstream drain is over capacity",
     "provenance": "MODELLED_OUTPUT",
-    "source": "dr_stp_inlet",
+    "source": "dr_sw6",
     "step": "t1_direct_stress",
     "trigger": "water passed downstream",
     "type": "drain_flow"
    },
    {
     "assumption": "Road blocking is a proxy rule, not a flood depth.",
-    "destination": "rd_5th_block",
+    "destination": "rd_03",
     "effect": "road blocked (proxy)",
     "provenance": "MODELLED_OUTPUT",
-    "source": "dr_5th_block",
+    "source": "dr_sw2",
     "step": "t2_cascade",
     "trigger": "overflow of at least 30 m3",
     "type": "road_drain"
    },
    {
     "assumption": "Road blocking is a proxy rule, not a flood depth.",
-    "destination": "rd_clinic_spur",
+    "destination": "rd_05",
     "effect": "road blocked (proxy)",
     "provenance": "MODELLED_OUTPUT",
-    "source": "dr_5th_block",
+    "source": "dr_sw6",
     "step": "t2_cascade",
     "trigger": "overflow of at least 30 m3",
     "type": "road_drain"
    },
    {
     "assumption": "Road blocking is a proxy rule, not a flood depth.",
-    "destination": "rd_entry_north",
+    "destination": "rd_09",
     "effect": "road blocked (proxy)",
     "provenance": "MODELLED_OUTPUT",
-    "source": "dr_koramangala_head",
+    "source": "dr_sw6",
     "step": "t2_cascade",
     "trigger": "overflow of at least 30 m3",
     "type": "road_drain"
    },
    {
     "assumption": "Road blocking is a proxy rule, not a flood depth.",
-    "destination": "rd_sona",
+    "destination": "rd_11",
     "effect": "road blocked (proxy)",
     "provenance": "MODELLED_OUTPUT",
-    "source": "dr_sona_jn",
+    "source": "dr_sw3",
     "step": "t2_cascade",
     "trigger": "overflow of at least 30 m3",
     "type": "road_drain"
    },
    {
-    "assumption": "Road blocking is a proxy rule, not a flood depth.",
-    "destination": "rd_stp",
-    "effect": "road blocked (proxy)",
-    "provenance": "MODELLED_OUTPUT",
-    "source": "dr_stp_inlet",
-    "step": "t2_cascade",
-    "trigger": "overflow of at least 30 m3",
-    "type": "road_drain"
-   },
-   {
-    "assumption": "Road blocking is a proxy rule, not a flood depth.",
-    "destination": "rd_water_spur",
-    "effect": "road blocked (proxy)",
-    "provenance": "MODELLED_OUTPUT",
-    "source": "dr_sona_jn",
-    "step": "t2_cascade",
-    "trigger": "overflow of at least 30 m3",
-    "type": "road_drain"
-   },
-   {
-    "assumption": "The power layout is synthetic.",
-    "destination": "f_school",
+    "assumption": "Which assets the substation serves is assumed.",
+    "destination": "f_chinmaya_school",
     "effect": "facility unpowered",
     "provenance": "MODELLED_OUTPUT",
-    "source": "pw_stp_sub",
+    "source": "pw_substation",
     "step": "t2_cascade",
     "trigger": "substation fails",
     "type": "power"
    },
    {
-    "assumption": "The power layout is synthetic.",
-    "destination": "f_water_station",
+    "assumption": "Which assets the substation serves is assumed.",
+    "destination": "f_everest_school",
     "effect": "facility unpowered",
     "provenance": "MODELLED_OUTPUT",
-    "source": "pw_stp_sub",
+    "source": "pw_substation",
     "step": "t2_cascade",
     "trigger": "substation fails",
     "type": "power"
    },
    {
-    "assumption": "Each facility has one synthetic access road.",
-    "destination": "f_clinic",
+    "assumption": "Which assets the substation serves is assumed.",
+    "destination": "f_hcg_hospital",
+    "effect": "facility unpowered",
+    "provenance": "MODELLED_OUTPUT",
+    "source": "pw_substation",
+    "step": "t2_cascade",
+    "trigger": "substation fails",
+    "type": "power"
+   },
+   {
+    "assumption": "Which assets the substation serves is assumed.",
+    "destination": "f_poly_clinic",
+    "effect": "facility unpowered",
+    "provenance": "MODELLED_OUTPUT",
+    "source": "pw_substation",
+    "step": "t2_cascade",
+    "trigger": "substation fails",
+    "type": "power"
+   },
+   {
+    "assumption": "Each facility is assumed to be reached from one mapped road point.",
+    "destination": "f_chinmaya_school",
     "effect": "facility unreachable",
     "provenance": "MODELLED_OUTPUT",
-    "source": "rd_clinic_spur",
+    "source": "rd_04",
     "step": "t2_cascade",
     "trigger": "no unblocked road path from the entry",
     "type": "access"
    },
    {
-    "assumption": "Each facility has one synthetic access road.",
-    "destination": "f_hospital",
+    "assumption": "Each facility is assumed to be reached from one mapped road point.",
+    "destination": "f_everest_school",
     "effect": "facility unreachable",
     "provenance": "MODELLED_OUTPUT",
-    "source": "rd_hospital_spur",
+    "source": "rd_05",
     "step": "t2_cascade",
     "trigger": "no unblocked road path from the entry",
     "type": "access"
    },
    {
-    "assumption": "Each facility has one synthetic access road.",
-    "destination": "f_school",
+    "assumption": "Each facility is assumed to be reached from one mapped road point.",
+    "destination": "f_poly_clinic",
     "effect": "facility unreachable",
     "provenance": "MODELLED_OUTPUT",
-    "source": "rd_school_spur",
-    "step": "t2_cascade",
-    "trigger": "no unblocked road path from the entry",
-    "type": "access"
-   },
-   {
-    "assumption": "Each facility has one synthetic access road.",
-    "destination": "f_shelter",
-    "effect": "facility unreachable",
-    "provenance": "MODELLED_OUTPUT",
-    "source": "rd_shelter_spur",
-    "step": "t2_cascade",
-    "trigger": "no unblocked road path from the entry",
-    "type": "access"
-   },
-   {
-    "assumption": "Each facility has one synthetic access road.",
-    "destination": "f_water_station",
-    "effect": "facility unreachable",
-    "provenance": "MODELLED_OUTPUT",
-    "source": "rd_water_spur",
+    "source": "rd_03",
     "step": "t2_cascade",
     "trigger": "no unblocked road path from the entry",
     "type": "access"
@@ -1970,130 +1853,124 @@
  },
  "choke_points": [
   {
-   "asset_id": "dr_koramangala_head",
-   "label": "Head drain",
+   "asset_id": "pw_substation",
+   "label": "Substation",
    "provenance": "MODELLED_OUTPUT",
-   "score": 33.0
+   "score": 30.0
   },
   {
-   "asset_id": "dr_sona_jn",
-   "label": "Sona junction drain",
+   "asset_id": "rd_01",
+   "label": "80 Feet Road (R1)",
    "provenance": "MODELLED_OUTPUT",
-   "score": 33.0
+   "score": 30.0
   },
   {
-   "asset_id": "rd_entry_north",
-   "label": "Entry road (north)",
+   "asset_id": "rd_06",
+   "label": "80 Feet Road (R6)",
    "provenance": "MODELLED_OUTPUT",
-   "score": 33.0
+   "score": 30.0
   },
   {
-   "asset_id": "rd_sona",
-   "label": "Road at Sona junction",
+   "asset_id": "rd_08",
+   "label": "80 Feet Road (R8)",
    "provenance": "MODELLED_OUTPUT",
-   "score": 33.0
+   "score": 16.0
   },
   {
-   "asset_id": "dr_forum_mall",
-   "label": "Forum Mall drain (pumped)",
+   "asset_id": "rd_07",
+   "label": "80 Feet Road (R7)",
    "provenance": "MODELLED_OUTPUT",
-   "score": 29.0
+   "score": 14.0
   },
   {
-   "asset_id": "rd_forum",
-   "label": "Road at Forum Mall",
-   "provenance": "MODELLED_OUTPUT",
-   "score": 29.0
-  },
-  {
-   "asset_id": "pw_koramangala_sub",
-   "label": "Koramangala substation",
-   "provenance": "MODELLED_OUTPUT",
-   "score": 23.0
-  },
-  {
-   "asset_id": "dr_5th_block",
-   "label": "5th Block drain",
-   "provenance": "MODELLED_OUTPUT",
-   "score": 19.0
-  },
-  {
-   "asset_id": "rd_5th_block",
-   "label": "Road at 5th Block",
-   "provenance": "MODELLED_OUTPUT",
-   "score": 19.0
-  },
-  {
-   "asset_id": "dr_80ft_4thblk",
-   "label": "80 Feet Road drain",
-   "provenance": "MODELLED_OUTPUT",
-   "score": 11.0
-  },
-  {
-   "asset_id": "rd_80ft_4thblk",
-   "label": "80 Feet Road, 4th Block",
-   "provenance": "MODELLED_OUTPUT",
-   "score": 11.0
-  },
-  {
-   "asset_id": "pw_stp_sub",
-   "label": "STP substation",
+   "asset_id": "rd_02",
+   "label": "17th A Main Road (R2)",
    "provenance": "MODELLED_OUTPUT",
    "score": 10.0
   },
   {
-   "asset_id": "rd_hospital_spur",
-   "label": "Hospital access",
-   "provenance": "MODELLED_OUTPUT",
-   "score": 10.0
-  },
-  {
-   "asset_id": "rd_clinic_spur",
-   "label": "Clinic access",
+   "asset_id": "dr_sw2",
+   "label": "Stormwater drain D2",
    "provenance": "MODELLED_OUTPUT",
    "score": 8.0
   },
   {
-   "asset_id": "rd_school_spur",
-   "label": "School access",
+   "asset_id": "dr_sw3",
+   "label": "Stormwater drain D3",
+   "provenance": "MODELLED_OUTPUT",
+   "score": 8.0
+  },
+  {
+   "asset_id": "rd_03",
+   "label": "6th Cross Road (R3)",
+   "provenance": "MODELLED_OUTPUT",
+   "score": 8.0
+  },
+  {
+   "asset_id": "rd_11",
+   "label": "17 D Main Road (R11)",
+   "provenance": "MODELLED_OUTPUT",
+   "score": 8.0
+  },
+  {
+   "asset_id": "dr_sw5",
+   "label": "Stormwater drain D5",
    "provenance": "MODELLED_OUTPUT",
    "score": 6.0
   },
   {
-   "asset_id": "dr_outlet",
-   "label": "Outlet drain",
+   "asset_id": "dr_sw6",
+   "label": "Stormwater drain D6",
    "provenance": "MODELLED_OUTPUT",
-   "score": 5.0
+   "score": 6.0
   },
   {
-   "asset_id": "dr_stp_inlet",
-   "label": "STP inlet drain",
+   "asset_id": "rd_04",
+   "label": "15th Main Road (R4)",
    "provenance": "MODELLED_OUTPUT",
-   "score": 5.0
+   "score": 6.0
   },
   {
-   "asset_id": "rd_shelter_spur",
-   "label": "Shelter access",
+   "asset_id": "rd_05",
+   "label": "Unnamed road (R5)",
    "provenance": "MODELLED_OUTPUT",
-   "score": 5.0
+   "score": 6.0
   },
   {
-   "asset_id": "rd_stp",
-   "label": "Road at STP",
+   "asset_id": "rd_09",
+   "label": "Sri Rama Temple Road (R9)",
    "provenance": "MODELLED_OUTPUT",
-   "score": 5.0
+   "score": 6.0
   },
   {
-   "asset_id": "rd_water_spur",
-   "label": "Water station access",
+   "asset_id": "rd_10",
+   "label": "Sri Rama Temple Road (R10)",
    "provenance": "MODELLED_OUTPUT",
-   "score": 4.0
+   "score": 6.0
+  },
+  {
+   "asset_id": "dr_sw1",
+   "label": "Stormwater drain D1",
+   "provenance": "MODELLED_OUTPUT",
+   "score": 0.0
+  },
+  {
+   "asset_id": "dr_sw4",
+   "label": "Stormwater drain D4",
+   "provenance": "MODELLED_OUTPUT",
+   "score": 0.0
+  },
+  {
+   "asset_id": "dr_sw7",
+   "label": "Stormwater drain D7",
+   "provenance": "MODELLED_OUTPUT",
+   "score": 0.0
   }
  ],
  "comparison": [
   {
-   "after": 23.0,
-   "baseline": 33.0,
+   "after": 20.0,
+   "baseline": 30.0,
    "delta": -10.0,
    "key": "service_loss",
    "label": "Service loss",
@@ -2101,8 +1978,8 @@
    "unit": "priority points"
   },
   {
-   "after": 4,
-   "baseline": 5,
+   "after": 3,
+   "baseline": 4,
    "delta": -1,
    "key": "lost_facility_count",
    "label": "Facilities lost",
@@ -2111,17 +1988,17 @@
   },
   {
    "after": 5,
-   "baseline": 7,
-   "delta": -2,
+   "baseline": 5,
+   "delta": 0,
    "key": "blocked_road_count",
    "label": "Road segments blocked (proxy)",
    "provenance": "MODELLED_OUTPUT",
    "unit": null
   },
   {
-   "after": 671.5,
+   "after": 481.5,
    "baseline": 481.5,
-   "delta": 190.0,
+   "delta": 0.0,
    "key": "overflow_volume_m3",
    "label": "Drain overflow",
    "provenance": "MODELLED_OUTPUT",
@@ -2137,362 +2014,281 @@
    "unit": "m3"
   },
   {
-   "after": 52.0,
-   "baseline": 96.0,
-   "delta": -44.0,
+   "after": 80.0,
+   "baseline": 88.0,
+   "delta": -8.0,
    "key": "repair_crew_hours",
    "label": "Assumed repair effort",
    "provenance": "MODELLED_OUTPUT",
    "unit": "crew-hours"
   }
  ],
- "dataset_version": "koramangala-80ft-synthetic-0.2",
+ "dataset_version": "koramangala-80ft-real-0.1",
  "dependencies": [
   {
    "assumption": "Flow direction is assumed, not surveyed.",
-   "destination": "dr_80ft_4thblk",
+   "destination": "dr_sw2",
    "effect": "adds inflow to the next drain",
    "provenance": "USER_ASSUMPTION",
-   "source": "dr_5th_block",
+   "source": "dr_sw1",
    "trigger": "water passed downstream",
    "type": "drain_flow"
   },
   {
    "assumption": "Flow direction is assumed, not surveyed.",
-   "destination": "dr_stp_inlet",
+   "destination": "dr_sw3",
    "effect": "adds inflow to the next drain",
    "provenance": "USER_ASSUMPTION",
-   "source": "dr_80ft_4thblk",
+   "source": "dr_sw2",
    "trigger": "water passed downstream",
    "type": "drain_flow"
   },
   {
    "assumption": "Flow direction is assumed, not surveyed.",
-   "destination": "dr_5th_block",
+   "destination": "dr_sw4",
    "effect": "adds inflow to the next drain",
    "provenance": "USER_ASSUMPTION",
-   "source": "dr_forum_mall",
+   "source": "dr_sw3",
    "trigger": "water passed downstream",
    "type": "drain_flow"
   },
   {
    "assumption": "Flow direction is assumed, not surveyed.",
-   "destination": "dr_sona_jn",
+   "destination": "dr_sw5",
    "effect": "adds inflow to the next drain",
    "provenance": "USER_ASSUMPTION",
-   "source": "dr_koramangala_head",
+   "source": "dr_sw4",
    "trigger": "water passed downstream",
    "type": "drain_flow"
   },
   {
    "assumption": "Flow direction is assumed, not surveyed.",
-   "destination": "dr_forum_mall",
+   "destination": "dr_sw6",
    "effect": "adds inflow to the next drain",
    "provenance": "USER_ASSUMPTION",
-   "source": "dr_sona_jn",
+   "source": "dr_sw5",
    "trigger": "water passed downstream",
    "type": "drain_flow"
   },
   {
    "assumption": "Flow direction is assumed, not surveyed.",
-   "destination": "dr_outlet",
+   "destination": "dr_sw7",
    "effect": "adds inflow to the next drain",
    "provenance": "USER_ASSUMPTION",
-   "source": "dr_stp_inlet",
+   "source": "dr_sw6",
    "trigger": "water passed downstream",
    "type": "drain_flow"
   },
   {
    "assumption": "Road blocking is a proxy rule, not a flood depth.",
-   "destination": "rd_5th_block",
+   "destination": "rd_03",
    "effect": "road blocked (proxy)",
    "provenance": "USER_ASSUMPTION",
-   "source": "dr_5th_block",
+   "source": "dr_sw2",
    "trigger": "overflow of at least 30 m3",
    "type": "road_drain"
   },
   {
    "assumption": "Road blocking is a proxy rule, not a flood depth.",
-   "destination": "rd_80ft_4thblk",
+   "destination": "rd_05",
    "effect": "road blocked (proxy)",
    "provenance": "USER_ASSUMPTION",
-   "source": "dr_80ft_4thblk",
+   "source": "dr_sw6",
    "trigger": "overflow of at least 30 m3",
    "type": "road_drain"
   },
   {
    "assumption": "Road blocking is a proxy rule, not a flood depth.",
-   "destination": "rd_clinic_spur",
+   "destination": "rd_09",
    "effect": "road blocked (proxy)",
    "provenance": "USER_ASSUMPTION",
-   "source": "dr_5th_block",
+   "source": "dr_sw6",
    "trigger": "overflow of at least 30 m3",
    "type": "road_drain"
   },
   {
    "assumption": "Road blocking is a proxy rule, not a flood depth.",
-   "destination": "rd_entry_north",
+   "destination": "rd_10",
    "effect": "road blocked (proxy)",
    "provenance": "USER_ASSUMPTION",
-   "source": "dr_koramangala_head",
+   "source": "dr_sw5",
    "trigger": "overflow of at least 30 m3",
    "type": "road_drain"
   },
   {
    "assumption": "Road blocking is a proxy rule, not a flood depth.",
-   "destination": "rd_forum",
+   "destination": "rd_11",
    "effect": "road blocked (proxy)",
    "provenance": "USER_ASSUMPTION",
-   "source": "dr_forum_mall",
+   "source": "dr_sw3",
    "trigger": "overflow of at least 30 m3",
    "type": "road_drain"
   },
   {
-   "assumption": "Road blocking is a proxy rule, not a flood depth.",
-   "destination": "rd_hospital_spur",
-   "effect": "road blocked (proxy)",
-   "provenance": "USER_ASSUMPTION",
-   "source": "dr_forum_mall",
-   "trigger": "overflow of at least 30 m3",
-   "type": "road_drain"
-  },
-  {
-   "assumption": "Road blocking is a proxy rule, not a flood depth.",
-   "destination": "rd_school_spur",
-   "effect": "road blocked (proxy)",
-   "provenance": "USER_ASSUMPTION",
-   "source": "dr_80ft_4thblk",
-   "trigger": "overflow of at least 30 m3",
-   "type": "road_drain"
-  },
-  {
-   "assumption": "Road blocking is a proxy rule, not a flood depth.",
-   "destination": "rd_shelter_spur",
-   "effect": "road blocked (proxy)",
-   "provenance": "USER_ASSUMPTION",
-   "source": "dr_outlet",
-   "trigger": "overflow of at least 30 m3",
-   "type": "road_drain"
-  },
-  {
-   "assumption": "Road blocking is a proxy rule, not a flood depth.",
-   "destination": "rd_sona",
-   "effect": "road blocked (proxy)",
-   "provenance": "USER_ASSUMPTION",
-   "source": "dr_sona_jn",
-   "trigger": "overflow of at least 30 m3",
-   "type": "road_drain"
-  },
-  {
-   "assumption": "Road blocking is a proxy rule, not a flood depth.",
-   "destination": "rd_stp",
-   "effect": "road blocked (proxy)",
-   "provenance": "USER_ASSUMPTION",
-   "source": "dr_stp_inlet",
-   "trigger": "overflow of at least 30 m3",
-   "type": "road_drain"
-  },
-  {
-   "assumption": "Road blocking is a proxy rule, not a flood depth.",
-   "destination": "rd_water_spur",
-   "effect": "road blocked (proxy)",
-   "provenance": "USER_ASSUMPTION",
-   "source": "dr_sona_jn",
-   "trigger": "overflow of at least 30 m3",
-   "type": "road_drain"
-  },
-  {
-   "assumption": "The power layout is synthetic.",
-   "destination": "dr_forum_mall",
-   "effect": "pump stops",
-   "provenance": "SYNTHETIC_ASSET",
-   "source": "pw_koramangala_sub",
-   "trigger": "substation fails",
-   "type": "power"
-  },
-  {
-   "assumption": "The power layout is synthetic.",
-   "destination": "f_clinic",
+   "assumption": "Which assets the substation serves is assumed.",
+   "destination": "f_chinmaya_school",
    "effect": "facility unpowered",
    "provenance": "SYNTHETIC_ASSET",
-   "source": "pw_koramangala_sub",
+   "source": "pw_substation",
    "trigger": "substation fails",
    "type": "power"
   },
   {
-   "assumption": "The power layout is synthetic.",
-   "destination": "f_hospital",
+   "assumption": "Which assets the substation serves is assumed.",
+   "destination": "f_everest_school",
    "effect": "facility unpowered",
    "provenance": "SYNTHETIC_ASSET",
-   "source": "pw_koramangala_sub",
+   "source": "pw_substation",
    "trigger": "substation fails",
    "type": "power"
   },
   {
-   "assumption": "The power layout is synthetic.",
-   "destination": "f_shelter",
+   "assumption": "Which assets the substation serves is assumed.",
+   "destination": "f_hcg_hospital",
    "effect": "facility unpowered",
    "provenance": "SYNTHETIC_ASSET",
-   "source": "pw_koramangala_sub",
+   "source": "pw_substation",
    "trigger": "substation fails",
    "type": "power"
   },
   {
-   "assumption": "The power layout is synthetic.",
-   "destination": "f_school",
+   "assumption": "Which assets the substation serves is assumed.",
+   "destination": "f_poly_clinic",
    "effect": "facility unpowered",
    "provenance": "SYNTHETIC_ASSET",
-   "source": "pw_stp_sub",
+   "source": "pw_substation",
    "trigger": "substation fails",
    "type": "power"
   },
   {
-   "assumption": "The power layout is synthetic.",
-   "destination": "f_water_station",
-   "effect": "facility unpowered",
-   "provenance": "SYNTHETIC_ASSET",
-   "source": "pw_stp_sub",
-   "trigger": "substation fails",
-   "type": "power"
-  },
-  {
-   "assumption": "Each facility has one synthetic access road.",
-   "destination": "f_clinic",
+   "assumption": "Each facility is assumed to be reached from one mapped road point.",
+   "destination": "f_chinmaya_school",
    "effect": "facility unreachable",
    "provenance": "SYNTHETIC_ASSET",
-   "source": "rd_clinic_spur",
+   "source": "rd_04",
    "trigger": "no unblocked road path from the entry",
    "type": "access"
   },
   {
-   "assumption": "Each facility has one synthetic access road.",
-   "destination": "f_hospital",
+   "assumption": "Each facility is assumed to be reached from one mapped road point.",
+   "destination": "f_everest_school",
    "effect": "facility unreachable",
    "provenance": "SYNTHETIC_ASSET",
-   "source": "rd_hospital_spur",
+   "source": "rd_05",
    "trigger": "no unblocked road path from the entry",
    "type": "access"
   },
   {
-   "assumption": "Each facility has one synthetic access road.",
-   "destination": "f_school",
+   "assumption": "Each facility is assumed to be reached from one mapped road point.",
+   "destination": "f_hcg_hospital",
    "effect": "facility unreachable",
    "provenance": "SYNTHETIC_ASSET",
-   "source": "rd_school_spur",
+   "source": "rd_02",
    "trigger": "no unblocked road path from the entry",
    "type": "access"
   },
   {
-   "assumption": "Each facility has one synthetic access road.",
-   "destination": "f_shelter",
+   "assumption": "Each facility is assumed to be reached from one mapped road point.",
+   "destination": "f_poly_clinic",
    "effect": "facility unreachable",
    "provenance": "SYNTHETIC_ASSET",
-   "source": "rd_shelter_spur",
+   "source": "rd_03",
    "trigger": "no unblocked road path from the entry",
    "type": "access"
   },
   {
-   "assumption": "Each facility has one synthetic access road.",
-   "destination": "f_water_station",
-   "effect": "facility unreachable",
-   "provenance": "SYNTHETIC_ASSET",
-   "source": "rd_water_spur",
-   "trigger": "no unblocked road path from the entry",
-   "type": "access"
-  },
-  {
-   "assumption": "The road layout is synthetic.",
-   "destination": "rd_sona",
+   "assumption": "Road connectivity is mapped; only one route per facility is kept.",
+   "destination": "rd_06",
    "effect": "no passage beyond",
    "provenance": "SYNTHETIC_ASSET",
-   "source": "rd_entry_north",
+   "source": "rd_01",
    "trigger": "either segment blocked",
    "type": "road"
   },
   {
-   "assumption": "The road layout is synthetic.",
-   "destination": "rd_forum",
+   "assumption": "Road connectivity is mapped; only one route per facility is kept.",
+   "destination": "rd_08",
    "effect": "no passage beyond",
    "provenance": "SYNTHETIC_ASSET",
-   "source": "rd_sona",
+   "source": "rd_02",
    "trigger": "either segment blocked",
    "type": "road"
   },
   {
-   "assumption": "The road layout is synthetic.",
-   "destination": "rd_water_spur",
+   "assumption": "Road connectivity is mapped; only one route per facility is kept.",
+   "destination": "rd_11",
    "effect": "no passage beyond",
    "provenance": "SYNTHETIC_ASSET",
-   "source": "rd_sona",
+   "source": "rd_03",
    "trigger": "either segment blocked",
    "type": "road"
   },
   {
-   "assumption": "The road layout is synthetic.",
-   "destination": "rd_5th_block",
+   "assumption": "Road connectivity is mapped; only one route per facility is kept.",
+   "destination": "rd_08",
    "effect": "no passage beyond",
    "provenance": "SYNTHETIC_ASSET",
-   "source": "rd_forum",
+   "source": "rd_04",
    "trigger": "either segment blocked",
    "type": "road"
   },
   {
-   "assumption": "The road layout is synthetic.",
-   "destination": "rd_hospital_spur",
+   "assumption": "Road connectivity is mapped; only one route per facility is kept.",
+   "destination": "rd_09",
    "effect": "no passage beyond",
    "provenance": "SYNTHETIC_ASSET",
-   "source": "rd_forum",
+   "source": "rd_05",
    "trigger": "either segment blocked",
    "type": "road"
   },
   {
-   "assumption": "The road layout is synthetic.",
-   "destination": "rd_80ft_4thblk",
+   "assumption": "Road connectivity is mapped; only one route per facility is kept.",
+   "destination": "rd_07",
    "effect": "no passage beyond",
    "provenance": "SYNTHETIC_ASSET",
-   "source": "rd_5th_block",
+   "source": "rd_06",
    "trigger": "either segment blocked",
    "type": "road"
   },
   {
-   "assumption": "The road layout is synthetic.",
-   "destination": "rd_clinic_spur",
+   "assumption": "Road connectivity is mapped; only one route per facility is kept.",
+   "destination": "rd_08",
    "effect": "no passage beyond",
    "provenance": "SYNTHETIC_ASSET",
-   "source": "rd_5th_block",
+   "source": "rd_06",
    "trigger": "either segment blocked",
    "type": "road"
   },
   {
-   "assumption": "The road layout is synthetic.",
-   "destination": "rd_stp",
+   "assumption": "Road connectivity is mapped; only one route per facility is kept.",
+   "destination": "rd_10",
    "effect": "no passage beyond",
    "provenance": "SYNTHETIC_ASSET",
-   "source": "rd_80ft_4thblk",
+   "source": "rd_07",
    "trigger": "either segment blocked",
    "type": "road"
   },
   {
-   "assumption": "The road layout is synthetic.",
-   "destination": "rd_school_spur",
+   "assumption": "Road connectivity is mapped; only one route per facility is kept.",
+   "destination": "rd_11",
    "effect": "no passage beyond",
    "provenance": "SYNTHETIC_ASSET",
-   "source": "rd_80ft_4thblk",
+   "source": "rd_07",
    "trigger": "either segment blocked",
    "type": "road"
   },
   {
-   "assumption": "The road layout is synthetic.",
-   "destination": "rd_shelter_spur",
+   "assumption": "Road connectivity is mapped; only one route per facility is kept.",
+   "destination": "rd_10",
    "effect": "no passage beyond",
    "provenance": "SYNTHETIC_ASSET",
-   "source": "rd_stp",
+   "source": "rd_09",
    "trigger": "either segment blocked",
    "type": "road"
   },
   {
    "assumption": "Exposure and the gust limit are assumptions.",
-   "destination": "dr_forum_mall",
+   "destination": "dr_sw3",
    "effect": "drain capacity reduced by debris",
    "provenance": "USER_ASSUMPTION",
    "source": "wind",
@@ -2501,7 +2297,7 @@
   },
   {
    "assumption": "Exposure and the gust limit are assumptions.",
-   "destination": "dr_5th_block",
+   "destination": "dr_sw4",
    "effect": "drain capacity reduced by debris",
    "provenance": "USER_ASSUMPTION",
    "source": "wind",
@@ -2510,7 +2306,7 @@
   },
   {
    "assumption": "Exposure and the gust limit are assumptions.",
-   "destination": "dr_stp_inlet",
+   "destination": "dr_sw6",
    "effect": "drain capacity reduced by debris",
    "provenance": "USER_ASSUMPTION",
    "source": "wind",
@@ -2519,7 +2315,7 @@
   },
   {
    "assumption": "Exposure and the gust limit are assumptions.",
-   "destination": "rd_water_spur",
+   "destination": "rd_03",
    "effect": "road obstructed by a fallen tree",
    "provenance": "USER_ASSUMPTION",
    "source": "wind",
@@ -2528,7 +2324,7 @@
   },
   {
    "assumption": "Exposure and the gust limit are assumptions.",
-   "destination": "rd_clinic_spur",
+   "destination": "rd_04",
    "effect": "road obstructed by a fallen tree",
    "provenance": "USER_ASSUMPTION",
    "source": "wind",
@@ -2537,7 +2333,7 @@
   },
   {
    "assumption": "Exposure and the gust limit are assumptions.",
-   "destination": "rd_school_spur",
+   "destination": "rd_05",
    "effect": "road obstructed by a fallen tree",
    "provenance": "USER_ASSUMPTION",
    "source": "wind",
@@ -2546,16 +2342,7 @@
   },
   {
    "assumption": "Heat thresholds are assumptions.",
-   "destination": "pw_koramangala_sub",
-   "effect": "capacity derated; fails at 45 degC",
-   "provenance": "USER_ASSUMPTION",
-   "source": "heat",
-   "trigger": "temperature of 35 degC or more",
-   "type": "heat"
-  },
-  {
-   "assumption": "Heat thresholds are assumptions.",
-   "destination": "pw_stp_sub",
+   "destination": "pw_substation",
    "effect": "capacity derated; fails at 45 degC",
    "provenance": "USER_ASSUMPTION",
    "source": "heat",
@@ -2564,7 +2351,7 @@
   },
   {
    "assumption": "Exposure and the gust limit are assumptions.",
-   "destination": "pw_stp_sub",
+   "destination": "pw_substation",
    "effect": "power lost (overhead line down)",
    "provenance": "USER_ASSUMPTION",
    "source": "wind",
@@ -2577,43 +2364,43 @@
    "discharged_m3": 196.0,
    "drains": [
     {
-     "asset_id": "dr_koramangala_head",
-     "capacity_m3s": null,
+     "asset_id": "dr_sw1",
+     "capacity_m3s": 0.03,
      "inflow_m3": 210.0,
-     "overflow_m3": 0.0,
-     "passed_m3": 210.0,
-     "stored_m3": 0.0,
-     "utilisation": 0.0
+     "overflow_m3": 52.0,
+     "passed_m3": 108.0,
+     "stored_m3": 50.0,
+     "utilisation": 1.946
     },
     {
-     "asset_id": "dr_sona_jn",
-     "capacity_m3s": null,
-     "inflow_m3": 350.0,
-     "overflow_m3": 0.0,
-     "passed_m3": 350.0,
-     "stored_m3": 0.0,
-     "utilisation": 0.0
+     "asset_id": "dr_sw2",
+     "capacity_m3s": 0.04,
+     "inflow_m3": 248.0,
+     "overflow_m3": 44.0,
+     "passed_m3": 144.0,
+     "stored_m3": 60.0,
+     "utilisation": 0.973
     },
     {
-     "asset_id": "dr_forum_mall",
-     "capacity_m3s": null,
-     "inflow_m3": 525.0,
-     "overflow_m3": 0.0,
-     "passed_m3": 525.0,
-     "stored_m3": 0.0,
-     "utilisation": 0.0
+     "asset_id": "dr_sw3",
+     "capacity_m3s": 0.042,
+     "inflow_m3": 319.0,
+     "overflow_m3": 87.8,
+     "passed_m3": 151.2,
+     "stored_m3": 80.0,
+     "utilisation": 1.158
     },
     {
-     "asset_id": "dr_5th_block",
+     "asset_id": "dr_sw4",
      "capacity_m3s": 0.049,
-     "inflow_m3": 682.5,
-     "overflow_m3": 416.1,
+     "inflow_m3": 308.7,
+     "overflow_m3": 42.3,
      "passed_m3": 176.4,
      "stored_m3": 90.0,
      "utilisation": 0.894
     },
     {
-     "asset_id": "dr_80ft_4thblk",
+     "asset_id": "dr_sw5",
      "capacity_m3s": 0.09,
      "inflow_m3": 316.4,
      "overflow_m3": 0.0,
@@ -2622,7 +2409,7 @@
      "utilisation": 0.432
     },
     {
-     "asset_id": "dr_stp_inlet",
+     "asset_id": "dr_sw6",
      "capacity_m3s": 0.035,
      "inflow_m3": 421.4,
      "overflow_m3": 255.4,
@@ -2631,7 +2418,7 @@
      "utilisation": 0.834
     },
     {
-     "asset_id": "dr_outlet",
+     "asset_id": "dr_sw7",
      "capacity_m3s": 0.1,
      "inflow_m3": 196.0,
      "overflow_m3": 0.0,
@@ -2641,16 +2428,16 @@
     }
    ],
    "mass_balance_residual_m3": 0.0,
-   "overflow_m3": 671.5,
+   "overflow_m3": 481.5,
    "peak_flow_m3s": 0.277,
    "runoff_volume_m3": 997.5,
-   "stored_m3": 130.0
+   "stored_m3": 320.0
   },
   "baseline": {
    "discharged_m3": 196.0,
    "drains": [
     {
-     "asset_id": "dr_koramangala_head",
+     "asset_id": "dr_sw1",
      "capacity_m3s": 0.03,
      "inflow_m3": 210.0,
      "overflow_m3": 52.0,
@@ -2659,7 +2446,7 @@
      "utilisation": 1.946
     },
     {
-     "asset_id": "dr_sona_jn",
+     "asset_id": "dr_sw2",
      "capacity_m3s": 0.04,
      "inflow_m3": 248.0,
      "overflow_m3": 44.0,
@@ -2668,25 +2455,25 @@
      "utilisation": 0.973
     },
     {
-     "asset_id": "dr_forum_mall",
-     "capacity_m3s": 0.063,
+     "asset_id": "dr_sw3",
+     "capacity_m3s": 0.042,
      "inflow_m3": 319.0,
-     "overflow_m3": 12.2,
-     "passed_m3": 226.8,
+     "overflow_m3": 87.8,
+     "passed_m3": 151.2,
      "stored_m3": 80.0,
-     "utilisation": 0.772
+     "utilisation": 1.158
     },
     {
-     "asset_id": "dr_5th_block",
+     "asset_id": "dr_sw4",
      "capacity_m3s": 0.049,
-     "inflow_m3": 384.3,
-     "overflow_m3": 117.9,
+     "inflow_m3": 308.7,
+     "overflow_m3": 42.3,
      "passed_m3": 176.4,
      "stored_m3": 90.0,
      "utilisation": 0.894
     },
     {
-     "asset_id": "dr_80ft_4thblk",
+     "asset_id": "dr_sw5",
      "capacity_m3s": 0.09,
      "inflow_m3": 316.4,
      "overflow_m3": 0.0,
@@ -2695,7 +2482,7 @@
      "utilisation": 0.432
     },
     {
-     "asset_id": "dr_stp_inlet",
+     "asset_id": "dr_sw6",
      "capacity_m3s": 0.035,
      "inflow_m3": 421.4,
      "overflow_m3": 255.4,
@@ -2704,7 +2491,7 @@
      "utilisation": 0.834
     },
     {
-     "asset_id": "dr_outlet",
+     "asset_id": "dr_sw7",
      "capacity_m3s": 0.1,
      "inflow_m3": 196.0,
      "overflow_m3": 0.0,
@@ -2839,104 +2626,69 @@
    {
     "cost_inr": 1800000,
     "cost_provenance": "USER_ASSUMPTION",
-    "label": "Desilt and relay the undersized head drain (upstream end of the corridor)",
-    "reason": "In the plan with the least service loss",
-    "selected": true,
-    "target_asset_id": "dr_koramangala_head",
-    "upgrade_id": "UPG-001"
+    "label": "Enlarge stormwater drain D1",
+    "reason": "Not in the optimiser's plan",
+    "selected": false,
+    "target_asset_id": "dr_sw1",
+    "upgrade_id": "UPG-R01"
    },
    {
     "cost_inr": 2500000,
     "cost_provenance": "USER_ASSUMPTION",
-    "label": "Widen the drain at the Sona junction to raise conveyance capacity",
-    "reason": "In the plan with the least service loss",
-    "selected": true,
-    "target_asset_id": "dr_sona_jn",
-    "upgrade_id": "UPG-002"
+    "label": "Enlarge stormwater drain D2",
+    "reason": "Not in the optimiser's plan",
+    "selected": false,
+    "target_asset_id": "dr_sw2",
+    "upgrade_id": "UPG-R02"
    },
    {
     "cost_inr": 900000,
     "cost_provenance": "USER_ASSUMPTION",
-    "label": "Add redundant power and a backup pump at the pumped mid-corridor drain",
-    "reason": "In the plan with the least service loss",
-    "selected": true,
-    "target_asset_id": "dr_forum_mall",
-    "upgrade_id": "UPG-003"
+    "label": "Enlarge stormwater drain D3",
+    "reason": "Not in the optimiser's plan",
+    "selected": false,
+    "target_asset_id": "dr_sw3",
+    "upgrade_id": "UPG-R03"
    },
    {
     "cost_inr": 1500000,
     "cost_provenance": "USER_ASSUMPTION",
-    "label": "Rehabilitate the 5th Block drain (lining, inlets) to reduce overflow",
+    "label": "Enlarge stormwater drain D4",
     "reason": "Not in the optimiser's plan",
     "selected": false,
-    "target_asset_id": "dr_5th_block",
-    "upgrade_id": "UPG-004"
-   },
-   {
-    "cost_inr": 3200000,
-    "cost_provenance": "USER_ASSUMPTION",
-    "label": "Upgrade the Koramangala substation that feeds the corridor pump and facilities",
-    "reason": "Not in the optimiser's plan",
-    "selected": false,
-    "target_asset_id": "pw_koramangala_sub",
-    "upgrade_id": "UPG-005"
-   },
-   {
-    "cost_inr": 2100000,
-    "cost_provenance": "USER_ASSUMPTION",
-    "label": "Upgrade the STP substation feeding the school and water station",
-    "reason": "Not in the optimiser's plan",
-    "selected": false,
-    "target_asset_id": "pw_stp_sub",
-    "upgrade_id": "UPG-006"
-   },
-   {
-    "cost_inr": 1200000,
-    "cost_provenance": "USER_ASSUMPTION",
-    "label": "Raise and seal the hospital access spur so drain overflow cannot close it",
-    "reason": "Not in the optimiser's plan",
-    "selected": false,
-    "target_asset_id": "rd_hospital_spur",
-    "upgrade_id": "UPG-007"
-   },
-   {
-    "cost_inr": 1100000,
-    "cost_provenance": "USER_ASSUMPTION",
-    "label": "Raise and seal the clinic access spur",
-    "reason": "Not in the optimiser's plan",
-    "selected": false,
-    "target_asset_id": "rd_clinic_spur",
-    "upgrade_id": "UPG-008"
-   },
-   {
-    "cost_inr": 950000,
-    "cost_provenance": "USER_ASSUMPTION",
-    "label": "Raise and seal the school access spur",
-    "reason": "Not in the optimiser's plan",
-    "selected": false,
-    "target_asset_id": "rd_school_spur",
-    "upgrade_id": "UPG-009"
+    "target_asset_id": "dr_sw4",
+    "upgrade_id": "UPG-R04"
    },
    {
     "cost_inr": 4000000,
     "cost_provenance": "USER_ASSUMPTION",
-    "label": "Build a small inline storage basin at the STP inlet to absorb peak overflow",
+    "label": "Enlarge stormwater drain D6",
     "reason": "Not in the optimiser's plan",
     "selected": false,
-    "target_asset_id": "dr_stp_inlet",
-    "upgrade_id": "UPG-010"
+    "target_asset_id": "dr_sw6",
+    "upgrade_id": "UPG-R05"
+   },
+   {
+    "cost_inr": 3200000,
+    "cost_provenance": "USER_ASSUMPTION",
+    "label": "Harden the substation (Substation)",
+    "reason": "In the plan with the least service loss",
+    "selected": true,
+    "target_asset_id": "pw_substation",
+    "upgrade_id": "UPG-R06"
    }
   ],
-  "remaining_inr": 800000.0,
+  "remaining_inr": 2800000.0,
   "selection_method": "ADAPTATION_SIM_EXHAUSTIVE",
-  "spent_inr": 5200000
+  "spent_inr": 3200000
  },
  "limitations": [
-  "The corridor data is synthetic; only the road name is real.",
-  "Capacities and drainage directions are assumed, not surveyed.",
+  "Only locations, street names and road connectivity come from mapped sources; they are not field-verified.",
+  "Drain capacities and flow directions are assumed, not surveyed.",
   "Costs in INR are illustrative and unverified.",
   "Road blocking uses a proxy rule, not flood depth or extent.",
-  "The power layout is synthetic.",
+  "Which facilities and drains each substation and road serves is assumed.",
+  "Only one route to each facility is modelled, so real alternative routes are ignored.",
   "The model has not been validated against observations.",
   "Outputs are not calibrated flood depths, surveyed municipal data, verified costs or live warnings."
  ],
@@ -2944,79 +2696,7 @@
  "network": {
   "assets": [
    {
-    "asset_id": "rd_entry_north",
-    "attributes": [],
-    "code": "R1",
-    "kind": "road",
-    "label": "Entry road (north)",
-    "lat": 12.9394,
-    "lon": 77.6251,
-    "provenance": "SYNTHETIC_ASSET",
-    "x": 90,
-    "y": 230
-   },
-   {
-    "asset_id": "rd_sona",
-    "attributes": [],
-    "code": "R2",
-    "kind": "road",
-    "label": "Road at Sona junction",
-    "lat": 12.9378,
-    "lon": 77.625,
-    "provenance": "SYNTHETIC_ASSET",
-    "x": 230,
-    "y": 230
-   },
-   {
-    "asset_id": "rd_forum",
-    "attributes": [],
-    "code": "R3",
-    "kind": "road",
-    "label": "Road at Forum Mall",
-    "lat": 12.9366,
-    "lon": 77.6248,
-    "provenance": "SYNTHETIC_ASSET",
-    "x": 370,
-    "y": 230
-   },
-   {
-    "asset_id": "rd_5th_block",
-    "attributes": [],
-    "code": "R4",
-    "kind": "road",
-    "label": "Road at 5th Block",
-    "lat": 12.9354,
-    "lon": 77.6246,
-    "provenance": "SYNTHETIC_ASSET",
-    "x": 510,
-    "y": 230
-   },
-   {
-    "asset_id": "rd_80ft_4thblk",
-    "attributes": [],
-    "code": "R5",
-    "kind": "road",
-    "label": "80 Feet Road, 4th Block",
-    "lat": 12.9342,
-    "lon": 77.6244,
-    "provenance": "SYNTHETIC_ASSET",
-    "x": 650,
-    "y": 230
-   },
-   {
-    "asset_id": "rd_stp",
-    "attributes": [],
-    "code": "R6",
-    "kind": "road",
-    "label": "Road at STP",
-    "lat": 12.9334,
-    "lon": 77.624,
-    "provenance": "SYNTHETIC_ASSET",
-    "x": 790,
-    "y": 230
-   },
-   {
-    "asset_id": "dr_koramangala_head",
+    "asset_id": "dr_sw1",
     "attributes": [
      {
       "name": "capacity",
@@ -3039,15 +2719,15 @@
     ],
     "code": "D1",
     "kind": "drain",
-    "label": "Head drain",
-    "lat": 12.939,
-    "lon": 77.6248,
-    "provenance": "SYNTHETIC_ASSET",
-    "x": 90,
-    "y": 360
+    "label": "Stormwater drain D1",
+    "lat": 12.935872,
+    "lon": 77.62152,
+    "provenance": "REAL_SOURCE_GEOMETRY",
+    "x": 45,
+    "y": 367
    },
    {
-    "asset_id": "dr_sona_jn",
+    "asset_id": "dr_sw2",
     "attributes": [
      {
       "name": "capacity",
@@ -3070,15 +2750,15 @@
     ],
     "code": "D2",
     "kind": "drain",
-    "label": "Sona junction drain",
-    "lat": 12.9378,
-    "lon": 77.6245,
-    "provenance": "SYNTHETIC_ASSET",
-    "x": 230,
-    "y": 360
+    "label": "Stormwater drain D2",
+    "lat": 12.937176,
+    "lon": 77.622278,
+    "provenance": "REAL_SOURCE_GEOMETRY",
+    "x": 147,
+    "y": 303
    },
    {
-    "asset_id": "dr_forum_mall",
+    "asset_id": "dr_sw3",
     "attributes": [
      {
       "name": "capacity",
@@ -3101,15 +2781,15 @@
     ],
     "code": "D3",
     "kind": "drain",
-    "label": "Forum Mall drain (pumped)",
-    "lat": 12.9366,
-    "lon": 77.6242,
-    "provenance": "SYNTHETIC_ASSET",
-    "x": 370,
-    "y": 360
+    "label": "Stormwater drain D3",
+    "lat": 12.938177,
+    "lon": 77.62334,
+    "provenance": "REAL_SOURCE_GEOMETRY",
+    "x": 289,
+    "y": 250
    },
    {
-    "asset_id": "dr_5th_block",
+    "asset_id": "dr_sw4",
     "attributes": [
      {
       "name": "capacity",
@@ -3132,15 +2812,15 @@
     ],
     "code": "D4",
     "kind": "drain",
-    "label": "5th Block drain",
-    "lat": 12.9354,
-    "lon": 77.624,
-    "provenance": "SYNTHETIC_ASSET",
-    "x": 510,
-    "y": 360
+    "label": "Stormwater drain D4",
+    "lat": 12.939132,
+    "lon": 77.624515,
+    "provenance": "REAL_SOURCE_GEOMETRY",
+    "x": 446,
+    "y": 206
    },
    {
-    "asset_id": "dr_80ft_4thblk",
+    "asset_id": "dr_sw5",
     "attributes": [
      {
       "name": "capacity",
@@ -3163,15 +2843,15 @@
     ],
     "code": "D5",
     "kind": "drain",
-    "label": "80 Feet Road drain",
-    "lat": 12.9342,
-    "lon": 77.6238,
-    "provenance": "SYNTHETIC_ASSET",
-    "x": 650,
-    "y": 360
+    "label": "Stormwater drain D5",
+    "lat": 12.940139,
+    "lon": 77.625648,
+    "provenance": "REAL_SOURCE_GEOMETRY",
+    "x": 598,
+    "y": 181
    },
    {
-    "asset_id": "dr_stp_inlet",
+    "asset_id": "dr_sw6",
     "attributes": [
      {
       "name": "capacity",
@@ -3194,15 +2874,15 @@
     ],
     "code": "D6",
     "kind": "drain",
-    "label": "STP inlet drain",
-    "lat": 12.9334,
-    "lon": 77.6235,
-    "provenance": "SYNTHETIC_ASSET",
-    "x": 790,
-    "y": 360
+    "label": "Stormwater drain D6",
+    "lat": 12.940826,
+    "lon": 77.627011,
+    "provenance": "REAL_SOURCE_GEOMETRY",
+    "x": 773,
+    "y": 100
    },
    {
-    "asset_id": "dr_outlet",
+    "asset_id": "dr_sw7",
     "attributes": [
      {
       "name": "capacity",
@@ -3225,195 +2905,147 @@
     ],
     "code": "D7",
     "kind": "drain",
-    "label": "Outlet drain",
-    "lat": 12.9326,
-    "lon": 77.6232,
-    "provenance": "SYNTHETIC_ASSET",
-    "x": 930,
-    "y": 360
+    "label": "Stormwater drain D7",
+    "lat": 12.942596,
+    "lon": 77.626098,
+    "provenance": "REAL_SOURCE_GEOMETRY",
+    "x": 658,
+    "y": 35
    },
    {
-    "asset_id": "rd_water_spur",
+    "asset_id": "rd_01",
     "attributes": [],
-    "code": "S1",
+    "code": "R1",
     "kind": "road",
-    "label": "Water station access",
-    "lat": 12.9382,
-    "lon": 77.6258,
-    "provenance": "SYNTHETIC_ASSET",
-    "x": 230,
-    "y": 140
+    "label": "80 Feet Road (R1)",
+    "lat": 12.935922,
+    "lon": 77.628241,
+    "provenance": "REAL_SOURCE_GEOMETRY",
+    "x": 946,
+    "y": 365
    },
    {
-    "asset_id": "f_water_station",
-    "attributes": [
-     {
-      "name": "priority weight",
-      "provenance": "ESTIMATED_ATTRIBUTE",
-      "unit": null,
-      "value": 4.0
-     }
-    ],
-    "code": "Water",
-    "kind": "facility",
-    "label": "Water station",
-    "lat": 12.9384,
-    "lon": 77.6262,
-    "provenance": "SYNTHETIC_ASSET",
-    "x": 230,
-    "y": 50
-   },
-   {
-    "asset_id": "rd_hospital_spur",
+    "asset_id": "rd_02",
     "attributes": [],
-    "code": "S2",
+    "code": "R2",
     "kind": "road",
-    "label": "Hospital access",
-    "lat": 12.937,
-    "lon": 77.6256,
-    "provenance": "SYNTHETIC_ASSET",
-    "x": 370,
-    "y": 140
+    "label": "17th A Main Road (R2)",
+    "lat": 12.934102,
+    "lon": 77.62295,
+    "provenance": "REAL_SOURCE_GEOMETRY",
+    "x": 236,
+    "y": 474
    },
    {
-    "asset_id": "f_hospital",
-    "attributes": [
-     {
-      "name": "priority weight",
-      "provenance": "ESTIMATED_ATTRIBUTE",
-      "unit": null,
-      "value": 10.0
-     }
-    ],
-    "code": "Hospital",
-    "kind": "facility",
-    "label": "Hospital",
-    "lat": 12.9372,
-    "lon": 77.626,
-    "provenance": "SYNTHETIC_ASSET",
-    "x": 370,
-    "y": 50
-   },
-   {
-    "asset_id": "rd_clinic_spur",
+    "asset_id": "rd_03",
     "attributes": [],
-    "code": "S3",
+    "code": "R3",
     "kind": "road",
-    "label": "Clinic access",
-    "lat": 12.9358,
-    "lon": 77.6254,
-    "provenance": "SYNTHETIC_ASSET",
-    "x": 510,
-    "y": 140
+    "label": "6th Cross Road (R3)",
+    "lat": 12.9369,
+    "lon": 77.62298,
+    "provenance": "REAL_SOURCE_GEOMETRY",
+    "x": 241,
+    "y": 299
    },
    {
-    "asset_id": "f_clinic",
-    "attributes": [
-     {
-      "name": "priority weight",
-      "provenance": "ESTIMATED_ATTRIBUTE",
-      "unit": null,
-      "value": 8.0
-     }
-    ],
-    "code": "Clinic",
-    "kind": "facility",
-    "label": "Clinic",
-    "lat": 12.936,
-    "lon": 77.6258,
-    "provenance": "SYNTHETIC_ASSET",
-    "x": 510,
-    "y": 50
-   },
-   {
-    "asset_id": "rd_school_spur",
+    "asset_id": "rd_04",
     "attributes": [],
-    "code": "S4",
+    "code": "R4",
     "kind": "road",
-    "label": "School access",
-    "lat": 12.9346,
-    "lon": 77.6252,
-    "provenance": "SYNTHETIC_ASSET",
-    "x": 650,
-    "y": 140
+    "label": "15th Main Road (R4)",
+    "lat": 12.934868,
+    "lon": 77.62799,
+    "provenance": "REAL_SOURCE_GEOMETRY",
+    "x": 929,
+    "y": 417
    },
    {
-    "asset_id": "f_school",
-    "attributes": [
-     {
-      "name": "priority weight",
-      "provenance": "ESTIMATED_ATTRIBUTE",
-      "unit": null,
-      "value": 6.0
-     }
-    ],
-    "code": "School",
-    "kind": "facility",
-    "label": "School",
-    "lat": 12.9348,
-    "lon": 77.6256,
-    "provenance": "SYNTHETIC_ASSET",
-    "x": 650,
-    "y": 50
-   },
-   {
-    "asset_id": "rd_shelter_spur",
+    "asset_id": "rd_05",
     "attributes": [],
-    "code": "S5",
+    "code": "R5",
     "kind": "road",
-    "label": "Shelter access",
-    "lat": 12.933,
-    "lon": 77.6246,
-    "provenance": "SYNTHETIC_ASSET",
-    "x": 790,
-    "y": 140
+    "label": "Unnamed road (R5)",
+    "lat": 12.940626,
+    "lon": 77.627508,
+    "provenance": "REAL_SOURCE_GEOMETRY",
+    "x": 853,
+    "y": 111
    },
    {
-    "asset_id": "f_shelter",
-    "attributes": [
-     {
-      "name": "priority weight",
-      "provenance": "ESTIMATED_ATTRIBUTE",
-      "unit": null,
-      "value": 5.0
-     }
-    ],
-    "code": "Shelter",
-    "kind": "facility",
-    "label": "Shelter",
-    "lat": 12.9328,
-    "lon": 77.625,
-    "provenance": "SYNTHETIC_ASSET",
-    "x": 790,
-    "y": 50
+    "asset_id": "rd_06",
+    "attributes": [],
+    "code": "R6",
+    "kind": "road",
+    "label": "80 Feet Road (R6)",
+    "lat": 12.937249,
+    "lon": 77.627005,
+    "provenance": "REAL_SOURCE_GEOMETRY",
+    "x": 779,
+    "y": 348
    },
    {
-    "asset_id": "pw_koramangala_sub",
-    "attributes": [
-     {
-      "name": "capacity",
-      "provenance": "USER_ASSUMPTION",
-      "unit": "MW",
-      "value": 8.0
-     },
-     {
-      "name": "load",
-      "provenance": "USER_ASSUMPTION",
-      "unit": "MW",
-      "value": 4.0
-     }
-    ],
-    "code": "P1",
-    "kind": "power",
-    "label": "Koramangala substation",
-    "lat": null,
-    "lon": null,
-    "provenance": "SYNTHETIC_ASSET",
-    "x": 370,
-    "y": 470
+    "asset_id": "rd_07",
+    "attributes": [],
+    "code": "R7",
+    "kind": "road",
+    "label": "80 Feet Road (R7)",
+    "lat": 12.937333,
+    "lon": 77.626937,
+    "provenance": "REAL_SOURCE_GEOMETRY",
+    "x": 770,
+    "y": 249
    },
    {
-    "asset_id": "pw_stp_sub",
+    "asset_id": "rd_08",
+    "attributes": [],
+    "code": "R8",
+    "kind": "road",
+    "label": "80 Feet Road (R8)",
+    "lat": 12.937197,
+    "lon": 77.626942,
+    "provenance": "REAL_SOURCE_GEOMETRY",
+    "x": 771,
+    "y": 299
+   },
+   {
+    "asset_id": "rd_09",
+    "attributes": [],
+    "code": "R9",
+    "kind": "road",
+    "label": "Sri Rama Temple Road (R9)",
+    "lat": 12.940717,
+    "lon": 77.626926,
+    "provenance": "REAL_SOURCE_GEOMETRY",
+    "x": 769,
+    "y": 150
+   },
+   {
+    "asset_id": "rd_10",
+    "attributes": [],
+    "code": "R10",
+    "kind": "road",
+    "label": "Sri Rama Temple Road (R10)",
+    "lat": 12.940167,
+    "lon": 77.625696,
+    "provenance": "REAL_SOURCE_GEOMETRY",
+    "x": 604,
+    "y": 131
+   },
+   {
+    "asset_id": "rd_11",
+    "attributes": [],
+    "code": "R11",
+    "kind": "road",
+    "label": "17 D Main Road (R11)",
+    "lat": 12.937614,
+    "lon": 77.624094,
+    "provenance": "REAL_SOURCE_GEOMETRY",
+    "x": 390,
+    "y": 281
+   },
+   {
+    "asset_id": "pw_substation",
     "attributes": [
      {
       "name": "capacity",
@@ -3428,299 +3060,333 @@
       "value": 2.0
      }
     ],
-    "code": "P2",
+    "code": "P1",
     "kind": "power",
-    "label": "STP substation",
-    "lat": null,
-    "lon": null,
-    "provenance": "SYNTHETIC_ASSET",
-    "x": 650,
-    "y": 470
+    "label": "Substation",
+    "lat": 12.936261,
+    "lon": 77.623762,
+    "provenance": "REAL_SOURCE_GEOMETRY",
+    "x": 345,
+    "y": 348
+   },
+   {
+    "asset_id": "f_hcg_hospital",
+    "attributes": [
+     {
+      "name": "priority weight",
+      "provenance": "ESTIMATED_ATTRIBUTE",
+      "unit": null,
+      "value": 10.0
+     }
+    ],
+    "code": "Hospital",
+    "kind": "facility",
+    "label": "HCG, Koramangala",
+    "lat": 12.934328,
+    "lon": 77.622885,
+    "provenance": "REAL_SOURCE_GEOMETRY",
+    "x": 228,
+    "y": 424
+   },
+   {
+    "asset_id": "f_poly_clinic",
+    "attributes": [
+     {
+      "name": "priority weight",
+      "provenance": "ESTIMATED_ATTRIBUTE",
+      "unit": null,
+      "value": 8.0
+     }
+    ],
+    "code": "Clinic",
+    "kind": "facility",
+    "label": "Koramangala Poly Clinic",
+    "lat": 12.936673,
+    "lon": 77.622896,
+    "provenance": "REAL_SOURCE_GEOMETRY",
+    "x": 229,
+    "y": 349
+   },
+   {
+    "asset_id": "f_chinmaya_school",
+    "attributes": [
+     {
+      "name": "priority weight",
+      "provenance": "ESTIMATED_ATTRIBUTE",
+      "unit": null,
+      "value": 6.0
+     }
+    ],
+    "code": "School",
+    "kind": "facility",
+    "label": "Chinmaya Vidyalaya, Koramangala",
+    "lat": 12.935018,
+    "lon": 77.62768,
+    "provenance": "REAL_SOURCE_GEOMETRY",
+    "x": 851,
+    "y": 410
+   },
+   {
+    "asset_id": "f_everest_school",
+    "attributes": [
+     {
+      "name": "priority weight",
+      "provenance": "ESTIMATED_ATTRIBUTE",
+      "unit": null,
+      "value": 6.0
+     }
+    ],
+    "code": "School",
+    "kind": "facility",
+    "label": "Everest High School",
+    "lat": 12.940472,
+    "lon": 77.62753,
+    "provenance": "REAL_SOURCE_GEOMETRY",
+    "x": 851,
+    "y": 161
    }
   ],
   "layout": "SCHEMATIC",
   "links": [
    {
-    "from": "dr_koramangala_head",
+    "from": "dr_sw2",
     "kind": "road_drain",
-    "provenance": "SYNTHETIC_ASSET",
-    "to": "rd_entry_north"
+    "provenance": "USER_ASSUMPTION",
+    "to": "rd_03"
    },
    {
-    "from": "dr_sona_jn",
+    "from": "dr_sw3",
     "kind": "road_drain",
-    "provenance": "SYNTHETIC_ASSET",
-    "to": "rd_sona"
+    "provenance": "USER_ASSUMPTION",
+    "to": "rd_11"
    },
    {
-    "from": "dr_sona_jn",
+    "from": "dr_sw5",
     "kind": "road_drain",
-    "provenance": "SYNTHETIC_ASSET",
-    "to": "rd_water_spur"
+    "provenance": "USER_ASSUMPTION",
+    "to": "rd_10"
    },
    {
-    "from": "dr_forum_mall",
+    "from": "dr_sw6",
     "kind": "road_drain",
-    "provenance": "SYNTHETIC_ASSET",
-    "to": "rd_forum"
+    "provenance": "USER_ASSUMPTION",
+    "to": "rd_05"
    },
    {
-    "from": "dr_forum_mall",
+    "from": "dr_sw6",
     "kind": "road_drain",
-    "provenance": "SYNTHETIC_ASSET",
-    "to": "rd_hospital_spur"
+    "provenance": "USER_ASSUMPTION",
+    "to": "rd_09"
    },
    {
-    "from": "pw_koramangala_sub",
-    "kind": "power",
-    "provenance": "SYNTHETIC_ASSET",
-    "to": "dr_forum_mall"
-   },
-   {
-    "from": "dr_5th_block",
-    "kind": "road_drain",
-    "provenance": "SYNTHETIC_ASSET",
-    "to": "rd_5th_block"
-   },
-   {
-    "from": "dr_5th_block",
-    "kind": "road_drain",
-    "provenance": "SYNTHETIC_ASSET",
-    "to": "rd_clinic_spur"
-   },
-   {
-    "from": "dr_80ft_4thblk",
-    "kind": "road_drain",
-    "provenance": "SYNTHETIC_ASSET",
-    "to": "rd_80ft_4thblk"
-   },
-   {
-    "from": "dr_80ft_4thblk",
-    "kind": "road_drain",
-    "provenance": "SYNTHETIC_ASSET",
-    "to": "rd_school_spur"
-   },
-   {
-    "from": "dr_stp_inlet",
-    "kind": "road_drain",
-    "provenance": "SYNTHETIC_ASSET",
-    "to": "rd_stp"
-   },
-   {
-    "from": "dr_outlet",
-    "kind": "road_drain",
-    "provenance": "SYNTHETIC_ASSET",
-    "to": "rd_shelter_spur"
-   },
-   {
-    "from": "rd_entry_north",
+    "from": "rd_01",
     "kind": "road",
-    "provenance": "SYNTHETIC_ASSET",
-    "to": "rd_sona"
+    "provenance": "REAL_SOURCE_GEOMETRY",
+    "to": "rd_06"
    },
    {
-    "from": "rd_sona",
+    "from": "rd_02",
     "kind": "road",
-    "provenance": "SYNTHETIC_ASSET",
-    "to": "rd_forum"
+    "provenance": "REAL_SOURCE_GEOMETRY",
+    "to": "rd_08"
    },
    {
-    "from": "rd_sona",
-    "kind": "road",
-    "provenance": "SYNTHETIC_ASSET",
-    "to": "rd_water_spur"
-   },
-   {
-    "from": "rd_forum",
-    "kind": "road",
-    "provenance": "SYNTHETIC_ASSET",
-    "to": "rd_5th_block"
-   },
-   {
-    "from": "rd_forum",
-    "kind": "road",
-    "provenance": "SYNTHETIC_ASSET",
-    "to": "rd_hospital_spur"
-   },
-   {
-    "from": "rd_5th_block",
-    "kind": "road",
-    "provenance": "SYNTHETIC_ASSET",
-    "to": "rd_80ft_4thblk"
-   },
-   {
-    "from": "rd_5th_block",
-    "kind": "road",
-    "provenance": "SYNTHETIC_ASSET",
-    "to": "rd_clinic_spur"
-   },
-   {
-    "from": "rd_80ft_4thblk",
-    "kind": "road",
-    "provenance": "SYNTHETIC_ASSET",
-    "to": "rd_stp"
-   },
-   {
-    "from": "rd_80ft_4thblk",
-    "kind": "road",
-    "provenance": "SYNTHETIC_ASSET",
-    "to": "rd_school_spur"
-   },
-   {
-    "from": "rd_stp",
-    "kind": "road",
-    "provenance": "SYNTHETIC_ASSET",
-    "to": "rd_shelter_spur"
-   },
-   {
-    "from": "rd_water_spur",
+    "from": "rd_02",
     "kind": "access",
-    "provenance": "SYNTHETIC_ASSET",
-    "to": "f_water_station"
+    "provenance": "USER_ASSUMPTION",
+    "to": "f_hcg_hospital"
    },
    {
-    "from": "rd_hospital_spur",
+    "from": "rd_03",
+    "kind": "road",
+    "provenance": "REAL_SOURCE_GEOMETRY",
+    "to": "rd_11"
+   },
+   {
+    "from": "rd_03",
     "kind": "access",
-    "provenance": "SYNTHETIC_ASSET",
-    "to": "f_hospital"
+    "provenance": "USER_ASSUMPTION",
+    "to": "f_poly_clinic"
    },
    {
-    "from": "rd_clinic_spur",
+    "from": "rd_04",
+    "kind": "road",
+    "provenance": "REAL_SOURCE_GEOMETRY",
+    "to": "rd_08"
+   },
+   {
+    "from": "rd_04",
     "kind": "access",
-    "provenance": "SYNTHETIC_ASSET",
-    "to": "f_clinic"
+    "provenance": "USER_ASSUMPTION",
+    "to": "f_chinmaya_school"
    },
    {
-    "from": "rd_school_spur",
+    "from": "rd_05",
+    "kind": "road",
+    "provenance": "REAL_SOURCE_GEOMETRY",
+    "to": "rd_09"
+   },
+   {
+    "from": "rd_05",
     "kind": "access",
-    "provenance": "SYNTHETIC_ASSET",
-    "to": "f_school"
+    "provenance": "USER_ASSUMPTION",
+    "to": "f_everest_school"
    },
    {
-    "from": "rd_shelter_spur",
-    "kind": "access",
-    "provenance": "SYNTHETIC_ASSET",
-    "to": "f_shelter"
+    "from": "rd_06",
+    "kind": "road",
+    "provenance": "REAL_SOURCE_GEOMETRY",
+    "to": "rd_07"
    },
    {
-    "from": "pw_koramangala_sub",
+    "from": "rd_06",
+    "kind": "road",
+    "provenance": "REAL_SOURCE_GEOMETRY",
+    "to": "rd_08"
+   },
+   {
+    "from": "rd_07",
+    "kind": "road",
+    "provenance": "REAL_SOURCE_GEOMETRY",
+    "to": "rd_10"
+   },
+   {
+    "from": "rd_07",
+    "kind": "road",
+    "provenance": "REAL_SOURCE_GEOMETRY",
+    "to": "rd_11"
+   },
+   {
+    "from": "rd_09",
+    "kind": "road",
+    "provenance": "REAL_SOURCE_GEOMETRY",
+    "to": "rd_10"
+   },
+   {
+    "from": "pw_substation",
     "kind": "power",
-    "provenance": "SYNTHETIC_ASSET",
-    "to": "f_hospital"
+    "provenance": "USER_ASSUMPTION",
+    "to": "f_hcg_hospital"
    },
    {
-    "from": "pw_koramangala_sub",
+    "from": "pw_substation",
     "kind": "power",
-    "provenance": "SYNTHETIC_ASSET",
-    "to": "f_clinic"
+    "provenance": "USER_ASSUMPTION",
+    "to": "f_poly_clinic"
    },
    {
-    "from": "pw_koramangala_sub",
+    "from": "pw_substation",
     "kind": "power",
-    "provenance": "SYNTHETIC_ASSET",
-    "to": "f_shelter"
+    "provenance": "USER_ASSUMPTION",
+    "to": "f_chinmaya_school"
    },
    {
-    "from": "pw_stp_sub",
+    "from": "pw_substation",
     "kind": "power",
-    "provenance": "SYNTHETIC_ASSET",
-    "to": "f_school"
+    "provenance": "USER_ASSUMPTION",
+    "to": "f_everest_school"
    },
    {
-    "from": "pw_stp_sub",
-    "kind": "power",
-    "provenance": "SYNTHETIC_ASSET",
-    "to": "f_water_station"
-   },
-   {
-    "from": "dr_koramangala_head",
+    "from": "dr_sw1",
     "kind": "drain_flow",
-    "provenance": "SYNTHETIC_ASSET",
-    "to": "dr_sona_jn"
+    "provenance": "USER_ASSUMPTION",
+    "to": "dr_sw2"
    },
    {
-    "from": "dr_sona_jn",
+    "from": "dr_sw2",
     "kind": "drain_flow",
-    "provenance": "SYNTHETIC_ASSET",
-    "to": "dr_forum_mall"
+    "provenance": "USER_ASSUMPTION",
+    "to": "dr_sw3"
    },
    {
-    "from": "dr_forum_mall",
+    "from": "dr_sw3",
     "kind": "drain_flow",
-    "provenance": "SYNTHETIC_ASSET",
-    "to": "dr_5th_block"
+    "provenance": "USER_ASSUMPTION",
+    "to": "dr_sw4"
    },
    {
-    "from": "dr_5th_block",
+    "from": "dr_sw4",
     "kind": "drain_flow",
-    "provenance": "SYNTHETIC_ASSET",
-    "to": "dr_80ft_4thblk"
+    "provenance": "USER_ASSUMPTION",
+    "to": "dr_sw5"
    },
    {
-    "from": "dr_80ft_4thblk",
+    "from": "dr_sw5",
     "kind": "drain_flow",
-    "provenance": "SYNTHETIC_ASSET",
-    "to": "dr_stp_inlet"
+    "provenance": "USER_ASSUMPTION",
+    "to": "dr_sw6"
    },
    {
-    "from": "dr_stp_inlet",
+    "from": "dr_sw6",
     "kind": "drain_flow",
-    "provenance": "SYNTHETIC_ASSET",
-    "to": "dr_outlet"
+    "provenance": "USER_ASSUMPTION",
+    "to": "dr_sw7"
    }
   ]
  },
  "preset": "storm",
  "recovery": {
   "after": {
-   "crew_hours": 52.0,
+   "crew_hours": 80.0,
    "items": [
     {
-     "asset_id": "dr_5th_block",
+     "asset_id": "dr_sw1",
      "hours": 12.0,
      "kind": "drain",
      "provenance": "USER_ASSUMPTION"
     },
     {
-     "asset_id": "dr_stp_inlet",
+     "asset_id": "dr_sw2",
      "hours": 12.0,
      "kind": "drain",
      "provenance": "USER_ASSUMPTION"
     },
     {
-     "asset_id": "rd_5th_block",
+     "asset_id": "dr_sw3",
+     "hours": 12.0,
+     "kind": "drain",
+     "provenance": "USER_ASSUMPTION"
+    },
+    {
+     "asset_id": "dr_sw4",
+     "hours": 12.0,
+     "kind": "drain",
+     "provenance": "USER_ASSUMPTION"
+    },
+    {
+     "asset_id": "dr_sw6",
+     "hours": 12.0,
+     "kind": "drain",
+     "provenance": "USER_ASSUMPTION"
+    },
+    {
+     "asset_id": "rd_03",
      "hours": 4.0,
      "kind": "road",
      "provenance": "USER_ASSUMPTION"
     },
     {
-     "asset_id": "rd_clinic_spur",
+     "asset_id": "rd_04",
      "hours": 4.0,
      "kind": "road",
      "provenance": "USER_ASSUMPTION"
     },
     {
-     "asset_id": "rd_school_spur",
+     "asset_id": "rd_05",
      "hours": 4.0,
      "kind": "road",
      "provenance": "USER_ASSUMPTION"
     },
     {
-     "asset_id": "rd_stp",
+     "asset_id": "rd_09",
      "hours": 4.0,
      "kind": "road",
      "provenance": "USER_ASSUMPTION"
     },
     {
-     "asset_id": "rd_water_spur",
+     "asset_id": "rd_11",
      "hours": 4.0,
      "kind": "road",
-     "provenance": "USER_ASSUMPTION"
-    },
-    {
-     "asset_id": "pw_stp_sub",
-     "hours": 8.0,
-     "kind": "power",
      "provenance": "USER_ASSUMPTION"
     }
    ],
@@ -3728,82 +3394,70 @@
    "time_factor": 1.0
   },
   "baseline": {
-   "crew_hours": 96.0,
+   "crew_hours": 88.0,
    "items": [
     {
-     "asset_id": "dr_koramangala_head",
+     "asset_id": "dr_sw1",
      "hours": 12.0,
      "kind": "drain",
      "provenance": "USER_ASSUMPTION"
     },
     {
-     "asset_id": "dr_sona_jn",
+     "asset_id": "dr_sw2",
      "hours": 12.0,
      "kind": "drain",
      "provenance": "USER_ASSUMPTION"
     },
     {
-     "asset_id": "dr_forum_mall",
+     "asset_id": "dr_sw3",
      "hours": 12.0,
      "kind": "drain",
      "provenance": "USER_ASSUMPTION"
     },
     {
-     "asset_id": "dr_5th_block",
+     "asset_id": "dr_sw4",
      "hours": 12.0,
      "kind": "drain",
      "provenance": "USER_ASSUMPTION"
     },
     {
-     "asset_id": "dr_stp_inlet",
+     "asset_id": "dr_sw6",
      "hours": 12.0,
      "kind": "drain",
      "provenance": "USER_ASSUMPTION"
     },
     {
-     "asset_id": "rd_5th_block",
+     "asset_id": "rd_03",
      "hours": 4.0,
      "kind": "road",
      "provenance": "USER_ASSUMPTION"
     },
     {
-     "asset_id": "rd_clinic_spur",
+     "asset_id": "rd_04",
      "hours": 4.0,
      "kind": "road",
      "provenance": "USER_ASSUMPTION"
     },
     {
-     "asset_id": "rd_entry_north",
+     "asset_id": "rd_05",
      "hours": 4.0,
      "kind": "road",
      "provenance": "USER_ASSUMPTION"
     },
     {
-     "asset_id": "rd_school_spur",
+     "asset_id": "rd_09",
      "hours": 4.0,
      "kind": "road",
      "provenance": "USER_ASSUMPTION"
     },
     {
-     "asset_id": "rd_sona",
+     "asset_id": "rd_11",
      "hours": 4.0,
      "kind": "road",
      "provenance": "USER_ASSUMPTION"
     },
     {
-     "asset_id": "rd_stp",
-     "hours": 4.0,
-     "kind": "road",
-     "provenance": "USER_ASSUMPTION"
-    },
-    {
-     "asset_id": "rd_water_spur",
-     "hours": 4.0,
-     "kind": "road",
-     "provenance": "USER_ASSUMPTION"
-    },
-    {
-     "asset_id": "pw_stp_sub",
+     "asset_id": "pw_substation",
      "hours": 8.0,
      "kind": "power",
      "provenance": "USER_ASSUMPTION"
@@ -3814,7 +3468,7 @@
   }
  },
  "request": {
-  "area_id": "koramangala_80ft_synthetic",
+  "area_id": "koramangala_80ft_real",
   "budget_inr": 6000000.0,
   "preset": "storm",
   "rainfall": {
@@ -3824,53 +3478,49 @@
   },
   "wind_speed_kmh": 80.0
  },
- "run_id": "run_2da25fec4edd",
- "scenario_id": "scenario_6c0462696255",
+ "run_id": "run_ba418948c93e",
+ "scenario_id": "scenario_4aadb37e9a87",
  "schema_version": "1.1.0",
  "status": "COMPLETED",
  "strategies": [
   {
    "benefit": 10.0,
-   "benefit_per_lakh_inr": 0.1923,
-   "cost_inr": 5200000.0,
+   "benefit_per_lakh_inr": 0.3125,
+   "cost_inr": 3200000.0,
    "key": "exact_best",
    "label": "Exact best (every affordable combination)",
-   "service_loss_after": 23.0,
-   "service_loss_baseline": 33.0,
+   "service_loss_after": 20.0,
+   "service_loss_baseline": 30.0,
    "upgrade_ids": [
-    "UPG-001",
-    "UPG-002",
-    "UPG-003"
+    "UPG-R06"
    ]
   },
   {
    "benefit": 10.0,
-   "benefit_per_lakh_inr": 0.1923,
-   "cost_inr": 5200000.0,
+   "benefit_per_lakh_inr": 0.1786,
+   "cost_inr": 5600000.0,
    "key": "highest_risk_first",
    "label": "Highest direct risk first",
-   "service_loss_after": 23.0,
-   "service_loss_baseline": 33.0,
+   "service_loss_after": 20.0,
+   "service_loss_baseline": 30.0,
    "upgrade_ids": [
-    "UPG-001",
-    "UPG-002",
-    "UPG-003"
+    "UPG-R03",
+    "UPG-R04",
+    "UPG-R06"
    ]
   },
   {
    "benefit": 0.0,
    "benefit_per_lakh_inr": 0.0,
-   "cost_inr": 5650000.0,
+   "cost_inr": 4200000.0,
    "key": "cheapest_first",
    "label": "Cheapest first",
-   "service_loss_after": 33.0,
-   "service_loss_baseline": 33.0,
+   "service_loss_after": 30.0,
+   "service_loss_baseline": 30.0,
    "upgrade_ids": [
-    "UPG-003",
-    "UPG-004",
-    "UPG-007",
-    "UPG-008",
-    "UPG-009"
+    "UPG-R01",
+    "UPG-R03",
+    "UPG-R04"
    ]
   }
  ],

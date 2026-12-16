@@ -69,7 +69,7 @@ The optional copilot needs `ANTHROPIC_API_KEY` in the backend's environment (see
 
 ## What the prototype does
 
-Six modules over one shared scenario result: dashboard, scenario simulator, dependency engine, copilot, adaptation and impact report. All corridor data is synthetic, the model is not validated, and no output is a forecast or a certified design.
+Six modules over one shared scenario result: dashboard, scenario simulator, dependency engine, copilot, adaptation and impact report. Corridor locations come from public maps (© OpenStreetMap contributors, ODbL; OpenCity drain layers) and engineering values are assumed. The model is not validated, and no output is a forecast or a certified design.
 
 ## Data honesty and provenance
 

@@ -6,6 +6,7 @@ import { number } from '../format'
 import type { Area, SensitivityResponse, SimulateResponse } from '../types'
 import { Strategies } from './Adaptation'
 import { activeHazards, nameOf } from './shared'
+import { bannerText } from '../components/Limitations'
 
 interface Props {
   result: SimulateResponse
@@ -21,10 +22,11 @@ export default function ReportBody({ result, area, sensitivity }: Props) {
   return (
     <article>
       <p className="notice warning">
-        <strong>Screening-level prototype. Synthetic corridor data. Not a forecast.</strong>
+        <strong>{bannerText(area)}</strong>
       </p>
       <section className="card">
         <h2>Scenario</h2>
+        {area.description && <p className="hint">{area.description}</p>}
         <p>
           {area.label} · hazards: {activeHazards(result)} · scenario {result.scenario_id} · model{' '}
           {result.model_version} · dataset {result.dataset_version} · validation:{' '}

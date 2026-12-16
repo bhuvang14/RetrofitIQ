@@ -157,7 +157,9 @@ def _inputs(request, context) -> list:
 
 def _assumptions(request, context) -> list:
     found = [
-        "The network, its assets and their connections are synthetic, not surveyed Bengaluru data.",
+        context.dataset.notes.get(
+            "network", "The network, its assets and their connections are synthetic, not surveyed "
+                       "Bengaluru data."),
         "Drain capacities, storage, catchment areas and priority weights are assumptions.",
         f"Runoff coefficient used: {context.coefficient:g}.",
         "A road is treated as blocked when its linked drain overflows by at least "
@@ -274,7 +276,7 @@ def run_simulation(request: dict) -> dict:
         "choke_points": report.choke_points(context),
         "indicators": {"air_quality": runs["baseline"].air_quality},
         "assumptions": _assumptions(request, context),
-        "limitations": LIMITATIONS,
+        "limitations": list(dataset.limitations) or LIMITATIONS,
         "validation_status": "NOT_VALIDATED",
         "warnings": [
             "Screening-level prototype: not a calibrated flood forecast, flood depth or live warning.",

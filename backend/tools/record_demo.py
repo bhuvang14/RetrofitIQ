@@ -20,7 +20,7 @@ from app.models import SimulateRequest  # noqa: E402
 from app.presets import PRESETS  # noqa: E402
 from app.simulate import run_simulation  # noqa: E402
 
-AREA = "koramangala_80ft_synthetic"
+AREA = "koramangala_80ft_real"
 NAMES = ["heavy_rain", "storm", "hot_still_day"]
 OUTPUT = Path(__file__).resolve().parents[2] / "docs" / "demo"
 

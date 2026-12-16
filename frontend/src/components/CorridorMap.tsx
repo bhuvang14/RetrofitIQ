@@ -12,7 +12,7 @@ const PAD = 50
 const LABEL_ROOM = 70 // facility names are drawn to the right of the node
 
 /**
- * Plan view from the assets' (synthetic) coordinates, with no map tiles so it works offline.
+ * Plan view from the assets' coordinates, with no map tiles so it works offline.
  * Assets without coordinates are drawn beside what depends on them. Datasets with no
  * coordinates at all fall back to the schematic positions.
  */
@@ -48,7 +48,9 @@ export default function CorridorMap({ assets, links, frame }: Props) {
   return (
     <figure className="card map">
       <figcaption>
-        {geographic ? 'Corridor plan view (synthetic coordinates, not surveyed)' : 'Schematic view'} ·{' '}
+        {!geographic ? 'Schematic view'
+          : assets[0].provenance === 'REAL_SOURCE_GEOMETRY' ? 'Corridor plan view (mapped locations; links assumed)'
+            : 'Corridor plan view (synthetic coordinates, not surveyed)'} ·{' '}
         {frame.label}
       </figcaption>
       <svg viewBox={`0 0 ${WIDTH} ${HEIGHT}`} role="img" aria-label="Corridor map">
@@ -72,7 +74,8 @@ export default function CorridorMap({ assets, links, frame }: Props) {
                 : asset.kind === 'power' ? <polygon points="0,-10 10,8 -10,8" {...shape} />
                   : <circle r={asset.kind === 'drain' ? 7 : 6} {...shape} />}
               <text x={12} y={4}>
-                {asset.kind === 'facility' || asset.kind === 'power' ? asset.label : asset.code}
+                {/* the locality after a comma would run off the edge */}
+                {asset.kind === 'facility' || asset.kind === 'power' ? asset.label.split(',')[0] : asset.code}
                 {state !== 'normal' && ` (${state})`}
               </text>
             </g>

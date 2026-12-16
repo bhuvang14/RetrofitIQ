@@ -3,7 +3,7 @@
 Branch: `feat/finalize-integration` (not to be merged into `main` without the integration owner).
 
 ## Next step
-None: all tasks are done. A human reviews the branch and decides on the merge to `main`.
+None. Merged to `main`. The interface now offers only `koramangala_80ft_real` (mapped locations, assumed engineering values), built by `geospatial/build_corridor.py`; the synthetic networks are test fixtures.
 
 ## Checklist
 - [x] 1. Baseline test run; skipped engine tests reviewed
@@ -72,7 +72,7 @@ None: all tasks are done. A human reviews the branch and decides on the merge to
 ## Latest test results
 | Suite | Result |
 |---|---|
-| Backend | 125 passed |
+| Backend | 134 passed |
 | Engine + geospatial | 344 passed, 0 skipped |
-| Frontend | 20 passed, build OK |
+| Frontend | 21 passed, build OK |
 | Browser end-to-end (live backend) | 2 passed |

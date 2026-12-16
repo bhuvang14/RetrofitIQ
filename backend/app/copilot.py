@@ -15,7 +15,7 @@ import re
 from pydantic import ValidationError
 
 from .models import SimulateRequest
-from .simulate import LIMITATIONS, ScenarioError, run_simulation
+from .simulate import ScenarioError, run_simulation
 
 log = logging.getLogger("retrofitiq")
 
@@ -25,8 +25,8 @@ DEFAULT_MODEL = "claude-opus-5-5"
 MAX_ROUNDS = 6
 
 SYSTEM = (
-    "You explain results from RetrofitIQ, a screening-level prototype that runs on synthetic "
-    "corridor data. It is not a forecast or a warning system.\n"
+    "You explain results from RetrofitIQ, a screening-level prototype whose corridor data "
+    "is synthetic or has assumed engineering values. It is not a forecast or a warning system.\n"
     "Get every fact from the tools. Quote numbers exactly as the tools return them: do not add, "
     "subtract, convert, round, abbreviate or estimate. If the tools cannot answer, say so.\n"
     "Describe results as modelled. Name assets by their label. Answer in plain text, under "
@@ -239,7 +239,7 @@ def status() -> dict:
 def _reply(tools, state, message=None, answer=None, calls=(), unverified=()) -> dict:
     return {"status": state, "answer": answer, "message": message, "tool_calls": list(calls),
             "unverified_numbers": list(unverified), "run_id": tools.base["run_id"],
-            "scenario_id": tools.base["scenario_id"], "limitations": LIMITATIONS}
+            "scenario_id": tools.base["scenario_id"], "limitations": tools.base["limitations"]}
 
 
 def ask(question: str, scenario: dict, client=None) -> dict:

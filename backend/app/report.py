@@ -61,15 +61,16 @@ def dependencies(context, network) -> list:
         for dependent in dict.fromkeys(dependents):
             add(power, dependent, "power", "substation fails",
                 "pump stops" if dependent in network.drains else "facility unpowered",
-                "The power layout is synthetic.")
+                context.dataset.notes.get("power", "The power layout is synthetic."))
     for facility, road in network.facility_access.items():
         add(road, facility, "access", "no unblocked road path from the entry",
-            "facility unreachable", "Each facility has one synthetic access road.")
+            "facility unreachable", context.dataset.notes.get(
+            "access", "Each facility has one synthetic access road."))
     for source, target, data in graph.edges(data=True):
         kinds = {graph.nodes[source].get("layer"), graph.nodes[target].get("layer")}
         if not data.get("link") and kinds == {"road"}:
             add(source, target, "road", "either segment blocked", "no passage beyond",
-                "The road layout is synthetic.")
+                context.dataset.notes.get("road", "The road layout is synthetic."))
     for node, data in graph.nodes(data=True):
         if data.get(config.HEAT_SENSITIVE_ATTRIBUTE):
             add("heat", node, "heat", f"temperature of {limit['heat_stress_c']:g} degC or more",

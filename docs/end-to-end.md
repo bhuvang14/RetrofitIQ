@@ -88,9 +88,12 @@ Request:
 
 ## Datasets
 
+The interface offers only `koramangala_80ft_real`. The others are unlisted test fixtures.
+
 | `area_id` | Source | Upgrades |
 |---|---|---|
-| `koramangala_80ft_synthetic` (default) | `geospatial/` | 10, illustrative costs |
+| `koramangala_80ft_synthetic` (tests only) | `geospatial/` | 10, illustrative costs |
+| `koramangala_80ft_real` | `geospatial/koramangala_80ft_real.json`, built by `geospatial/build_corridor.py` | 6, illustrative costs. Mapped locations; hydraulics, power links and costs assumed. Map data © OpenStreetMap contributors (ODbL); drains from OpenCity |
 | `synthetic_corridor_01` | `backend/app/corridor.py` | 2, invented costs |
 | `engine_fixture_base` | `simulation-engine/tests/network_fixture.py` | none |
 | `engine_fixture_blocked_outlet` | same | none |
@@ -98,7 +101,7 @@ Request:
 
 ## Known limitations
 
-- **No real data.** Every dataset is synthetic; only the road name is real. The map is a plan view of invented coordinates.
+- **Mapped locations only.** Capacities, flow direction, power links, wind exposure and costs are assumed. The map joins points with straight lines.
 - **Not validated.** No comparison with observed flooding. Road blocking is a proxy rule, not depth or extent.
 - **Automatic upgrade selection** minimises service loss, then cost. It ignores blocked roads and overflow that cost no facility.
 - An upgraded drain has unlimited capacity, so upgrades look optimistic and can raise overflow downstream.

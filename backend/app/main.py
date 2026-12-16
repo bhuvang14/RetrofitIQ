@@ -63,7 +63,7 @@ def areas():
                 for uid, target, label, cost in d.upgrades
             ],
         }
-        for d in DATASETS.values()
+        for d in DATASETS.values() if d.listed
     ], "presets": PRESETS,
         "defaults": {"thresholds": DEFAULT_THRESHOLDS, "repair_hours": DEFAULT_REPAIR_HOURS}}
 
