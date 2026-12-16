@@ -1,0 +1,139 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/retrofit-iq/contracts/asset.schema.json",
+  "title": "RetrofitIQ Asset",
+  "description": "A stable, provenance-labelled geographic asset used by the map and engineering model.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "asset_id",
+    "asset_type",
+    "provenance_class",
+    "geometry",
+    "attributes"
+  ],
+  "properties": {
+    "asset_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "source_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "asset_type": {
+      "type": "string",
+      "enum": [
+        "road",
+        "drain_node",
+        "drain_edge",
+        "catchment",
+        "facility",
+        "flood_context_point",
+        "outfall",
+        "other"
+      ]
+    },
+    "provenance_class": {
+      "$ref": "#/$defs/provenanceClass"
+    },
+    "geometry": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "$ref": "#/$defs/geometry"
+        }
+      ]
+    },
+    "crs": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Coordinate reference system identifier, e.g. EPSG:4326."
+    },
+    "attributes": {
+      "type": "object",
+      "additionalProperties": true
+    },
+    "attribute_provenance": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "provenance_class": {
+            "$ref": "#/$defs/provenanceClass"
+          },
+          "unit": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "source_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "assumption_note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "provenance_class"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "limitations": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "$defs": {
+    "provenanceClass": {
+      "type": "string",
+      "enum": [
+        "REAL_SOURCE_GEOMETRY",
+        "ESTIMATED_ATTRIBUTE",
+        "SYNTHETIC_ASSET",
+        "USER_ASSUMPTION",
+        "MODELLED_OUTPUT"
+      ]
+    },
+    "geometry": {
+      "type": "object",
+      "required": [
+        "type",
+        "coordinates"
+      ],
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": [
+            "Point",
+            "MultiPoint",
+            "LineString",
+            "MultiLineString",
+            "Polygon",
+            "MultiPolygon"
+          ]
+        },
+        "coordinates": {
+          "type": "array"
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

@@ -1,0 +1,57 @@
+{
+  "run_id": "run_synthetic_example_001",
+  "scenario_id": "scenario_synthetic_example_001",
+  "status": "COMPLETED",
+  "model_version": "DAG_BUCKET_BALANCE_V1-example",
+  "dataset_version": "synthetic-fixture-0.1",
+  "metrics": {
+    "runoff_volume_m3": 200.0,
+    "overflow_volume_m3": 25.0,
+    "outlet_discharge_volume_m3": 150.0,
+    "ending_storage_m3": 25.0,
+    "overloaded_node_count": 1,
+    "affected_road_segments": 1,
+    "reachable_facility_count": 1,
+    "unreachable_facility_count": 1
+  },
+  "catchment_results": [
+    {
+      "catchment_id": "catchment_synthetic_01",
+      "runoff_volume_m3": 200.0
+    }
+  ],
+  "node_results": [
+    {
+      "node_id": "drain_node_synthetic_02",
+      "overflow_m3": 25.0,
+      "stored_m3": 25.0
+    }
+  ],
+  "affected_segments": [
+    {
+      "asset_id": "road_synthetic_01",
+      "impact_status": "MODELLED_DISRUPTION_PROXY",
+      "linked_overflow_m3": 25.0,
+      "threshold_m3": 20.0
+    }
+  ],
+  "access_analysis": {
+    "origin_id": "origin_synthetic_01",
+    "reachable_facility_ids": [
+      "facility_synthetic_01"
+    ],
+    "unreachable_facility_ids": [
+      "facility_synthetic_02"
+    ],
+    "path_length_changes_m": {}
+  },
+  "assumptions": [
+    "Entire example dataset and all values are synthetic placeholders for interface and contract testing.",
+    "Drain capacities, storage and road-impact threshold are assumptions."
+  ],
+  "warnings": [
+    "This is not a Bengaluru measurement or flood prediction.",
+    "Road impact is a modelled disruption proxy, not a measured inundation depth."
+  ],
+  "result_hash": "synthetic-example-not-a-computed-hash"
+}

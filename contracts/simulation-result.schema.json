@@ -1,0 +1,195 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/retrofit-iq/contracts/simulation-result.schema.json",
+  "title": "RetrofitIQ Simulation Result",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "run_id",
+    "scenario_id",
+    "status",
+    "model_version",
+    "dataset_version",
+    "metrics",
+    "assumptions",
+    "warnings"
+  ],
+  "properties": {
+    "run_id": {
+      "type": "string"
+    },
+    "scenario_id": {
+      "type": "string"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "COMPLETED",
+        "FAILED"
+      ]
+    },
+    "model_version": {
+      "type": "string"
+    },
+    "dataset_version": {
+      "type": "string"
+    },
+    "metrics": {
+      "type": "object",
+      "properties": {
+        "runoff_volume_m3": {
+          "type": "number",
+          "minimum": 0
+        },
+        "overflow_volume_m3": {
+          "type": "number",
+          "minimum": 0
+        },
+        "outlet_discharge_volume_m3": {
+          "type": "number",
+          "minimum": 0
+        },
+        "ending_storage_m3": {
+          "type": "number",
+          "minimum": 0
+        },
+        "overloaded_node_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "affected_road_segments": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "reachable_facility_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "unreachable_facility_count": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "additionalProperties": true
+    },
+    "catchment_results": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "catchment_id",
+          "runoff_volume_m3"
+        ],
+        "properties": {
+          "catchment_id": {
+            "type": "string"
+          },
+          "runoff_volume_m3": {
+            "type": "number",
+            "minimum": 0
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    "node_results": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "node_id",
+          "overflow_m3"
+        ],
+        "properties": {
+          "node_id": {
+            "type": "string"
+          },
+          "overflow_m3": {
+            "type": "number",
+            "minimum": 0
+          },
+          "stored_m3": {
+            "type": "number",
+            "minimum": 0
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    "affected_segments": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "asset_id",
+          "impact_status"
+        ],
+        "properties": {
+          "asset_id": {
+            "type": "string"
+          },
+          "impact_status": {
+            "const": "MODELLED_DISRUPTION_PROXY"
+          },
+          "linked_overflow_m3": {
+            "type": "number",
+            "minimum": 0
+          },
+          "threshold_m3": {
+            "type": "number",
+            "minimum": 0
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "access_analysis": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "origin_id": {
+          "type": "string"
+        },
+        "reachable_facility_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "unreachable_facility_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "path_length_changes_m": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "number"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "assumptions": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "warnings": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "result_hash": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  }
+}

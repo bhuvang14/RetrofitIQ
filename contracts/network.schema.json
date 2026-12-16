@@ -1,0 +1,167 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/retrofit-iq/contracts/network.schema.json",
+  "title": "RetrofitIQ Network",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "network_id",
+    "network_type",
+    "nodes",
+    "edges"
+  ],
+  "properties": {
+    "network_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "network_type": {
+      "type": "string",
+      "enum": [
+        "DRAINAGE",
+        "ROAD"
+      ]
+    },
+    "nodes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "node_id",
+          "asset_id"
+        ],
+        "properties": {
+          "node_id": {
+            "type": "string"
+          },
+          "asset_id": {
+            "type": "string"
+          },
+          "x": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "y": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "storage_m3": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "provenance_class": {
+            "type": "string",
+            "enum": [
+              "REAL_SOURCE_GEOMETRY",
+              "ESTIMATED_ATTRIBUTE",
+              "SYNTHETIC_ASSET",
+              "USER_ASSUMPTION"
+            ]
+          },
+          "direction_source": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      }
+    },
+    "edges": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "edge_id",
+          "from_node",
+          "to_node",
+          "asset_id"
+        ],
+        "properties": {
+          "edge_id": {
+            "type": "string"
+          },
+          "asset_id": {
+            "type": "string"
+          },
+          "from_node": {
+            "type": "string"
+          },
+          "to_node": {
+            "type": "string"
+          },
+          "capacity_m3_s": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "length_m": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "split_fraction": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0,
+            "maximum": 1
+          },
+          "direction_source": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "direction_confidence": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "VERIFIED",
+              "REVIEWED_ASSUMPTION",
+              "SYNTHETIC_ASSUMPTION",
+              null
+            ]
+          },
+          "provenance_class": {
+            "type": "string",
+            "enum": [
+              "REAL_SOURCE_GEOMETRY",
+              "ESTIMATED_ATTRIBUTE",
+              "SYNTHETIC_ASSET",
+              "USER_ASSUMPTION"
+            ]
+          }
+        }
+      }
+    },
+    "is_acyclic": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "validation_warnings": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  }
+}

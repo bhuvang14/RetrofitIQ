@@ -1,0 +1,51 @@
+# Architecture Decision Records
+
+Record material decisions here. Do not silently change them. A proposed change should state the reason, affected contracts/modules, migration plan and tests.
+
+## ADR-001 — One integrated application
+
+**Status:** Accepted for hackathon.  
+**Decision:** One React application and one modular FastAPI backend. The simulator, map, dependency analysis, intervention planner, copilot and reports are workspaces within the same product.  
+**Reason:** Reduce integration and deployment overhead while keeping domain modules independently testable.
+
+## ADR-002 — Engineering calculations are deterministic
+
+**Status:** Accepted.  
+**Decision:** Runoff, drainage balance, road flags, accessibility and intervention deltas are calculated by deterministic backend functions. The LLM may invoke allow-listed tools and explain results but may not create numeric results.  
+**Reason:** Reproducibility, auditability and protection against fabricated claims.
+
+## ADR-003 — One rainfall vertical slice first
+
+**Status:** Accepted for P0.  
+**Decision:** Implement one user-defined extreme-rainfall scenario for one data-ready micro-area. Defer other hazards until the end-to-end P0 workflow passes.  
+**Reason:** A complete, testable engineering chain is stronger than several partial hazard dashboards.
+
+## ADR-004 — Screening model, not calibrated flood prediction
+
+**Status:** Accepted.  
+**Decision:** Use a documented runoff estimate and simplified directed drainage volume balance. Road effects are modelled disruption proxies. Do not claim validated depth, calibrated hydraulic results or operational warning capability.  
+**Reason:** Required local rainfall, drainage capacity, terrain, boundary conditions and calibration are not yet established.
+
+## ADR-005 — Local versioned dataset and lightweight persistence first
+
+**Status:** Accepted for 24-hour prototype.  
+**Decision:** Use a pinned local GeoJSON/JSON bundle and JSON/SQLite for scenario runs. Add PostGIS only if it can be set up and tested early without blocking P0.  
+**Reason:** Minimise setup risk and retain an offline-capable demo.
+
+## ADR-006 — One source of truth for contracts and IDs
+
+**Status:** Accepted.  
+**Decision:** Shared schemas in `contracts/` define asset, hazard, network, scenario, adaptation and simulation-result structures. All modules preserve IDs and versions.  
+**Reason:** Prevent three-laptop integration drift.
+
+## ADR-007 — Human-controlled integration
+
+**Status:** Accepted.  
+**Decision:** Separate feature branches and file ownership; pull requests into `main`; one human integration owner reviews and merges.  
+**Reason:** Avoid conflicting agent edits and preserve a working integration baseline.
+
+## ADR-008 — AI is optional to the engineering core
+
+**Status:** Accepted.  
+**Decision:** The standard UI can run simulations without an LLM. Configure one runtime copilot provider, with a rule-based/direct UI fallback. Development coding agents are not runtime copilots.  
+**Reason:** Prevent provider outages or tool errors from disabling the main demo.
