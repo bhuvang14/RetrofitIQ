@@ -1,9 +1,12 @@
 import type { Asset, Frame, Link } from '../types'
+import { STATE_STYLE } from './mapStyle'
 
 interface Props {
   assets: Asset[]
   links: Link[]
   frame: Frame
+  /** asset to ring */
+  focus?: string | null
 }
 
 const WIDTH = 560
@@ -72,11 +75,7 @@ function placeLabels(labels: { id: string; x: number; y: number; text: string }[
   }))
 }
 
-const FILL: Record<string, string> = {
-  normal: '#e6f4ea', stressed: '#fff3cd', failed: '#ffd7d5', lost: '#ffd7d5', blocked: '#cf222e',
-}
-
-export default function CorridorMap({ assets, links, frame }: Props) {
+export default function CorridorMap({ assets, links, frame, focus }: Props) {
   const { placed, geographic } = positions(assets, links)
   const text = (asset: Asset) => {
     const state = frame.assets[asset.asset_id]?.state ?? 'normal'
@@ -113,10 +112,11 @@ export default function CorridorMap({ assets, links, frame }: Props) {
           const [x, y] = placed.get(asset.asset_id)!
           const state = frame.assets[asset.asset_id]?.state ?? 'normal'
           const spot = spots.get(asset.asset_id)!
-          const shape = { fill: FILL[state], stroke: state === 'normal' ? '#1a7f37' : '#82071e', strokeWidth: 2 }
+          const shape = { fill: STATE_STYLE[state].fill, stroke: STATE_STYLE[state].stroke, strokeWidth: 2 }
           return (
             <g key={asset.asset_id} transform={`translate(${x} ${y})`}>
               <title>{`${asset.label}: ${state}`}</title>
+              {asset.asset_id === focus && <circle r={18} className="focus-ring" fill="none" stroke="#000" strokeWidth={3} />}
               {asset.kind === 'facility' ? <rect x={-9} y={-9} width={18} height={18} {...shape} />
                 : asset.kind === 'power' ? <polygon points="0,-10 10,8 -10,8" {...shape} />
                   : <circle r={asset.kind === 'drain' ? 7 : 6} {...shape} />}

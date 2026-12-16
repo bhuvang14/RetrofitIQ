@@ -1,6 +1,8 @@
 import { expect, test, type Page } from '@playwright/test'
 
-// Real browser, real backend, real engine. Nothing is stubbed.
+// Real browser, real backend, real engine. Only the map tiles are stubbed.
+const BLANK_TILE = Buffer.from(
+  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64')
 const go = (page: Page, name: RegExp) => page.getByRole('link', { name }).click()
 
 async function runAndRead(page: Page, button: string) {
@@ -15,8 +17,12 @@ test('dashboard → storm → replay → choke point → budget → strategies �
   page.on('console', (m) => m.type() === 'error' && errors.push(m.text()))
   const shot = (name: string) => page.screenshot({ path: info.outputPath(`${name}.png`), fullPage: true })
 
+  // map tiles are stubbed, so the test never calls the OpenStreetMap servers
+  await page.route('https://tile.openstreetmap.org/**', (route) => route.fulfill({ contentType: 'image/png', body: BLANK_TILE }))
   await page.goto('/')
   await expect(page.getByTestId('scenario')).toBeVisible()
+  await expect(page.getByRole('region', { name: 'Street map of the corridor' })).toContainText('OpenStreetMap')
+  await page.getByRole('button', { name: /Plan view/ }).click()
   await expect(page.getByRole('img', { name: 'Corridor map' })).toBeVisible()
   await shot('1-dashboard')
 

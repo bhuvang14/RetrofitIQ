@@ -16,6 +16,7 @@ A screening-level prototype with six modules is built, tested and merged into `m
 - [x] Three nature-based measures with assumed effects; grey, nature-only and mixed comparison (`feat/hackathon-finish`, not merged).
 - [x] Equity weighting by assumed people, and a ranked retrofit table (`feat/hackathon-finish`, not merged).
 - [x] Greedy search above 12 upgrades (`feat/hackathon-finish`, not merged).
+- [x] OpenStreetMap basemap with offline fallback (`feat/hackathon-finish`, not merged).
 - [x] Six-module interface, limitations panel, report export.
 - [x] Copilot with an allow-listed tool set (tested with a mocked client only).
 - [x] Setup script, CI workflow, offline demo fallback.

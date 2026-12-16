@@ -1,5 +1,5 @@
 import { lazy, Suspense } from 'react'
-import CorridorMap from '../components/CorridorMap'
+import AssetMap from '../components/AssetMap'
 import ProvenanceBadge from '../components/ProvenanceBadge'
 import { number } from '../format'
 import type { Provenance, SimulateResponse } from '../types'
@@ -63,7 +63,7 @@ export default function Dashboard({ result, busy, onScenario, onUpgrades }: Prop
         drain passes more water downstream.
       </p>
       <div className="pair">
-        <CorridorMap assets={result.network.assets} links={result.network.links}
+        <AssetMap assets={result.network.assets} links={result.network.links}
           frame={result.baseline.frames[3]} />
         <div>
           <section className="card">

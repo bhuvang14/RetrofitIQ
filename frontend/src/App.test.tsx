@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import example from '../../contracts/simulate-mock-response.json'
 import App from './App'
 import { LIMITS } from './components/Limitations'
+import AssetMap from './components/AssetMap'
 import Portfolios from './components/Portfolios'
 import { reportHtml } from './modules/Report'
 import type { Area, SimulateResponse } from './types'
@@ -290,6 +291,40 @@ describe('retrofit ranking and equity weighting', () => {
     await open(/Adaptation/)
     fireEvent.click(screen.getByLabelText(/Weight by people affected/))
     await vi.waitFor(() => expect(posted().at(-1)).toMatchObject({ equity_weighting: true }))
+  })
+})
+
+describe('street map', () => {
+  const base = example as unknown as SimulateResponse
+  const real = base.network.assets.map((a) => ({
+    ...a, provenance: 'REAL_SOURCE_GEOMETRY' as const, lat: 12.93 + a.y / 1e5, lon: 77.62 + a.x / 1e5,
+  }))
+  const map = (assets: SimulateResponse['network']['assets'] = real) => render(<AssetMap assets={assets} links={base.network.links} frame={base.baseline.frames[3]} />)
+  const offline = (value: boolean) => vi.spyOn(window.navigator, 'onLine', 'get').mockReturnValue(!value)
+
+  afterEach(() => vi.restoreAllMocks())
+
+  it('is offered for mapped assets and can be swapped for the plan view', () => {
+    offline(false)
+    map()
+    expect(screen.getByRole('region', { name: 'Street map of the corridor' })).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: /Plan view/ }))
+    expect(screen.getByRole('img', { name: 'Corridor map' })).toBeTruthy()
+  })
+
+  it('falls back to the plan view when offline', () => {
+    offline(true)
+    map()
+    expect(screen.getByRole('img', { name: 'Corridor map' })).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Street map' }).hasAttribute('disabled')).toBe(true)
+  })
+
+  it('never puts invented coordinates on real streets', () => {
+    offline(false)
+    map(base.network.assets)
+    expect(screen.queryByRole('button', { name: 'Street map' })).toBeNull()
+    expect(screen.getByRole('img', { name: 'Corridor map' })).toBeTruthy()
+    expect(screen.getByRole('list', { name: 'Map legend' })).toBeTruthy()
   })
 })
 
