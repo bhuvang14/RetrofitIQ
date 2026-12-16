@@ -139,6 +139,14 @@ export default function App() {
     void run(next, area, catalogue)
   }
 
+  // rainfall and budget from the dashboard sliders; a chosen plan is dropped, since it may no longer fit
+  const adjust = (change: Partial<Form>) => {
+    if (!form || !area || !catalogue) return
+    const next = { ...form, ...change, manual: false, chosen: [] }
+    setForm(next)
+    void run(next, area, catalogue)
+  }
+
   // the 3D screens stay up, dimmed and marked as updating, while the next run is calculated
   if (result) previous.current = result
   const onScreen = result ?? (busy ? previous.current : null)
@@ -167,7 +175,11 @@ export default function App() {
       )
     }
     if (id === 'dashboard' && onScreen) {
-      return <Dashboard result={onScreen} busy={busy} onScenario={pickScenario} onUpgrades={pickUpgrades} />
+      return (
+        <Dashboard result={onScreen} busy={busy} onScenario={pickScenario} onUpgrades={pickUpgrades}
+          onRain={(mm) => adjust({ rain_depth_mm: String(mm), preset: 'custom' })}
+          onBudget={(rupees) => adjust({ budget_inr: String(rupees) })} />
+      )
     }
     if (!result) return null
     if (id === 'copilot') {

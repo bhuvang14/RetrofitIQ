@@ -126,3 +126,9 @@ pre { overflow: auto; max-height: 20rem; font-size: .75rem; }
 .map-legend .swatch { width: 14px; height: 14px; border: 3px solid; border-radius: 50%; }
 .street-figure { margin: 0 0 12px; }
 .street-figure figcaption { margin-bottom: 8px; color: #52637d; font-size: .85rem; }
+.hero-controls { display: flex; flex-wrap: wrap; gap: 24px; align-items: center; }
+.hero-slider { display: flex; flex-direction: column; gap: 4px; flex: 1 1 220px; }
+.hero-slider input { width: 100%; }
+.guide { border: 3px solid #1d4ed8; font-size: 1.05rem; }
+.hero-figures strong { font-size: 2rem; }
+.link-button { padding: 0; border: 0; background: none; color: #1d4ed8; text-decoration: underline; font: inherit; text-align: left; cursor: pointer; }

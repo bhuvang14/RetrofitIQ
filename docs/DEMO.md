@@ -14,7 +14,7 @@ No runtime network access is needed. Two things use it if available: the street 
 ## Storyline
 
 1. **What is real.** Say it first: road locations, street names and connections, drain lines, four facilities and one substation come from OpenStreetMap and OpenCity drain layers. They are not field-verified. Drain capacities and flow direction, which asset affects which, wind exposure and costs are `USER_ASSUMPTION`; facility priority weights are `ESTIMATED_ATTRIBUTE`; everything on screen after a run is `MODELLED_OUTPUT`. Open the limitations panel.
-2. **Baseline dashboard** (module 1). Point at the banner, the corridor map, the provenance badges.
+2. **Dashboard** (module 1). Press "Start guided demo" for the storm, the cascade stage by stage, then the fix. The rain and budget sliders re-run the model; clicking an upgrade in the ranked table zooms the map to it. Point at the banner and the provenance badges.
 3. **Run the storm** (module 2, preset "Storm (rain and wind)", 25 mm and 80 km/h).
 4. **Replay t0 to t3** (module 3). These are model stages, not clock time: baseline, direct stress (drains fill, debris), cascade (roads blocked by the proxy rule), service impact (facilities lost).
 5. **Name the bottleneck.** In the ranked choke points, the substation is first.

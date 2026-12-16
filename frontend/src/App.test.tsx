@@ -328,6 +328,56 @@ describe('street map', () => {
   })
 })
 
+describe('dashboard demo flow', () => {
+  const hero = () => screen.getByRole('region', { name: 'Scenario and impact summary' })
+
+  it('shows disrupted roads, cut-off facilities and people affected from the result', async () => {
+    await open(/Dashboard/)
+    for (const key of ['blocked_road_count', 'lost_facility_count', 'people_affected']) {
+      const metric = example.comparison.find((m) => m.key === key)!
+      expect(hero().textContent).toContain(`${metric.baseline.toLocaleString('en-IN')} → ${metric.after.toLocaleString('en-IN')}`)
+    }
+  })
+
+  it('re-runs the backend when the rain or budget slider is released', async () => {
+    await open(/Dashboard/)
+    const rain = screen.getByRole('slider', { name: 'Rain in one hour' })
+    fireEvent.change(rain, { target: { value: '45' } })
+    expect(posted()).toHaveLength(1)
+    fireEvent.pointerUp(rain)
+    await vi.waitFor(() => expect(posted().at(-1).rainfall.rain_depth_mm).toBe(45))
+    await ready()
+    const budget = screen.getByRole('slider', { name: 'Budget' })
+    fireEvent.change(budget, { target: { value: '2500000' } })
+    fireEvent.keyUp(budget)
+    await vi.waitFor(() => expect(posted().at(-1).budget_inr).toBe(2500000))
+  })
+
+  it('walks through the storm, the cascade and the fix', async () => {
+    await open(/Dashboard/)
+    fireEvent.click(screen.getByRole('button', { name: /Start guided demo/ }))
+    await ready()
+    const guide = () => screen.getByRole('group', { name: 'Guided demo' })
+    expect(guide().textContent).toContain('Step 1 of 3')
+    fireEvent.click(within(guide()).getByRole('button', { name: 'Next' }))
+    expect(guide().textContent).toContain('cascade')
+    expect(within(hero()).getByRole('button', { name: /^t0/ }).getAttribute('aria-pressed')).toBe('true')
+    fireEvent.click(within(guide()).getByRole('button', { name: 'Next' }))
+    expect(guide().textContent).toContain('Step 3 of 3')
+    expect(within(hero()).getByRole('button', { name: 'With upgrades' }).getAttribute('aria-pressed')).toBe('true')
+    fireEvent.click(within(guide()).getByRole('button', { name: 'Finish' }))
+    expect(screen.queryByRole('group', { name: 'Guided demo' })).toBeNull()
+  })
+
+  it('rings the asset on the map when a ranked upgrade is clicked', async () => {
+    await open(/Dashboard/)
+    const ranked = screen.getByRole('region', { name: 'Ranked retrofits' })
+    expect(hero().querySelector('.focus-ring')).toBeNull()
+    fireEvent.click(within(ranked).getAllByRole('button')[0])
+    expect(hero().querySelector('.focus-ring')).toBeTruthy()
+  })
+})
+
 describe('6 · impact report', () => {
   it('reports access, water, recovery, route, assumptions and sensitivity', async () => {
     await open(/Impact report/)

@@ -1,5 +1,5 @@
 import { lazy, Suspense } from 'react'
-import AssetMap from '../components/AssetMap'
+import ImpactHero from '../components/ImpactHero'
 import ProvenanceBadge from '../components/ProvenanceBadge'
 import { number } from '../format'
 import type { Provenance, SimulateResponse } from '../types'
@@ -24,9 +24,11 @@ interface Props {
   busy: boolean
   onScenario: (preset: string | null) => void
   onUpgrades: (ids: string[] | null) => void
+  onRain: (mm: number) => void
+  onBudget: (inr: number) => void
 }
 
-export default function Dashboard({ result, busy, onScenario, onUpgrades }: Props) {
+export default function Dashboard({ result, busy, onScenario, onUpgrades, onRain, onBudget }: Props) {
   const name = nameOf(result.network.assets)
   const counts = ['road', 'drain', 'power', 'facility'].map(
     (kind) => [kind, result.network.assets.filter((a) => a.kind === kind).length] as const,
@@ -35,6 +37,7 @@ export default function Dashboard({ result, busy, onScenario, onUpgrades }: Prop
 
   return (
     <>
+      <ImpactHero result={result} busy={busy} onRain={onRain} onBudget={onBudget} />
       {CAN_DRAW_3D && result.request.area_id === 'koramangala_80ft_real' && (
         <Suspense fallback={<p className="notice" role="status">Loading the 3D view…</p>}>
           <City3D result={result} busy={busy} onScenario={onScenario} onUpgrades={onUpgrades} />
@@ -63,8 +66,6 @@ export default function Dashboard({ result, busy, onScenario, onUpgrades }: Prop
         drain passes more water downstream.
       </p>
       <div className="pair">
-        <AssetMap assets={result.network.assets} links={result.network.links}
-          frame={result.baseline.frames[3]} />
         <div>
           <section className="card">
             <h2>Risk indicators</h2>
@@ -75,6 +76,8 @@ export default function Dashboard({ result, busy, onScenario, onUpgrades }: Prop
               ))}
             </ol>
           </section>
+        </div>
+        <div>
           <section className="card">
             <h2>Scenario summary</h2>
             <p>Baseline: {result.affected_assets.baseline.length} assets affected.</p>

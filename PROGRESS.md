@@ -78,7 +78,8 @@ None. Merged to `main`. The interface now offers only `koramangala_80ft_real` (m
 - [x] 6. Equity weighting by assumed people; ranked retrofit table (ADR-012)
 - [x] 7. Greedy search above 12 upgrades, method reported (ADR-013)
 - [x] 8. Street map with offline plan-view fallback
-- [ ] 9. to 16. Not started
+- [x] 9. Dashboard demo flow: sliders, impact figures, staged map, ranked table, guided demo
+- [ ] 10. to 16. Not started
 
 ## Latest test results
 | Suite | Result |
