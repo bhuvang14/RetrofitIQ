@@ -10,7 +10,7 @@ interface Props {
 }
 
 function Shape({ kind }: { kind: Asset['kind'] }) {
-  if (kind === 'facility') return <rect x={-32} y={-20} width={64} height={40} rx={4} />
+  if (kind === 'facility') return <rect x={-42} y={-20} width={84} height={40} rx={4} />
   if (kind === 'drain') return <circle r={22} />
   if (kind === 'power') return <polygon points="0,-25 25,18 -25,18" />
   if (kind === 'entry') return <polygon points="-22,-18 22,0 -22,18" />

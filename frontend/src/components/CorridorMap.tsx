@@ -39,12 +39,58 @@ function positions(assets: Asset[], links: Link[]) {
   return { placed, geographic }
 }
 
+const CHAR_WIDTH = 6.2 // average glyph at the map's 11px label size
+type Box = [left: number, top: number, right: number, bottom: number]
+type Spot = { dx: number; dy: number; anchor: 'start' | 'middle' | 'end' }
+
+// Tried in order: beside the node, above or below it, then progressively further away.
+const SPOTS: Spot[] = [0, -13, 13, -26, 26, -39, 39].flatMap((shift): Spot[] => [
+  { dx: 12, dy: 4 + shift, anchor: 'start' },
+  { dx: -12, dy: 4 + shift, anchor: 'end' },
+  { dx: 0, dy: (shift > 0 ? 8 : -13) + shift, anchor: 'middle' },
+])
+
+const overlap = (a: Box, b: Box) =>
+  Math.max(0, Math.min(a[2], b[2]) - Math.max(a[0], b[0])) * Math.max(0, Math.min(a[3], b[3]) - Math.max(a[1], b[1]))
+
+/** Mapped assets can sit almost on top of each other, so each label takes the clearest spot. */
+function placeLabels(labels: { id: string; x: number; y: number; text: string }[]) {
+  const taken: Box[] = labels.map(({ x, y }) => [x - 9, y - 9, x + 9, y + 9])
+  return new Map(labels.map(({ id, x, y, text }) => {
+    const width = text.length * CHAR_WIDTH
+    let best: { spot: Spot; box: Box; cost: number } | undefined
+    for (const spot of SPOTS) {
+      const left = x + spot.dx - (spot.anchor === 'end' ? width : spot.anchor === 'middle' ? width / 2 : 0)
+      const box: Box = [left, y + spot.dy - 9, left + width, y + spot.dy + 3]
+      const outside = box[0] < 0 || box[1] < 0 || box[2] > WIDTH || box[3] > HEIGHT
+      const cost = taken.reduce((sum, other) => sum + overlap(box, other), outside ? 1e6 : 0)
+      if (!best || cost < best.cost) best = { spot, box, cost }
+      if (cost === 0) break
+    }
+    taken.push(best!.box)
+    return [id, best!.spot]
+  }))
+}
+
 const FILL: Record<string, string> = {
   normal: '#e6f4ea', stressed: '#fff3cd', failed: '#ffd7d5', lost: '#ffd7d5', blocked: '#cf222e',
 }
 
 export default function CorridorMap({ assets, links, frame }: Props) {
   const { placed, geographic } = positions(assets, links)
+  const text = (asset: Asset) => {
+    const state = frame.assets[asset.asset_id]?.state ?? 'normal'
+    // long names do not fit beside their node, and everything here is in Koramangala
+    const name = asset.kind === 'facility' || asset.kind === 'power' ? asset.label.split(',')[0].replace(/^Koramangala /, '') : asset.code
+    return state === 'normal' ? name : `${name} (${state})`
+  }
+  // affected assets and named places get the nearest spots
+  const rank = (a: Asset) => (frame.assets[a.asset_id]?.state ?? 'normal') !== 'normal' ? 0
+    : a.kind === 'facility' || a.kind === 'power' ? 1 : 2
+  const spots = placeLabels([...assets].sort((a, b) => rank(a) - rank(b)).map((a) => {
+    const [x, y] = placed.get(a.asset_id)!
+    return { id: a.asset_id, x, y, text: text(a) }
+  }))
   return (
     <figure className="card map">
       <figcaption>
@@ -66,6 +112,7 @@ export default function CorridorMap({ assets, links, frame }: Props) {
         {assets.map((asset) => {
           const [x, y] = placed.get(asset.asset_id)!
           const state = frame.assets[asset.asset_id]?.state ?? 'normal'
+          const spot = spots.get(asset.asset_id)!
           const shape = { fill: FILL[state], stroke: state === 'normal' ? '#1a7f37' : '#82071e', strokeWidth: 2 }
           return (
             <g key={asset.asset_id} transform={`translate(${x} ${y})`}>
@@ -73,11 +120,7 @@ export default function CorridorMap({ assets, links, frame }: Props) {
               {asset.kind === 'facility' ? <rect x={-9} y={-9} width={18} height={18} {...shape} />
                 : asset.kind === 'power' ? <polygon points="0,-10 10,8 -10,8" {...shape} />
                   : <circle r={asset.kind === 'drain' ? 7 : 6} {...shape} />}
-              <text x={12} y={4}>
-                {/* the locality after a comma would run off the edge */}
-                {asset.kind === 'facility' || asset.kind === 'power' ? asset.label.split(',')[0] : asset.code}
-                {state !== 'normal' && ` (${state})`}
-              </text>
+              <text x={spot.dx} y={spot.dy} textAnchor={spot.anchor}>{text(asset)}</text>
             </g>
           )
         })}
