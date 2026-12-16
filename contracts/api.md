@@ -80,7 +80,10 @@ Use consistent JSON errors with `error_code`, safe human-readable `message`, opt
 
 ## Contract version
 
-The implemented contract is **1.5**. Changes since 1.1 are recorded in `docs/decisions.md`.
+The implemented contract is **1.6**. Changes since 1.1 are recorded in `docs/decisions.md`.
+
+- Search method (1.6): the simulate result adds `intervention.optimiser_method`; above 12 candidate
+  upgrades it is `ADAPTATION_SIM_GREEDY`. `schema_version` is `1.5.0`.
 
 - Equity (1.5): the simulate request accepts `equity_weighting`. The result adds `equity`,
   `intervention.ranking` and the `people_affected` comparison metric; `schema_version` is `1.4.0`.

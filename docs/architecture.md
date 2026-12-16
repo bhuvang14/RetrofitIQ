@@ -59,3 +59,9 @@ At runtime, configure one LLM provider for the copilot. Claude Code, DeepSeek Ha
 - If basemap tiles fail, show the study-area geometry over a local neutral background.
 - If the LLM fails, the normal UI must still run simulations and compare interventions.
 - If persistence is unavailable, use a local JSON/SQLite fallback appropriate to the demo.
+
+## Optimiser scaling limit
+
+The exact optimiser evaluates all `2^n` subsets of `n` candidate upgrades. At about 0.3 ms per plan on the demo corridor, 12 upgrades (4,096 plans) take about 1.4 s, and one request searches several variants (cost levels, effect levels, weighting). Above `MAX_EXACT_UPGRADES` (12, `simulation-engine/src/config.py`) the engine uses a greedy search: add whatever avoids the most service loss per rupee, try pairs when no single upgrade helps, drop upgrades that do not matter, and compare with the best single upgrade.
+
+The greedy plan is not guaranteed optimal; `intervention.optimiser_method` and the strategy label say which search ran. A larger catalogue would also need the per-upgrade ranking and variant searches to be cached or run as a background job. An integer-programming solver is not a direct substitute, because service loss comes from the cascade and is not a linear function of the chosen upgrades.

@@ -645,7 +645,8 @@ export default function City3D({ result, busy, onScenario, onUpgrades, plain }: 
           <div className="advice">
             <h3>Recommended plan</h3>
             <p>{bestNames.length ? bestNames.join(' + ') : 'No affordable upgrade reduces the loss.'}</p>
-            {bestNames.length > 0 && <p className="quiet">{money(best!.cost_inr)}. Found by testing every affordable combination.</p>}
+            {bestNames.length > 0 && <p className="quiet">{money(best!.cost_inr)}. {result.intervention.optimiser_method === 'ADAPTATION_SIM_GREEDY'
+              ? 'Found by a greedy search; it may not be the best plan.' : 'Found by testing every affordable combination.'}</p>}
           </div>
 
           <h3>Upgrades</h3>

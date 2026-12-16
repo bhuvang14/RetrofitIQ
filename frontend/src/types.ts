@@ -305,6 +305,7 @@ export interface SimulateResponse {
     spent_inr: number
     remaining_inr: number
     selection_method: string
+    optimiser_method: 'ADAPTATION_SIM_EXHAUSTIVE' | 'ADAPTATION_SIM_GREEDY'
     options: UpgradeOption[]
     cost_scenarios: CostScenario[]
     effect_scenarios: CostScenario[]

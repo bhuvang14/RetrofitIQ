@@ -1,9 +1,9 @@
 {
-  "schema_version": "1.4.0",
-  "run_id": "run_59d6714a4b46",
+  "schema_version": "1.5.0",
+  "run_id": "run_87f488aeb4a8",
   "scenario_id": "scenario_44995f39c097",
   "status": "COMPLETED",
-  "model_version": "cascade_engine-3b9ca97c",
+  "model_version": "cascade_engine-6b697eea",
   "dataset_version": "koramangala-80ft-synthetic-0.2",
   "request": {
     "area_id": "koramangala_80ft_synthetic",
@@ -1392,6 +1392,7 @@
     "spent_inr": 1500000,
     "remaining_inr": 4500000.0,
     "selection_method": "ADAPTATION_SIM_EXHAUSTIVE",
+    "optimiser_method": "ADAPTATION_SIM_EXHAUSTIVE",
     "options": [
       {
         "upgrade_id": "UPG-001",

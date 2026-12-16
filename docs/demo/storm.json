@@ -2732,6 +2732,7 @@
     ]
    }
   ],
+  "optimiser_method": "ADAPTATION_SIM_EXHAUSTIVE",
   "options": [
    {
     "category": "grey",
@@ -2996,7 +2997,7 @@
   "The model has not been validated against observations.",
   "Outputs are not calibrated flood depths, surveyed municipal data, verified costs or live warnings."
  ],
- "model_version": "cascade_engine-3b9ca97c",
+ "model_version": "cascade_engine-6b697eea",
  "network": {
   "assets": [
    {
@@ -3806,9 +3807,9 @@
   },
   "wind_speed_kmh": 80.0
  },
- "run_id": "run_d80ab884d582",
+ "run_id": "run_c7cd3d299f7c",
  "scenario_id": "scenario_4e7cd5655938",
- "schema_version": "1.4.0",
+ "schema_version": "1.5.0",
  "status": "COMPLETED",
  "strategies": [
   {

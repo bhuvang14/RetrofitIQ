@@ -129,6 +129,11 @@ UPGRADE_ATTRIBUTE = "upgrade"
 # {name: {"runoff_reduction": fraction, "added_storage_m3": m3}}
 MEASURES_ATTRIBUTE = "measures"
 
+# assumed: the exact optimiser tries all 2^n plans, so above this many upgrades a
+# greedy benefit-per-cost search is used instead.  At about 0.3 ms per plan on the
+# demo corridor, 12 upgrades (4096 plans) take about 1.4 s for each scenario variant.
+MAX_EXACT_UPGRADES = 12
+
 # assumed: pumps are drainage layer nodes tagged with this node_type; they
 # stop passing flow once the power node they link to has failed.
 NODE_TYPE_ATTRIBUTE = "node_type"

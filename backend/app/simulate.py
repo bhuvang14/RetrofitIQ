@@ -18,7 +18,7 @@ from .optimiser import Selection, select_upgrades
 from .presets import THRESHOLD_UNITS
 from .report import finite
 
-SCHEMA_VERSION = "1.4.0"
+SCHEMA_VERSION = "1.5.0"
 
 STEP_LABELS = {
     "t0_baseline": "t0 · Baseline",
@@ -169,7 +169,10 @@ def _assumptions(request, context) -> list:
         f"{context.thresholds['road_overflow_m3']:g} m3.",
         "An upgraded drain is treated as having unlimited capacity, which is optimistic.",
         context.dataset.notes.get("costs", "Upgrade costs are illustrative and have no source."),
-        "Automatic selection minimises service loss, then cost.",
+        "Automatic selection minimises service loss, then cost."
+        + ("" if len(context.dataset.upgrades) <= config.MAX_EXACT_UPGRADES else
+           " There are too many upgrades to try every plan, so a greedy benefit-per-rupee search is "
+           "used and the plan may not be the best one."),
         "Repair times are assumed, and crew availability is not modelled.",
     ]
     if request.get("equity_weighting"):
@@ -211,7 +214,8 @@ def _select(context, request) -> Selection:
     if chosen is None:
         return selection
     reasons = {uid: "Chosen by you" if uid in chosen else "Not chosen" for uid in costs}
-    return Selection(set(chosen), "USER_SELECTED", reasons, selection.strategies)
+    return Selection(set(chosen), "USER_SELECTED", reasons, selection.strategies,
+                     selection.optimiser_method)
 
 
 def _cost_scenarios(context, budget, base_plan) -> list:
@@ -391,6 +395,7 @@ def run_simulation(request: dict) -> dict:
             "spent_inr": spent,
             "remaining_inr": budget - spent,
             "selection_method": selection.method,
+            "optimiser_method": selection.optimiser_method,
             "options": [
                 {"upgrade_id": uid, "target_asset_id": target, "label": label,
                  **dataset.option_fields(uid, target, cost),
