@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import type { Asset, Frame, Link } from '../types'
 import CorridorMap from './CorridorMap'
+import ProvenanceBadge from './ProvenanceBadge'
 import { STATE_STYLE } from './mapStyle'
 import StreetMap from './StreetMap'
 
@@ -39,6 +40,27 @@ function Legend() {
   )
 }
 
+/** Every asset in words, with where it came from: nothing depends on reading a colour. */
+function AssetList({ assets, frame }: { assets: Asset[]; frame: Frame }) {
+  return (
+    <details className="card scroll asset-list">
+      <summary>All {assets.length} assets, their state and source</summary>
+      <table aria-label="Assets on the map">
+        <thead><tr><th>Asset</th><th>State</th><th>Source</th></tr></thead>
+        <tbody>
+          {assets.map((a) => (
+            <tr key={a.asset_id}>
+              <td>{a.label}</td>
+              <td>{STATE_STYLE[frame.assets[a.asset_id]?.state ?? 'normal'].label}</td>
+              <td><ProvenanceBadge value={a.provenance} /></td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </details>
+  )
+}
+
 /**
  * A street basemap when online, the drawn plan view otherwise. Invented coordinates
  * are never put on real streets, so synthetic datasets always get the plan view.
@@ -50,7 +72,7 @@ export default function AssetMap({ assets, links, frame, focus }: Props) {
   const [failed, setFailed] = useState(false)
   const street = mappable && online && !plain && !failed
   const plan = <CorridorMap assets={assets} links={links} frame={frame} focus={focus} />
-  if (!mappable) return <div className="asset-map">{plan}<Legend /></div>
+  if (!mappable) return <div className="asset-map">{plan}<Legend /><AssetList assets={assets} frame={frame} /></div>
   return (
     <div className="asset-map">
       <div className="map-switch" role="group" aria-label="Map background">
@@ -67,6 +89,7 @@ export default function AssetMap({ assets, links, frame, focus }: Props) {
         </figure>
       ) : plan}
       <Legend />
+      <AssetList assets={assets} frame={frame} />
     </div>
   )
 }

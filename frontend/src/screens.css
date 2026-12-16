@@ -185,3 +185,7 @@
   .steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   @media (max-width: 800px) { .steps { grid-template-columns: minmax(0, 1fr); } }
 }
+
+/* legible from the back of a room: no interface text below about 13px */
+#root :is(.limitations, .limitations summary, .footer, .hint, figcaption, .cost-range, .category-tag, .badge, .map-legend, .quiet) { font-size: .85rem; }
+#root .street-map .leaflet-tooltip { font-size: .85rem; }

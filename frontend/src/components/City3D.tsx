@@ -571,7 +571,7 @@ export default function City3D({ result, busy, onScenario, onUpgrades, plain }: 
     onUpgrades([...next])
   }
 
-  if (failed) return <p className="notice">The 3D view needs a browser with WebGL.</p>
+  if (failed) return <p className="notice" role="status">The 3D view needs a browser with WebGL. The map and tables show the same results.</p>
 
   return (
     <figure className={plain ? 'command plain' : 'command'} aria-busy={busy}>

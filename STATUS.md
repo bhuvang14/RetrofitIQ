@@ -18,6 +18,7 @@ A screening-level prototype with six modules is built, tested and merged into `m
 - [x] Greedy search above 12 upgrades (`feat/hackathon-finish`, not merged).
 - [x] OpenStreetMap basemap with offline fallback (`feat/hackathon-finish`, not merged).
 - [x] Dashboard demo flow with guided demo (`feat/hackathon-finish`, not merged).
+- [x] Retry, slow-backend and 3D fallback states; colour-blind-safe map colours (`feat/hackathon-finish`, not merged).
 - [x] Six-module interface, limitations panel, report export.
 - [x] Copilot with an allow-listed tool set (tested with a mocked client only).
 - [x] Setup script, CI workflow, offline demo fallback.

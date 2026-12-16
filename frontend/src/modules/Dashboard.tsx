@@ -1,5 +1,6 @@
 import { lazy, Suspense } from 'react'
 import ImpactHero from '../components/ImpactHero'
+import Safe3D, { NO_3D } from '../components/Safe3D'
 import ProvenanceBadge from '../components/ProvenanceBadge'
 import { number } from '../format'
 import type { Provenance, SimulateResponse } from '../types'
@@ -38,10 +39,16 @@ export default function Dashboard({ result, busy, onScenario, onUpgrades, onRain
   return (
     <>
       <ImpactHero result={result} busy={busy} onRain={onRain} onBudget={onBudget} />
-      {CAN_DRAW_3D && result.request.area_id === 'koramangala_80ft_real' && (
-        <Suspense fallback={<p className="notice" role="status">Loading the 3D view…</p>}>
-          <City3D result={result} busy={busy} onScenario={onScenario} onUpgrades={onUpgrades} />
-        </Suspense>
+      {result.request.area_id === 'koramangala_80ft_real' && (
+        <div id="view-3d">
+          {CAN_DRAW_3D ? (
+            <Safe3D>
+              <Suspense fallback={<p className="notice" role="status">Loading the 3D view…</p>}>
+                <City3D result={result} busy={busy} onScenario={onScenario} onUpgrades={onUpgrades} />
+              </Suspense>
+            </Safe3D>
+          ) : <p className="notice" role="status">{NO_3D}</p>}
+        </div>
       )}
       <h2>Urban Intelligence Dashboard</h2>
       <p>

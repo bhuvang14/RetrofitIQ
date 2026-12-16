@@ -79,7 +79,8 @@ None. Merged to `main`. The interface now offers only `koramangala_80ft_real` (m
 - [x] 7. Greedy search above 12 upgrades, method reported (ADR-013)
 - [x] 8. Street map with offline plan-view fallback
 - [x] 9. Dashboard demo flow: sliders, impact figures, staged map, ranked table, guided demo
-- [ ] 10. to 16. Not started
+- [x] 10. Retry and slow-backend states, 3D fallback, asset list with sources, larger text
+- [ ] 11. to 16. Not started
 
 ## Latest test results
 | Suite | Result |

@@ -1,10 +1,11 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import example from '../../contracts/simulate-mock-response.json'
 import App from './App'
 import { LIMITS } from './components/Limitations'
 import AssetMap from './components/AssetMap'
+import Safe3D from './components/Safe3D'
 import Portfolios from './components/Portfolios'
 import { reportHtml } from './modules/Report'
 import type { Area, SimulateResponse } from './types'
@@ -375,6 +376,49 @@ describe('dashboard demo flow', () => {
     expect(hero().querySelector('.focus-ring')).toBeNull()
     fireEvent.click(within(ranked).getAllByRole('button')[0])
     expect(hero().querySelector('.focus-ring')).toBeTruthy()
+  })
+})
+
+describe('loading, error and fallback states', () => {
+  it('says why a run failed and can try it again', async () => {
+    let calls = 0
+    onSimulate = async () => (++calls === 1 ? reply({ message: 'Engine stopped.' }, 500) : reply(example))
+    render(<App />)
+    const alert = await screen.findByRole('alert')
+    expect(alert.textContent).toContain('Engine stopped.')
+    fireEvent.click(within(alert).getByRole('button', { name: 'Try again' }))
+    await ready()
+    expect(screen.queryByRole('alert')).toBeNull()
+  })
+
+  it('says so when the backend is slow', async () => {
+    vi.useFakeTimers()
+    try {
+      onSimulate = () => new Promise<Response>(() => {})
+      render(<App />)
+      await act(() => vi.advanceTimersByTimeAsync(0))
+      expect(screen.queryByText(/slower than usual/)).toBeNull()
+      await act(() => vi.advanceTimersByTimeAsync(5000))
+      expect(screen.getByText(/slower than usual/)).toBeTruthy()
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('keeps the page up when the 3D view breaks', () => {
+    const quiet = vi.spyOn(console, 'error').mockImplementation(() => {})
+    const Broken = (): never => { throw new Error('no WebGL') }
+    render(<Safe3D><Broken /></Safe3D>)
+    expect(screen.getByRole('status').textContent).toContain('3D view could not be shown')
+    quiet.mockRestore()
+  })
+
+  it('lists every asset on the map with its source', async () => {
+    await open(/Dashboard/)
+    fireEvent.click(screen.getByText(/assets, their state and source/))
+    const rows = screen.getByRole('table', { name: 'Assets on the map' }).querySelectorAll('tbody tr')
+    expect(rows).toHaveLength(example.network.assets.length)
+    rows.forEach((row) => expect(row.lastElementChild!.textContent).not.toBe(''))
   })
 })
 

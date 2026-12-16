@@ -2,6 +2,7 @@ import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { getCatalogue, simulate, SimulateError, USE_MOCK } from './api/simulate'
 import AdaptationOverview from './components/AdaptationOverview'
 import CascadeStages from './components/CascadeStages'
+import Safe3D from './components/Safe3D'
 import Limitations, { bannerText } from './components/Limitations'
 import ProvenanceBadge from './components/ProvenanceBadge'
 import { inr } from './format'
@@ -43,6 +44,8 @@ const fromHash = (): RouteId => {
   return MODULES.find((m) => m.id === hash)?.id ?? 'dashboard'
 }
 
+const SLOW_AFTER_MS = 5000
+
 /** One scenario and one result, shared by every module. */
 export default function App() {
   const [route, setRoute] = useState<RouteId>(fromHash)
@@ -55,6 +58,7 @@ export default function App() {
   const [error, setError] = useState<string | null>(null)
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [edited, setEdited] = useState(false)
+  const [slow, setSlow] = useState(false)
   const latest = useRef(0)
   const previous = useRef<SimulateResponse | null>(null)
 
@@ -76,6 +80,13 @@ export default function App() {
       if (id === latest.current) setBusy(false)
     }
   }, [])
+
+  useEffect(() => {
+    setSlow(false)
+    if (!busy) return
+    const timer = setTimeout(() => setSlow(true), SLOW_AFTER_MS)
+    return () => clearTimeout(timer)
+  }, [busy])
 
   const choose = useCallback((area: Area, known: Catalogue) => {
     const next = initialForm(area, known)
@@ -152,9 +163,11 @@ export default function App() {
   const onScreen = result ?? (busy ? previous.current : null)
   const hasScene = result?.request.area_id === 'koramangala_80ft_real'
   const picture = (shown: SimulateResponse) => CAN_DRAW_3D && shown.request.area_id === 'koramangala_80ft_real' && (
-    <Suspense fallback={<p className="notice" role="status">Loading the 3D view…</p>}>
-      <City3D result={shown} busy={busy} onScenario={pickScenario} onUpgrades={pickUpgrades} plain />
-    </Suspense>
+    <Safe3D>
+      <Suspense fallback={<p className="notice" role="status">Loading the 3D view…</p>}>
+        <City3D result={shown} busy={busy} onScenario={pickScenario} onUpgrades={pickUpgrades} plain />
+      </Suspense>
+    </Safe3D>
   )
 
   const renderModule = (id: ModuleId) => {
@@ -268,7 +281,13 @@ export default function App() {
               <p className="picker"><label>Corridor / dataset <select value={areaId} disabled={busy} onChange={(e) => choose(catalogue.areas.find((a) => a.area_id === e.target.value)!, catalogue)}>{catalogue.areas.map((a) => <option key={a.area_id} value={a.area_id}>{a.label}</option>)}</select></label></p>
             )}
             {busy && <p className="notice" role="status">Running the simulation…</p>}
-            {error && <p className="notice warning" role="alert">{error}</p>}
+            {busy && slow && <p className="notice" role="status">Still working. The backend is slower than usual.</p>}
+            {error && (
+              <div className="notice warning" role="alert">
+                <p>{error}</p>
+                {form && area && <button type="button" onClick={() => void run(form, area, catalogue)}>Try again</button>}
+              </div>
+            )}
             {result && <p className="scenario-line" data-testid="scenario">{USE_MOCK ? <strong>Saved example, not your scenario: </strong> : 'Showing results for '}{result.request.rainfall.rain_depth_mm} mm over {result.request.rainfall.duration_hours} h, hazards: {activeHazards(result)}, budget {inr(result.request.budget_inr)} <ProvenanceBadge value="USER_ASSUMPTION" /></p>}
             {edited && result && <p className="notice warning">Inputs have changed since these results. Run the simulation again to update them.</p>}
 
