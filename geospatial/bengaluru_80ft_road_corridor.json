@@ -1,0 +1,867 @@
+{
+  "schema": "retrofitiq.layered_corridor.v1",
+  "corridor": {
+    "name": "80 Feet Road, Koramangala 4th Block",
+    "city": "Bengaluru",
+    "note": "Corridor NAME references a real road, but every value below is synthetic prototype data. No municipal, survey or vendor source was used.",
+    "entry_road": "rd_entry_north",
+    "length_km": 1.2,
+    "length_km_provenance": "SYNTHETIC_ASSET"
+  },
+  "provenance_legend": {
+    "SYNTHETIC_ASSET": "Generated example asset, identity or dataset structure used in the prototype (ids, geometry, layer/link/kind keys). Not a real source.",
+    "USER_ASSUMPTION": "Team-selected parameter or modelling choice: drain/road direction, capacities, storage, areas, power load and cross-system links.",
+    "ESTIMATED_ATTRIBUTE": "Derived value that is not field-verified, e.g. priority_weight mirroring src/config.DEFAULT_PRIORITY_WEIGHTS."
+  },
+  "provenance_vocabulary": [
+    "REAL_SOURCE_GEOMETRY",
+    "ESTIMATED_ATTRIBUTE",
+    "SYNTHETIC_ASSET",
+    "USER_ASSUMPTION",
+    "MODELLED_OUTPUT"
+  ],
+  "nodes": [
+    {
+      "id": "dr_koramangala_head",
+      "layer": "drainage",
+      "attributes": {
+        "capacity_m3s": 0.03,
+        "storage_m3": 50.0,
+        "area_ha": 1.2,
+        "upstream": null,
+        "downstream": "dr_sona_jn",
+        "node_type": null,
+        "power": null,
+        "upgrade": "UPG-001",
+        "lat": 12.939,
+        "lon": 77.6248
+      },
+      "provenance": {
+        "capacity_m3s": "USER_ASSUMPTION",
+        "storage_m3": "USER_ASSUMPTION",
+        "area_ha": "USER_ASSUMPTION",
+        "upstream": "USER_ASSUMPTION",
+        "downstream": "USER_ASSUMPTION",
+        "node_type": "USER_ASSUMPTION",
+        "power": "USER_ASSUMPTION",
+        "upgrade": "SYNTHETIC_ASSET",
+        "lat": "SYNTHETIC_ASSET",
+        "lon": "SYNTHETIC_ASSET"
+      }
+    },
+    {
+      "id": "dr_sona_jn",
+      "layer": "drainage",
+      "attributes": {
+        "capacity_m3s": 0.04,
+        "storage_m3": 60.0,
+        "area_ha": 0.8,
+        "upstream": "dr_koramangala_head",
+        "downstream": "dr_forum_mall",
+        "node_type": null,
+        "power": null,
+        "upgrade": "UPG-002",
+        "lat": 12.9378,
+        "lon": 77.6245
+      },
+      "provenance": {
+        "capacity_m3s": "USER_ASSUMPTION",
+        "storage_m3": "USER_ASSUMPTION",
+        "area_ha": "USER_ASSUMPTION",
+        "upstream": "USER_ASSUMPTION",
+        "downstream": "USER_ASSUMPTION",
+        "node_type": "USER_ASSUMPTION",
+        "power": "USER_ASSUMPTION",
+        "upgrade": "SYNTHETIC_ASSET",
+        "lat": "SYNTHETIC_ASSET",
+        "lon": "SYNTHETIC_ASSET"
+      }
+    },
+    {
+      "id": "dr_forum_mall",
+      "layer": "drainage",
+      "attributes": {
+        "capacity_m3s": 0.06,
+        "storage_m3": 80.0,
+        "area_ha": 1.0,
+        "upstream": "dr_sona_jn",
+        "downstream": "dr_5th_block",
+        "node_type": "pump",
+        "power": "pw_koramangala_sub",
+        "upgrade": "UPG-003",
+        "lat": 12.9366,
+        "lon": 77.6242
+      },
+      "provenance": {
+        "capacity_m3s": "USER_ASSUMPTION",
+        "storage_m3": "USER_ASSUMPTION",
+        "area_ha": "USER_ASSUMPTION",
+        "upstream": "USER_ASSUMPTION",
+        "downstream": "USER_ASSUMPTION",
+        "node_type": "USER_ASSUMPTION",
+        "power": "USER_ASSUMPTION",
+        "upgrade": "SYNTHETIC_ASSET",
+        "lat": "SYNTHETIC_ASSET",
+        "lon": "SYNTHETIC_ASSET"
+      }
+    },
+    {
+      "id": "dr_5th_block",
+      "layer": "drainage",
+      "attributes": {
+        "capacity_m3s": 0.07,
+        "storage_m3": 90.0,
+        "area_ha": 0.9,
+        "upstream": "dr_forum_mall",
+        "downstream": "dr_80ft_4thblk",
+        "node_type": null,
+        "power": null,
+        "upgrade": "UPG-004",
+        "lat": 12.9354,
+        "lon": 77.624
+      },
+      "provenance": {
+        "capacity_m3s": "USER_ASSUMPTION",
+        "storage_m3": "USER_ASSUMPTION",
+        "area_ha": "USER_ASSUMPTION",
+        "upstream": "USER_ASSUMPTION",
+        "downstream": "USER_ASSUMPTION",
+        "node_type": "USER_ASSUMPTION",
+        "power": "USER_ASSUMPTION",
+        "upgrade": "SYNTHETIC_ASSET",
+        "lat": "SYNTHETIC_ASSET",
+        "lon": "SYNTHETIC_ASSET"
+      }
+    },
+    {
+      "id": "dr_80ft_4thblk",
+      "layer": "drainage",
+      "attributes": {
+        "capacity_m3s": 0.09,
+        "storage_m3": 100.0,
+        "area_ha": 0.8,
+        "upstream": "dr_5th_block",
+        "downstream": "dr_stp_inlet",
+        "node_type": null,
+        "power": null,
+        "upgrade": null,
+        "lat": 12.9342,
+        "lon": 77.6238
+      },
+      "provenance": {
+        "capacity_m3s": "USER_ASSUMPTION",
+        "storage_m3": "USER_ASSUMPTION",
+        "area_ha": "USER_ASSUMPTION",
+        "upstream": "USER_ASSUMPTION",
+        "downstream": "USER_ASSUMPTION",
+        "node_type": "USER_ASSUMPTION",
+        "power": "USER_ASSUMPTION",
+        "upgrade": "SYNTHETIC_ASSET",
+        "lat": "SYNTHETIC_ASSET",
+        "lon": "SYNTHETIC_ASSET"
+      }
+    },
+    {
+      "id": "dr_stp_inlet",
+      "layer": "drainage",
+      "attributes": {
+        "capacity_m3s": 0.05,
+        "storage_m3": 40.0,
+        "area_ha": 0.6,
+        "upstream": "dr_80ft_4thblk",
+        "downstream": "dr_outlet",
+        "node_type": null,
+        "power": null,
+        "upgrade": "UPG-010",
+        "lat": 12.9334,
+        "lon": 77.6235
+      },
+      "provenance": {
+        "capacity_m3s": "USER_ASSUMPTION",
+        "storage_m3": "USER_ASSUMPTION",
+        "area_ha": "USER_ASSUMPTION",
+        "upstream": "USER_ASSUMPTION",
+        "downstream": "USER_ASSUMPTION",
+        "node_type": "USER_ASSUMPTION",
+        "power": "USER_ASSUMPTION",
+        "upgrade": "SYNTHETIC_ASSET",
+        "lat": "SYNTHETIC_ASSET",
+        "lon": "SYNTHETIC_ASSET"
+      }
+    },
+    {
+      "id": "dr_outlet",
+      "layer": "drainage",
+      "attributes": {
+        "capacity_m3s": 0.1,
+        "storage_m3": 0.0,
+        "area_ha": 0.4,
+        "upstream": "dr_stp_inlet",
+        "downstream": null,
+        "node_type": null,
+        "power": null,
+        "upgrade": null,
+        "lat": 12.9326,
+        "lon": 77.6232
+      },
+      "provenance": {
+        "capacity_m3s": "USER_ASSUMPTION",
+        "storage_m3": "USER_ASSUMPTION",
+        "area_ha": "USER_ASSUMPTION",
+        "upstream": "USER_ASSUMPTION",
+        "downstream": "USER_ASSUMPTION",
+        "node_type": "USER_ASSUMPTION",
+        "power": "USER_ASSUMPTION",
+        "upgrade": "SYNTHETIC_ASSET",
+        "lat": "SYNTHETIC_ASSET",
+        "lon": "SYNTHETIC_ASSET"
+      }
+    },
+    {
+      "id": "rd_entry_north",
+      "layer": "road",
+      "attributes": {
+        "drain": "dr_koramangala_head",
+        "upgrade": null,
+        "lat": 12.9394,
+        "lon": 77.6251
+      },
+      "provenance": {
+        "drain": "USER_ASSUMPTION",
+        "upgrade": "SYNTHETIC_ASSET",
+        "lat": "SYNTHETIC_ASSET",
+        "lon": "SYNTHETIC_ASSET"
+      }
+    },
+    {
+      "id": "rd_sona",
+      "layer": "road",
+      "attributes": {
+        "drain": "dr_sona_jn",
+        "upgrade": null,
+        "lat": 12.9378,
+        "lon": 77.625
+      },
+      "provenance": {
+        "drain": "USER_ASSUMPTION",
+        "upgrade": "SYNTHETIC_ASSET",
+        "lat": "SYNTHETIC_ASSET",
+        "lon": "SYNTHETIC_ASSET"
+      }
+    },
+    {
+      "id": "rd_forum",
+      "layer": "road",
+      "attributes": {
+        "drain": "dr_forum_mall",
+        "upgrade": null,
+        "lat": 12.9366,
+        "lon": 77.6248
+      },
+      "provenance": {
+        "drain": "USER_ASSUMPTION",
+        "upgrade": "SYNTHETIC_ASSET",
+        "lat": "SYNTHETIC_ASSET",
+        "lon": "SYNTHETIC_ASSET"
+      }
+    },
+    {
+      "id": "rd_5th_block",
+      "layer": "road",
+      "attributes": {
+        "drain": "dr_5th_block",
+        "upgrade": null,
+        "lat": 12.9354,
+        "lon": 77.6246
+      },
+      "provenance": {
+        "drain": "USER_ASSUMPTION",
+        "upgrade": "SYNTHETIC_ASSET",
+        "lat": "SYNTHETIC_ASSET",
+        "lon": "SYNTHETIC_ASSET"
+      }
+    },
+    {
+      "id": "rd_80ft_4thblk",
+      "layer": "road",
+      "attributes": {
+        "drain": "dr_80ft_4thblk",
+        "upgrade": null,
+        "lat": 12.9342,
+        "lon": 77.6244
+      },
+      "provenance": {
+        "drain": "USER_ASSUMPTION",
+        "upgrade": "SYNTHETIC_ASSET",
+        "lat": "SYNTHETIC_ASSET",
+        "lon": "SYNTHETIC_ASSET"
+      }
+    },
+    {
+      "id": "rd_stp",
+      "layer": "road",
+      "attributes": {
+        "drain": "dr_stp_inlet",
+        "upgrade": null,
+        "lat": 12.9334,
+        "lon": 77.624
+      },
+      "provenance": {
+        "drain": "USER_ASSUMPTION",
+        "upgrade": "SYNTHETIC_ASSET",
+        "lat": "SYNTHETIC_ASSET",
+        "lon": "SYNTHETIC_ASSET"
+      }
+    },
+    {
+      "id": "rd_water_spur",
+      "layer": "road",
+      "attributes": {
+        "drain": "dr_sona_jn",
+        "upgrade": null,
+        "lat": 12.9382,
+        "lon": 77.6258
+      },
+      "provenance": {
+        "drain": "USER_ASSUMPTION",
+        "upgrade": "SYNTHETIC_ASSET",
+        "lat": "SYNTHETIC_ASSET",
+        "lon": "SYNTHETIC_ASSET"
+      }
+    },
+    {
+      "id": "rd_hospital_spur",
+      "layer": "road",
+      "attributes": {
+        "drain": "dr_forum_mall",
+        "upgrade": "UPG-007",
+        "lat": 12.937,
+        "lon": 77.6256
+      },
+      "provenance": {
+        "drain": "USER_ASSUMPTION",
+        "upgrade": "SYNTHETIC_ASSET",
+        "lat": "SYNTHETIC_ASSET",
+        "lon": "SYNTHETIC_ASSET"
+      }
+    },
+    {
+      "id": "rd_clinic_spur",
+      "layer": "road",
+      "attributes": {
+        "drain": "dr_5th_block",
+        "upgrade": "UPG-008",
+        "lat": 12.9358,
+        "lon": 77.6254
+      },
+      "provenance": {
+        "drain": "USER_ASSUMPTION",
+        "upgrade": "SYNTHETIC_ASSET",
+        "lat": "SYNTHETIC_ASSET",
+        "lon": "SYNTHETIC_ASSET"
+      }
+    },
+    {
+      "id": "rd_school_spur",
+      "layer": "road",
+      "attributes": {
+        "drain": "dr_80ft_4thblk",
+        "upgrade": "UPG-009",
+        "lat": 12.9346,
+        "lon": 77.6252
+      },
+      "provenance": {
+        "drain": "USER_ASSUMPTION",
+        "upgrade": "SYNTHETIC_ASSET",
+        "lat": "SYNTHETIC_ASSET",
+        "lon": "SYNTHETIC_ASSET"
+      }
+    },
+    {
+      "id": "rd_shelter_spur",
+      "layer": "road",
+      "attributes": {
+        "drain": "dr_outlet",
+        "upgrade": null,
+        "lat": 12.933,
+        "lon": 77.6246
+      },
+      "provenance": {
+        "drain": "USER_ASSUMPTION",
+        "upgrade": "SYNTHETIC_ASSET",
+        "lat": "SYNTHETIC_ASSET",
+        "lon": "SYNTHETIC_ASSET"
+      }
+    },
+    {
+      "id": "pw_koramangala_sub",
+      "layer": "power",
+      "attributes": {
+        "capacity_mw": 8.0,
+        "load_mw": 4.0,
+        "upgrade": "UPG-005",
+        "lat": null,
+        "lon": null
+      },
+      "provenance": {
+        "capacity_mw": "USER_ASSUMPTION",
+        "load_mw": "USER_ASSUMPTION",
+        "upgrade": "SYNTHETIC_ASSET",
+        "lat": "SYNTHETIC_ASSET",
+        "lon": "SYNTHETIC_ASSET"
+      }
+    },
+    {
+      "id": "pw_stp_sub",
+      "layer": "power",
+      "attributes": {
+        "capacity_mw": 5.0,
+        "load_mw": 2.0,
+        "upgrade": "UPG-006",
+        "lat": null,
+        "lon": null
+      },
+      "provenance": {
+        "capacity_mw": "USER_ASSUMPTION",
+        "load_mw": "USER_ASSUMPTION",
+        "upgrade": "SYNTHETIC_ASSET",
+        "lat": "SYNTHETIC_ASSET",
+        "lon": "SYNTHETIC_ASSET"
+      }
+    },
+    {
+      "id": "f_hospital",
+      "layer": "critical_service",
+      "attributes": {
+        "service_type": "hospital",
+        "priority_weight": 10.0,
+        "road": "rd_hospital_spur",
+        "drain": "dr_forum_mall",
+        "power": "pw_koramangala_sub",
+        "lat": 12.9372,
+        "lon": 77.626
+      },
+      "provenance": {
+        "service_type": "SYNTHETIC_ASSET",
+        "priority_weight": "ESTIMATED_ATTRIBUTE",
+        "road": "USER_ASSUMPTION",
+        "drain": "USER_ASSUMPTION",
+        "power": "USER_ASSUMPTION",
+        "lat": "SYNTHETIC_ASSET",
+        "lon": "SYNTHETIC_ASSET"
+      }
+    },
+    {
+      "id": "f_clinic",
+      "layer": "critical_service",
+      "attributes": {
+        "service_type": "clinic",
+        "priority_weight": 8.0,
+        "road": "rd_clinic_spur",
+        "drain": "dr_5th_block",
+        "power": "pw_koramangala_sub",
+        "lat": 12.936,
+        "lon": 77.6258
+      },
+      "provenance": {
+        "service_type": "SYNTHETIC_ASSET",
+        "priority_weight": "ESTIMATED_ATTRIBUTE",
+        "road": "USER_ASSUMPTION",
+        "drain": "USER_ASSUMPTION",
+        "power": "USER_ASSUMPTION",
+        "lat": "SYNTHETIC_ASSET",
+        "lon": "SYNTHETIC_ASSET"
+      }
+    },
+    {
+      "id": "f_school",
+      "layer": "critical_service",
+      "attributes": {
+        "service_type": "school",
+        "priority_weight": 6.0,
+        "road": "rd_school_spur",
+        "drain": "dr_80ft_4thblk",
+        "power": "pw_stp_sub",
+        "lat": 12.9348,
+        "lon": 77.6256
+      },
+      "provenance": {
+        "service_type": "SYNTHETIC_ASSET",
+        "priority_weight": "ESTIMATED_ATTRIBUTE",
+        "road": "USER_ASSUMPTION",
+        "drain": "USER_ASSUMPTION",
+        "power": "USER_ASSUMPTION",
+        "lat": "SYNTHETIC_ASSET",
+        "lon": "SYNTHETIC_ASSET"
+      }
+    },
+    {
+      "id": "f_shelter",
+      "layer": "critical_service",
+      "attributes": {
+        "service_type": "shelter",
+        "priority_weight": 5.0,
+        "road": "rd_shelter_spur",
+        "drain": "dr_outlet",
+        "power": "pw_koramangala_sub",
+        "lat": 12.9328,
+        "lon": 77.625
+      },
+      "provenance": {
+        "service_type": "SYNTHETIC_ASSET",
+        "priority_weight": "ESTIMATED_ATTRIBUTE",
+        "road": "USER_ASSUMPTION",
+        "drain": "USER_ASSUMPTION",
+        "power": "USER_ASSUMPTION",
+        "lat": "SYNTHETIC_ASSET",
+        "lon": "SYNTHETIC_ASSET"
+      }
+    },
+    {
+      "id": "f_water_station",
+      "layer": "critical_service",
+      "attributes": {
+        "service_type": "water_station",
+        "priority_weight": 4.0,
+        "road": "rd_water_spur",
+        "drain": "dr_sona_jn",
+        "power": "pw_stp_sub",
+        "lat": 12.9384,
+        "lon": 77.6262
+      },
+      "provenance": {
+        "service_type": "SYNTHETIC_ASSET",
+        "priority_weight": "ESTIMATED_ATTRIBUTE",
+        "road": "USER_ASSUMPTION",
+        "drain": "USER_ASSUMPTION",
+        "power": "USER_ASSUMPTION",
+        "lat": "SYNTHETIC_ASSET",
+        "lon": "SYNTHETIC_ASSET"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "source": "rd_entry_north",
+      "target": "rd_sona",
+      "attributes": {
+        "kind": "road",
+        "entry": true
+      },
+      "provenance": {
+        "kind": "SYNTHETIC_ASSET",
+        "entry": "SYNTHETIC_ASSET"
+      }
+    },
+    {
+      "source": "rd_sona",
+      "target": "rd_forum",
+      "attributes": {
+        "kind": "road"
+      },
+      "provenance": {
+        "kind": "SYNTHETIC_ASSET"
+      }
+    },
+    {
+      "source": "rd_forum",
+      "target": "rd_5th_block",
+      "attributes": {
+        "kind": "road"
+      },
+      "provenance": {
+        "kind": "SYNTHETIC_ASSET"
+      }
+    },
+    {
+      "source": "rd_5th_block",
+      "target": "rd_80ft_4thblk",
+      "attributes": {
+        "kind": "road"
+      },
+      "provenance": {
+        "kind": "SYNTHETIC_ASSET"
+      }
+    },
+    {
+      "source": "rd_80ft_4thblk",
+      "target": "rd_stp",
+      "attributes": {
+        "kind": "road"
+      },
+      "provenance": {
+        "kind": "SYNTHETIC_ASSET"
+      }
+    },
+    {
+      "source": "rd_sona",
+      "target": "rd_water_spur",
+      "attributes": {
+        "kind": "road"
+      },
+      "provenance": {
+        "kind": "SYNTHETIC_ASSET"
+      }
+    },
+    {
+      "source": "rd_forum",
+      "target": "rd_hospital_spur",
+      "attributes": {
+        "kind": "road"
+      },
+      "provenance": {
+        "kind": "SYNTHETIC_ASSET"
+      }
+    },
+    {
+      "source": "rd_5th_block",
+      "target": "rd_clinic_spur",
+      "attributes": {
+        "kind": "road"
+      },
+      "provenance": {
+        "kind": "SYNTHETIC_ASSET"
+      }
+    },
+    {
+      "source": "rd_80ft_4thblk",
+      "target": "rd_school_spur",
+      "attributes": {
+        "kind": "road"
+      },
+      "provenance": {
+        "kind": "SYNTHETIC_ASSET"
+      }
+    },
+    {
+      "source": "rd_stp",
+      "target": "rd_shelter_spur",
+      "attributes": {
+        "kind": "road"
+      },
+      "provenance": {
+        "kind": "SYNTHETIC_ASSET"
+      }
+    },
+    {
+      "source": "rd_hospital_spur",
+      "target": "f_hospital",
+      "attributes": {
+        "kind": "access"
+      },
+      "provenance": {
+        "kind": "SYNTHETIC_ASSET"
+      }
+    },
+    {
+      "source": "rd_clinic_spur",
+      "target": "f_clinic",
+      "attributes": {
+        "kind": "access"
+      },
+      "provenance": {
+        "kind": "SYNTHETIC_ASSET"
+      }
+    },
+    {
+      "source": "rd_school_spur",
+      "target": "f_school",
+      "attributes": {
+        "kind": "access"
+      },
+      "provenance": {
+        "kind": "SYNTHETIC_ASSET"
+      }
+    },
+    {
+      "source": "rd_shelter_spur",
+      "target": "f_shelter",
+      "attributes": {
+        "kind": "access"
+      },
+      "provenance": {
+        "kind": "SYNTHETIC_ASSET"
+      }
+    },
+    {
+      "source": "rd_water_spur",
+      "target": "f_water_station",
+      "attributes": {
+        "kind": "access"
+      },
+      "provenance": {
+        "kind": "SYNTHETIC_ASSET"
+      }
+    },
+    {
+      "source": "rd_entry_north",
+      "target": "dr_koramangala_head",
+      "attributes": {
+        "link": "drain"
+      },
+      "provenance": {
+        "link": "SYNTHETIC_ASSET"
+      }
+    },
+    {
+      "source": "rd_sona",
+      "target": "dr_sona_jn",
+      "attributes": {
+        "link": "drain"
+      },
+      "provenance": {
+        "link": "SYNTHETIC_ASSET"
+      }
+    },
+    {
+      "source": "rd_water_spur",
+      "target": "dr_sona_jn",
+      "attributes": {
+        "link": "drain"
+      },
+      "provenance": {
+        "link": "SYNTHETIC_ASSET"
+      }
+    },
+    {
+      "source": "rd_forum",
+      "target": "dr_forum_mall",
+      "attributes": {
+        "link": "drain"
+      },
+      "provenance": {
+        "link": "SYNTHETIC_ASSET"
+      }
+    },
+    {
+      "source": "rd_hospital_spur",
+      "target": "dr_forum_mall",
+      "attributes": {
+        "link": "drain"
+      },
+      "provenance": {
+        "link": "SYNTHETIC_ASSET"
+      }
+    },
+    {
+      "source": "rd_5th_block",
+      "target": "dr_5th_block",
+      "attributes": {
+        "link": "drain"
+      },
+      "provenance": {
+        "link": "SYNTHETIC_ASSET"
+      }
+    },
+    {
+      "source": "rd_clinic_spur",
+      "target": "dr_5th_block",
+      "attributes": {
+        "link": "drain"
+      },
+      "provenance": {
+        "link": "SYNTHETIC_ASSET"
+      }
+    },
+    {
+      "source": "rd_80ft_4thblk",
+      "target": "dr_80ft_4thblk",
+      "attributes": {
+        "link": "drain"
+      },
+      "provenance": {
+        "link": "SYNTHETIC_ASSET"
+      }
+    },
+    {
+      "source": "rd_school_spur",
+      "target": "dr_80ft_4thblk",
+      "attributes": {
+        "link": "drain"
+      },
+      "provenance": {
+        "link": "SYNTHETIC_ASSET"
+      }
+    },
+    {
+      "source": "rd_stp",
+      "target": "dr_stp_inlet",
+      "attributes": {
+        "link": "drain"
+      },
+      "provenance": {
+        "link": "SYNTHETIC_ASSET"
+      }
+    },
+    {
+      "source": "rd_shelter_spur",
+      "target": "dr_outlet",
+      "attributes": {
+        "link": "drain"
+      },
+      "provenance": {
+        "link": "SYNTHETIC_ASSET"
+      }
+    },
+    {
+      "source": "dr_forum_mall",
+      "target": "pw_koramangala_sub",
+      "attributes": {
+        "link": "power"
+      },
+      "provenance": {
+        "link": "SYNTHETIC_ASSET"
+      }
+    },
+    {
+      "source": "f_hospital",
+      "target": "pw_koramangala_sub",
+      "attributes": {
+        "link": "power"
+      },
+      "provenance": {
+        "link": "SYNTHETIC_ASSET"
+      }
+    },
+    {
+      "source": "f_clinic",
+      "target": "pw_koramangala_sub",
+      "attributes": {
+        "link": "power"
+      },
+      "provenance": {
+        "link": "SYNTHETIC_ASSET"
+      }
+    },
+    {
+      "source": "f_shelter",
+      "target": "pw_koramangala_sub",
+      "attributes": {
+        "link": "power"
+      },
+      "provenance": {
+        "link": "SYNTHETIC_ASSET"
+      }
+    },
+    {
+      "source": "f_school",
+      "target": "pw_stp_sub",
+      "attributes": {
+        "link": "power"
+      },
+      "provenance": {
+        "link": "SYNTHETIC_ASSET"
+      }
+    },
+    {
+      "source": "f_water_station",
+      "target": "pw_stp_sub",
+      "attributes": {
+        "link": "power"
+      },
+      "provenance": {
+        "link": "SYNTHETIC_ASSET"
+      }
+    }
+  ]
+}
