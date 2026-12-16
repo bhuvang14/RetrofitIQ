@@ -87,6 +87,10 @@ def test_saved_example_is_what_the_backend_returns():
     (request(budget=-5), "budget_inr"),
     (request(runoff_coefficient=1.2), "rainfall.runoff_coefficient"),
     ({**request(), "area_id": "elsewhere"}, "area_id"),
+    ({**request(), "upgrade_ids": ["nope"]}, "upgrade_ids"),
+    ({**request(), "upgrade_ids": ["upgrade_D1", "upgrade_D2"]}, "upgrade_ids"),
+    ({**request(), "upgrade_ids": ["upgrade_D1", "upgrade_D1"]}, "upgrade_ids"),
+    ({**request(), "temperature_c": 40}, "temperature_c"),
     ({**request(), "extra": 1}, "extra"),
 ])
 def test_invalid_input_is_rejected(payload, field):

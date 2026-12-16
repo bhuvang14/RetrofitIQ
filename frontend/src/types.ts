@@ -16,6 +16,19 @@ export interface SimulateRequest {
     source_class: 'USER_ASSUMPTION'
   }
   budget_inr: number
+  /** Omit to have upgrades chosen within budget; otherwise exactly these are run. */
+  upgrade_ids?: string[]
+}
+
+export interface Area {
+  area_id: string
+  label: string
+  description: string
+  dataset_version: string
+  provenance: Provenance
+  default_rain_depth_mm: number
+  default_budget_inr: number
+  upgrades: Omit<UpgradeOption, 'selected' | 'reason'>[]
 }
 
 export type AssetKind = 'entry' | 'road' | 'drain' | 'power' | 'facility'

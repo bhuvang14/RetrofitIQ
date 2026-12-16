@@ -18,6 +18,12 @@
         "source_class": { "const": "USER_ASSUMPTION" }
       }
     },
-    "budget_inr": { "type": "number", "minimum": 0, "description": "Adaptation budget, Indian rupees." }
+    "budget_inr": { "type": "number", "minimum": 0, "description": "Adaptation budget, Indian rupees." },
+    "upgrade_ids": {
+      "type": "array",
+      "items": { "type": "string" },
+      "uniqueItems": true,
+      "description": "Optional. Omit to have upgrades chosen within budget. If given, exactly these are run; their total cost must not exceed budget_inr."
+    }
   }
 }

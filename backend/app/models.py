@@ -2,11 +2,11 @@
 
 from __future__ import annotations
 
-from typing import Literal, Optional
+from typing import List, Literal, Optional
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
-from .corridor import AREA_ID
+from .datasets import DATASETS
 
 
 class _Strict(BaseModel):
@@ -22,6 +22,22 @@ class Rainfall(_Strict):
 
 
 class SimulateRequest(_Strict):
-    area_id: Literal[AREA_ID]
+    area_id: str
     rainfall: Rainfall
     budget_inr: float = Field(ge=0)
+    #: omitted: chosen automatically within budget. Given (even empty): run exactly these.
+    upgrade_ids: Optional[List[str]] = None
+
+    @field_validator("area_id")
+    @classmethod
+    def known_area(cls, value: str) -> str:
+        if value not in DATASETS:
+            raise ValueError(f"unknown dataset; choose one of {', '.join(DATASETS)}")
+        return value
+
+    @field_validator("upgrade_ids")
+    @classmethod
+    def no_duplicates(cls, value):
+        if value is not None and len(value) != len(set(value)):
+            raise ValueError("must not repeat an upgrade")
+        return value

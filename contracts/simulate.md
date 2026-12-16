@@ -6,14 +6,17 @@ One call that returns the baseline cascade, the cascade after budgeted upgrades,
 |---|---|
 | `simulate-request.schema.json` | Request schema |
 | `simulate-response.schema.json` | Response schema |
+| `areas-response.schema.json` | `GET /api/v1/areas` response schema |
 | `simulate-mock-request.json` | Example request |
 | `simulate-mock-response.json` | Example response |
 
-Implemented by `backend/app`. The example response is a real backend response; regenerate it with `python backend/tools/generate_simulate_mock.py`. The network and costs are synthetic.
+Implemented by `backend/app`. The example response is a real backend response; regenerate it with `python backend/tools/generate_simulate_mock.py`. Run instructions and limitations are in `docs/end-to-end.md`.
 
 ## Status and open points
 
-Proposed; needs approval from the integration owner. The schemas have not changed since they were first proposed.
+Proposed; needs approval from the integration owner.
+
+**Changed since first proposed:** the request has a new optional field, `upgrade_ids`, so that a user can choose upgrades. Requests without it behave as before. Unknown, repeated or over-budget choices return 422. `selection_method` is then `USER_SELECTED`.
 
 1. **Path.** `api.md` puts endpoints under `/api/v1`. This one is `/api/simulate`, as requested.
 2. **Overlap.** `scenario.schema.json` and `simulation-result.schema.json` describe a two-call flow with intensity blocks. The engine takes total depth plus duration, so this contract follows the engine.

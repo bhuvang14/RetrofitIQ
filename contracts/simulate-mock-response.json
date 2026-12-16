@@ -202,7 +202,20 @@
         "x": 200,
         "y": 90,
         "provenance": "SYNTHETIC_ASSET",
-        "attributes": []
+        "attributes": [
+          {
+            "name": "capacity",
+            "value": 5.0,
+            "unit": "MW",
+            "provenance": "USER_ASSUMPTION"
+          },
+          {
+            "name": "load",
+            "value": 3.0,
+            "unit": "MW",
+            "provenance": "USER_ASSUMPTION"
+          }
+        ]
       }
     ],
     "links": [
@@ -219,14 +232,14 @@
         "provenance": "SYNTHETIC_ASSET"
       },
       {
-        "from": "R2",
-        "to": "R3",
-        "kind": "road",
+        "from": "D3",
+        "to": "R1",
+        "kind": "road_drain",
         "provenance": "SYNTHETIC_ASSET"
       },
       {
-        "from": "R3",
-        "to": "R4",
+        "from": "R2",
+        "to": "R3",
         "kind": "road",
         "provenance": "SYNTHETIC_ASSET"
       },
@@ -237,15 +250,63 @@
         "provenance": "SYNTHETIC_ASSET"
       },
       {
+        "from": "D3",
+        "to": "R2",
+        "kind": "road_drain",
+        "provenance": "SYNTHETIC_ASSET"
+      },
+      {
+        "from": "R3",
+        "to": "R4",
+        "kind": "road",
+        "provenance": "SYNTHETIC_ASSET"
+      },
+      {
         "from": "R3",
         "to": "school",
         "kind": "access",
         "provenance": "SYNTHETIC_ASSET"
       },
       {
+        "from": "D2",
+        "to": "R3",
+        "kind": "road_drain",
+        "provenance": "SYNTHETIC_ASSET"
+      },
+      {
         "from": "R4",
         "to": "hospital",
         "kind": "access",
+        "provenance": "SYNTHETIC_ASSET"
+      },
+      {
+        "from": "D1",
+        "to": "R4",
+        "kind": "road_drain",
+        "provenance": "SYNTHETIC_ASSET"
+      },
+      {
+        "from": "SS1",
+        "to": "D3",
+        "kind": "power",
+        "provenance": "SYNTHETIC_ASSET"
+      },
+      {
+        "from": "SS1",
+        "to": "clinic",
+        "kind": "power",
+        "provenance": "SYNTHETIC_ASSET"
+      },
+      {
+        "from": "SS1",
+        "to": "school",
+        "kind": "power",
+        "provenance": "SYNTHETIC_ASSET"
+      },
+      {
+        "from": "SS1",
+        "to": "hospital",
+        "kind": "power",
         "provenance": "SYNTHETIC_ASSET"
       },
       {
@@ -258,54 +319,6 @@
         "from": "D2",
         "to": "D3",
         "kind": "drain_flow",
-        "provenance": "SYNTHETIC_ASSET"
-      },
-      {
-        "from": "D3",
-        "to": "R1",
-        "kind": "road_drain",
-        "provenance": "SYNTHETIC_ASSET"
-      },
-      {
-        "from": "D3",
-        "to": "R2",
-        "kind": "road_drain",
-        "provenance": "SYNTHETIC_ASSET"
-      },
-      {
-        "from": "D2",
-        "to": "R3",
-        "kind": "road_drain",
-        "provenance": "SYNTHETIC_ASSET"
-      },
-      {
-        "from": "D1",
-        "to": "R4",
-        "kind": "road_drain",
-        "provenance": "SYNTHETIC_ASSET"
-      },
-      {
-        "from": "SS1",
-        "to": "D3",
-        "kind": "power",
-        "provenance": "SYNTHETIC_ASSET"
-      },
-      {
-        "from": "SS1",
-        "to": "clinic",
-        "kind": "power",
-        "provenance": "SYNTHETIC_ASSET"
-      },
-      {
-        "from": "SS1",
-        "to": "school",
-        "kind": "power",
-        "provenance": "SYNTHETIC_ASSET"
-      },
-      {
-        "from": "SS1",
-        "to": "hospital",
-        "kind": "power",
         "provenance": "SYNTHETIC_ASSET"
       }
     ]
@@ -914,7 +927,7 @@
     }
   ],
   "assumptions": [
-    "The corridor, its assets and their connections are synthetic, not surveyed Bengaluru data.",
+    "The network, its assets and their connections are synthetic, not surveyed Bengaluru data.",
     "Drain capacities, storage, catchment areas and priority weights are assumptions.",
     "Runoff coefficient used: 0.7.",
     "A road is treated as blocked when its linked drain overflows by at least 30 m3.",
@@ -924,6 +937,7 @@
   "warnings": [
     "Screening model only: not a calibrated flood prediction, flood depth or live warning.",
     "Road blocking is a modelled disruption proxy, not observed flooding.",
+    "Heat and temperature are not modelled.",
     "Upgrades are chosen by a placeholder search, not the adaptation optimiser."
   ]
 }

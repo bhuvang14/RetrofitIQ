@@ -10,21 +10,13 @@ This directory will contain the single modular FastAPI application. It validates
 - Return traceable structured results matching `contracts/simulation-result.schema.json`.
 - Keep the core simulation independent of the LLM provider.
 
-## Run
+## Run, test and endpoints
 
-From the repository root (PowerShell):
+See `../docs/end-to-end.md`.
 
-```powershell
-python -m venv backend/.venv
-backend/.venv/Scripts/python -m pip install -r backend/requirements.txt
-backend/.venv/Scripts/python -m uvicorn app.main:app --app-dir backend --port 8000
-backend/.venv/Scripts/python -m pytest backend/tests
-```
+## Layout
 
-## What exists
-
-`GET /health` and `POST /api/simulate` (see `../contracts/simulate.md`). The other endpoints in `../contracts/api.md` are not built.
-
-- `app/corridor.py`: synthetic demo network, to be replaced by the geospatial dataset.
-- `app/optimiser.py`: placeholder upgrade search. Replace `select_upgrades` with the adaptation optimiser.
+- `app/datasets.py`: networks the API can simulate; the geospatial loader plugs in here.
+- `app/corridor.py`: the synthetic demo corridor.
+- `app/optimiser.py`: placeholder upgrade search, to be replaced by the adaptation optimiser.
 - `app/simulate.py`: runs the engine and shapes the response.

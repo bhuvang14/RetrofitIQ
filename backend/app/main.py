@@ -12,9 +12,10 @@ from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
+from .datasets import ASSUMED, DATASETS
 from .engine import MODEL_VERSION
 from .models import SimulateRequest
-from .simulate import run_simulation
+from .simulate import ScenarioError, run_simulation
 
 app = FastAPI(title="RetrofitIQ")
 log = logging.getLogger("retrofitiq")
@@ -41,10 +42,34 @@ def health():
     return {"status": "ok", "model_version": MODEL_VERSION}
 
 
+@app.get("/api/v1/areas")
+def areas():
+    """Shape: contracts/areas-response.schema.json."""
+    return {"areas": [
+        {
+            "area_id": d.area_id,
+            "label": d.label,
+            "description": d.description,
+            "dataset_version": d.version,
+            "provenance": d.provenance,
+            "default_rain_depth_mm": d.default_rain_mm,
+            "default_budget_inr": d.default_budget_inr,
+            "upgrades": [
+                {"upgrade_id": uid, "target_asset_id": target, "label": label,
+                 "cost_inr": cost, "cost_provenance": ASSUMED}
+                for uid, target, label, cost in d.upgrades
+            ],
+        }
+        for d in DATASETS.values()
+    ]}
+
+
 @app.post("/api/simulate")
 def simulate(body: SimulateRequest):
     try:
         return run_simulation(body.model_dump(exclude_none=True))
+    except ScenarioError as exc:
+        return _error(422, "INVALID_REQUEST", "The request is not valid.", {exc.field: exc.message})
     except Exception:
         log.exception("simulation failed")  # details stay in the server log
         return _error(500, "SIMULATION_FAILED", "The simulation failed. Check the server log.")

@@ -48,3 +48,8 @@ section.card { overflow-x: auto; }
 .field-error { color: #cf222e; font-size: .8rem; }
 .inputs input[aria-invalid='true'] { border: 2px solid #cf222e; }
 .notice p { margin: 0 0 8px; }
+.upgrades { border: 1px solid #d8dee4; border-radius: 6px; display: flex; flex-direction: column; gap: 4px; }
+.inputs .upgrades label { flex-direction: row; align-items: center; gap: 6px; }
+.inputs .upgrades input { width: auto; }
+.inputs .upgrades label.option { margin-left: 20px; }
+select { padding: 6px 8px; }

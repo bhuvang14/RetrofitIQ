@@ -7,8 +7,29 @@ import App from './App'
 const fetchMock = vi.fn()
 const reply = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status })
 
+const AREAS = {
+  areas: [
+    {
+      area_id: 'synthetic_corridor_01', label: 'Demo corridor', description: 'Invented.',
+      dataset_version: 'synthetic-corridor-0.1', provenance: 'SYNTHETIC_ASSET',
+      default_rain_depth_mm: 60, default_budget_inr: 3000000,
+      upgrades: example.intervention.options.map(({ selected: _s, reason: _r, ...option }) => option),
+    },
+    {
+      area_id: 'engine_fixture_base', label: 'Test network', description: 'Fixture.',
+      dataset_version: 'engine-network-fixture', provenance: 'SYNTHETIC_ASSET',
+      default_rain_depth_mm: 25, default_budget_inr: 0, upgrades: [],
+    },
+  ],
+}
+
+let onSimulate: () => Promise<Response>
+const posted = () => fetchMock.mock.calls.filter(([url]) => url === '/api/simulate')
+
 beforeEach(() => {
-  fetchMock.mockReset().mockImplementation(async () => reply(example))
+  onSimulate = async () => reply(example)
+  fetchMock.mockReset().mockImplementation(async (url: string) =>
+    url === '/api/v1/areas' ? reply(AREAS) : onSimulate())
   vi.stubGlobal('fetch', fetchMock)
 })
 afterEach(() => {
@@ -20,8 +41,13 @@ const press = () => fireEvent.click(screen.getByRole('button', { name: 'Run simu
 const type = (label: RegExp, value: string) =>
   fireEvent.change(screen.getByLabelText(label), { target: { value } })
 
-async function runDefault() {
+async function open() {
   render(<App />)
+  await screen.findByRole('button', { name: 'Run simulation' })
+}
+
+async function runDefault() {
+  await open()
   press()
   await screen.findByRole('group', { name: 'Replay' })
 }
@@ -31,23 +57,45 @@ const after = () => screen.getByRole('group', { name: /^After \(selected upgrade
 
 describe('App', () => {
   it('posts the rainfall and budget inputs to /api/simulate', async () => {
-    render(<App />)
+    await open()
     type(/Rain depth/, '90')
-    type(/Runoff coefficient/, '')
     press()
     await screen.findByRole('group', { name: 'Replay' })
 
-    const [url, init] = fetchMock.mock.calls[0]
-    expect(url).toBe('/api/simulate')
-    expect(JSON.parse(init.body)).toEqual({
+    expect(JSON.parse(posted()[0][1].body)).toEqual({
       area_id: 'synthetic_corridor_01',
       rainfall: { rain_depth_mm: 90, duration_hours: 1, source_class: 'USER_ASSUMPTION' },
       budget_inr: 3000000,
     })
   })
 
-  it('blocks invalid input before calling the backend', () => {
-    render(<App />)
+  it('posts the chosen dataset', async () => {
+    await open()
+    fireEvent.change(screen.getByLabelText(/Corridor/), { target: { value: 'engine_fixture_base' } })
+    expect(screen.getByText('This dataset has no upgrade options.')).toBeTruthy()
+    press()
+    await screen.findByRole('group', { name: 'Replay' })
+
+    expect(JSON.parse(posted()[0][1].body).area_id).toBe('engine_fixture_base')
+  })
+
+  it('posts chosen upgrades and blocks a choice over budget', async () => {
+    await open()
+    fireEvent.click(screen.getByLabelText('Choose myself'))
+    fireEvent.click(screen.getByLabelText(/Enlarge Drain 1/))
+    fireEvent.click(screen.getByLabelText(/Enlarge Drain 2/))
+    press()
+    expect(screen.getByRole('alert').textContent).toContain('more than the budget')
+    expect(posted()).toHaveLength(0)
+
+    fireEvent.click(screen.getByLabelText(/Enlarge Drain 1/))
+    press()
+    await screen.findByRole('group', { name: 'Replay' })
+    expect(JSON.parse(posted()[0][1].body).upgrade_ids).toEqual(['upgrade_D2'])
+  })
+
+  it('blocks invalid input before calling the backend', async () => {
+    await open()
     type(/Rain depth/, '900')
     type(/Duration/, '0')
     type(/Budget/, 'abc')
@@ -56,13 +104,13 @@ describe('App', () => {
     expect(screen.getByText('Must be at most 500.')).toBeTruthy()
     expect(screen.getByText('Must be more than 0.')).toBeTruthy()
     expect(screen.getByText('Enter a number.')).toBeTruthy()
-    expect(fetchMock).not.toHaveBeenCalled()
+    expect(posted()).toHaveLength(0)
   })
 
   it('shows loading, then the backend field errors', async () => {
     let answer!: (r: Response) => void
-    fetchMock.mockImplementation(() => new Promise((resolve) => (answer = resolve)))
-    render(<App />)
+    onSimulate = () => new Promise((resolve) => (answer = resolve))
+    await open()
     press()
     expect(screen.getByRole('status').textContent).toContain('Running')
 
@@ -72,21 +120,25 @@ describe('App', () => {
     expect(screen.getByText('Bad budget')).toBeTruthy()
   })
 
-  it('reports an unreachable backend and labels the fallback example', async () => {
-    fetchMock.mockRejectedValue(new TypeError('failed to fetch'))
-    render(<App />)
+  it('never substitutes saved results when the backend fails', async () => {
+    onSimulate = () => Promise.reject(new TypeError('failed to fetch'))
+    await open()
     press()
     expect((await screen.findByRole('alert')).textContent).toContain('Cannot reach')
     expect(screen.queryByRole('group', { name: 'Replay' })).toBeNull()
+    expect(screen.queryByRole('button', { name: /example/i })).toBeNull()
+  })
 
-    fireEvent.click(screen.getByRole('button', { name: 'Show saved example instead' }))
-
-    expect(screen.getByTestId('scenario').textContent).toContain('not your scenario')
+  it('offers a retry when datasets cannot be loaded', async () => {
+    fetchMock.mockImplementationOnce(() => Promise.reject(new TypeError('down')))
+    render(<App />)
+    fireEvent.click(await screen.findByRole('button', { name: 'Retry' }))
+    expect(await screen.findByRole('button', { name: 'Run simulation' })).toBeTruthy()
   })
 
   it('rejects a response in the wrong format', async () => {
-    fetchMock.mockImplementation(async () => reply({ status: 'COMPLETED' }))
-    render(<App />)
+    onSimulate = async () => reply({ status: 'COMPLETED' })
+    await open()
     press()
     expect((await screen.findByRole('alert')).textContent).toContain('does not match')
   })

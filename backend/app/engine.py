@@ -22,4 +22,4 @@ def _source_hash() -> str:
 # changes whenever the engine code changes, so results stay traceable
 MODEL_VERSION = f"cascade_engine-{_source_hash()}"
 
-__all__ = ["MODEL_VERSION", "cascade_engine", "config", "hazard_model"]
+__all__ = ["ENGINE_ROOT", "MODEL_VERSION", "cascade_engine", "config", "hazard_model"]

@@ -1,5 +1,5 @@
-import { useState } from 'react'
-import { EXAMPLE, simulate, SimulateError, USE_MOCK } from './api/simulate'
+import { useCallback, useEffect, useState } from 'react'
+import { getAreas, simulate, SimulateError, USE_MOCK } from './api/simulate'
 import AssetDetail from './components/AssetDetail'
 import Comparison from './components/Comparison'
 import CorridorView from './components/CorridorView'
@@ -8,24 +8,39 @@ import ProvenanceBadge from './components/ProvenanceBadge'
 import Replay from './components/Replay'
 import StepImpacts from './components/StepImpacts'
 import { inr } from './format'
-import type { SimulateRequest, SimulateResponse } from './types'
-
-type Source = 'backend' | 'example'
+import type { Area, SimulateRequest, SimulateResponse } from './types'
 
 export default function App() {
   const [result, setResult] = useState<SimulateResponse | null>(null)
-  const [source, setSource] = useState<Source>('backend')
+  const [areas, setAreas] = useState<Area[] | null>(null)
+  const [areasError, setAreasError] = useState<string | null>(null)
+  const [areaId, setAreaId] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<SimulateError | null>(null)
   const [edited, setEdited] = useState(false)
   const [step, setStep] = useState(0)
   const [selected, setSelected] = useState<string | null>(null)
 
-  function show(next: SimulateResponse, from: Source) {
-    setResult(next)
-    setSource(from)
+  const loadAreas = useCallback(async () => {
+    setAreasError(null)
+    try {
+      const found = await getAreas()
+      setAreas(found)
+      setAreaId(found[0].area_id)
+    } catch (e) {
+      setAreasError(e instanceof SimulateError ? e.message : 'Could not load the datasets.')
+    }
+  }, [])
+
+  useEffect(() => {
+    void loadAreas()
+  }, [loadAreas])
+
+  function chooseArea(id: string) {
+    setAreaId(id)
+    setResult(null)
     setError(null)
-    setStep(0)
+    setSelected(null)
   }
 
   async function run(request: SimulateRequest) {
@@ -34,7 +49,8 @@ export default function App() {
     setResult(null) // never leave an earlier scenario on screen as if it were this one
     setEdited(false)
     try {
-      show(await simulate(request), USE_MOCK ? 'example' : 'backend')
+      setResult(await simulate(request))
+      setStep(0)
     } catch (e) {
       setError(e instanceof SimulateError ? e : new SimulateError('Simulation failed.'))
     } finally {
@@ -42,6 +58,7 @@ export default function App() {
     }
   }
 
+  const area = areas?.find((a) => a.area_id === areaId)
   const asset = result?.network.assets.find((a) => a.asset_id === selected)
   const rain = result?.request.rainfall
 
@@ -52,8 +69,29 @@ export default function App() {
         <p>Rainfall stress on a drainage and road corridor, before and after upgrades.</p>
       </header>
 
-      <InputForm defaults={EXAMPLE.request} busy={busy} serverErrors={error?.fieldErrors ?? {}}
-        onRun={run} onEdit={() => setEdited(true)} />
+      {!areas && !areasError && <p className="notice" role="status">Loading datasets…</p>}
+      {areasError && (
+        <div className="notice warning" role="alert">
+          <p>{areasError}</p>
+          <button type="button" onClick={loadAreas}>Retry</button>
+        </div>
+      )}
+      {areas && area && (
+        <>
+          <div className="card">
+            <label>
+              Corridor / dataset{' '}
+              <select value={areaId} disabled={busy} onChange={(e) => chooseArea(e.target.value)}>
+                {areas.map((a) => <option key={a.area_id} value={a.area_id}>{a.label}</option>)}
+              </select>
+            </label>
+            <p className="hint">{area.description} <ProvenanceBadge value={area.provenance} /></p>
+            {error?.fieldErrors.area_id && <p className="field-error">{error.fieldErrors.area_id}</p>}
+          </div>
+          <InputForm key={area.area_id} area={area} busy={busy} serverErrors={error?.fieldErrors ?? {}}
+            onRun={run} onEdit={() => setEdited(true)} />
+        </>
+      )}
 
       {USE_MOCK && (
         <p className="notice">
@@ -61,17 +99,12 @@ export default function App() {
         </p>
       )}
       {busy && <p className="notice" role="status">Running the simulation…</p>}
-      {error && (
-        <div className="notice warning" role="alert">
-          <p>{error.message}</p>
-          <button type="button" onClick={() => show(EXAMPLE, 'example')}>Show saved example instead</button>
-        </div>
-      )}
+      {error && <p className="notice warning" role="alert">{error.message}</p>}
 
       {result && rain && (
         <>
-          <p className={`notice${source === 'example' ? ' warning' : ''}`} data-testid="scenario">
-            {source === 'example' ? <strong>Saved example, not your scenario: </strong> : 'Showing results for '}
+          <p className="notice" data-testid="scenario">
+            {USE_MOCK ? <strong>Saved example, not your scenario: </strong> : 'Showing results for '}
             {rain.rain_depth_mm} mm over {rain.duration_hours} h
             {rain.runoff_coefficient != null && `, runoff coefficient ${rain.runoff_coefficient}`}, budget{' '}
             {inr(result.request.budget_inr)} <ProvenanceBadge value={rain.source_class} />
