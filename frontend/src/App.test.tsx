@@ -304,6 +304,7 @@ describe('copilot access code', () => {
   it('asks for the code only when the server needs one, and sends it', async () => {
     tokenRequired = true
     await open(/Copilot/)
+    await screen.findByLabelText(/Demo access code/)
     type(/Demo access code/, 'open-sesame')
     const button = screen.getByRole('button', { name: 'Which assets are most vulnerable?' }) as HTMLButtonElement
     await vi.waitFor(() => expect(button.disabled).toBe(false))
