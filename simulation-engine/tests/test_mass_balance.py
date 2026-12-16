@@ -41,8 +41,13 @@ def test_mass_balance_holds_for_the_whole_catchment(hazard):
     result = route_drainage(network, hazard)
 
     assert abs(result.mass_balance_residual_m3) <= EPS
-    assert result.total_inflow_m3 == pytest.approx(
-        result.total_passed_m3 + result.total_stored_m3 + result.total_overflow_m3, abs=EPS
+    # system level: the external runoff entering the catchment leaves it as
+    # out-of-system discharge, storage or overflow.  Passed volume is internal
+    # transfer, so it is not counted again here.
+    assert result.total_inflow_m3 == pytest.approx(result.total_runoff_volume_m3, abs=EPS)
+    assert result.total_runoff_volume_m3 == pytest.approx(
+        result.draining_out_of_system_m3 + result.total_stored_m3 + result.total_overflow_m3,
+        abs=EPS,
     )
 
 
@@ -87,8 +92,9 @@ def test_nothing_is_created_or_destroyed_when_the_outlet_is_closed():
     assert result.drains["D3"].passed_m3 == 0.0
     assert result.drains["D3"].overflow_m3 == pytest.approx(108.0)
     assert result.draining_out_of_system_m3 == 0.0
-    assert result.total_inflow_m3 == pytest.approx(
-        result.total_passed_m3 + result.total_stored_m3 + result.total_overflow_m3
+    # nothing leaves the system, so the external runoff is all stored or spilt
+    assert result.total_runoff_volume_m3 == pytest.approx(
+        result.total_stored_m3 + result.total_overflow_m3
     )
     assert abs(result.mass_balance_residual_m3) <= EPS
 

@@ -213,6 +213,8 @@ class Network:
     facility_access: Dict[str, str] = field(default_factory=dict)
     #: facility name -> drain name its site drains to
     facility_drains: Dict[str, str] = field(default_factory=dict)
+    #: facility name -> power node it depends on
+    facility_power_links: Dict[str, str] = field(default_factory=dict)
     #: entry node for road reachability
     entry_node: Optional[str] = None
     #: drain name -> upgrade name
@@ -228,7 +230,9 @@ class HazardResult:
     hazard: Dict[str, Any] = field(default_factory=dict)
     total_peak_flow_m3s: float = 0.0
     total_runoff_volume_m3: float = 0.0
+    #: water the drains saw, counting chained water once per drain
     routed_volume_m3: float = 0.0
+    #: external runoff entering the catchment; chained water is not re-counted
     total_inflow_m3: float = 0.0
     total_passed_m3: float = 0.0
     total_stored_m3: float = 0.0
@@ -354,6 +358,7 @@ def route_drainage(
     result.drain_order = order
 
     passed_into: Dict[str, float] = {name: 0.0 for name in order}
+    routed_volume_m3 = 0.0
 
     for name in order:
         drain = network.drains[name]
@@ -420,17 +425,22 @@ def route_drainage(
         else:
             result.draining_out_of_system_m3 += passed
 
-        result.total_inflow_m3 += inflow
+        result.total_inflow_m3 += own_runoff
         result.total_passed_m3 += passed
         result.total_stored_m3 += stored
         result.total_overflow_m3 += overflow
         result.total_runoff_volume_m3 += own_runoff
         result.total_peak_flow_m3s += own_peak
 
-    # routed volume = water the drains actually saw (own runoff + upstream pass)
-    result.routed_volume_m3 = result.total_inflow_m3
+        # water the drains saw, counting chained water once per drain: this is
+        # the quantity the per-drain balance identity sums to.
+        routed_volume_m3 += inflow
+
+    # at system level, inflow is the external runoff entering the catchment;
+    # water passed downstream is internal transfer, not a second inflow.
+    result.routed_volume_m3 = routed_volume_m3
     # inflow = passed + stored + overflow holds per drain, so it holds in total
-    result.mass_balance_residual_m3 = result.total_inflow_m3 - (
+    result.mass_balance_residual_m3 = routed_volume_m3 - (
         result.total_passed_m3 + result.total_stored_m3 + result.total_overflow_m3
     )
     return result
@@ -561,6 +571,7 @@ def network_from_graph(graph: Any) -> Network:
     pump_power_links: Dict[str, List[str]] = {}
     facility_access: Dict[str, str] = {}
     facility_drains: Dict[str, str] = {}
+    facility_power_links: Dict[str, str] = {}
     drain_upgrades: Dict[str, str] = {}
     infrastructure_upgrades: Dict[str, str] = {}
     entry_node: Optional[str] = None
@@ -636,6 +647,10 @@ def network_from_graph(graph: Any) -> Network:
             if dependent in drains and drains[dependent].power_dependency is None:
                 # a pump drain is powered by the substation it links to
                 drains[dependent].power_dependency = power_name
+            if node_layer.get(dependent) == config.LAYER_CRITICAL_SERVICE:
+                # a facility may declare several substations; the last link is
+                # the one it depends on, so the most recent wins.
+                facility_power_links[dependent] = power_name
         elif kind == "access":
             # a facility hangs off a road: link the facility to the road node
             if _is_road(source):
@@ -654,6 +669,7 @@ def network_from_graph(graph: Any) -> Network:
         pump_power_links=pump_power_links,
         facility_access=facility_access,
         facility_drains=facility_drains,
+        facility_power_links=facility_power_links,
         entry_node=entry_node or (config.DEFAULT_ENTRY_NODE if graph.has_node(config.DEFAULT_ENTRY_NODE) else None),
         drain_upgrades=drain_upgrades,
         infrastructure_upgrades=infrastructure_upgrades,

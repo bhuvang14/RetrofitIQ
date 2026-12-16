@@ -212,10 +212,40 @@ def _facility_drain(graph: Any, facility: Any, network: Network) -> Optional[Any
     return None
 
 
+def _facility_power(graph: Any, facility: Any, network: Network) -> Optional[Any]:
+    """Substation a critical service depends on, explicit attribute first.
+
+    When a facility links several substations the catalogue keeps the last one
+    declared, so the scan fallback is only reached for graphs built by hand.
+    """
+    if network.facility_power_links.get(facility):
+        return network.facility_power_links[facility]
+    data = graph.nodes[facility]
+    if data.get(config.POWER_LINK_ATTRIBUTE):
+        return data[config.POWER_LINK_ATTRIBUTE]
+    for neighbor in sorted(graph.neighbors(facility), key=str, reverse=True):
+        edge = graph.edges[facility, neighbor]
+        if edge.get("link") == config.POWER_LINK_ATTRIBUTE:
+            return neighbor
+    for neighbor in sorted(graph.neighbors(facility), key=str, reverse=True):
+        if graph.nodes[neighbor].get(config.LAYER_ATTRIBUTE) == config.LAYER_POWER:
+            return neighbor
+    return None
+
+
 def _edge_segments(graph: Any, blocked: Iterable[Any]) -> set:
-    """Remaining traversable master edges after blocked segments are removed."""
+    """Remaining traversable master edges once blocked roads are removed.
+
+    ``blocked`` holds road node names, so a segment is impassable when either
+    of its endpoints is a blocked road node.
+    """
+    blocked_nodes = set(blocked)
     segments = {(u, v) for u, v, d in graph.edges(data=True) if not d.get("link")}
-    return {edge for edge in segments if edge not in blocked}
+    return {
+        edge
+        for edge in segments
+        if edge[0] not in blocked_nodes and edge[1] not in blocked_nodes
+    }
 
 
 def _baseline_risk(graph: Any) -> Dict[Any, str]:
@@ -267,29 +297,43 @@ def power_states_with_offline_voltage(network: Network, upgrades: Sequence[str] 
     return states
 
 
+def _is_upgraded_power(graph: Any, network: Network, node: Any, upgrades: Iterable[str]) -> bool:
+    """True when a power node is protected by an upgrade in ``upgrades``."""
+    upgrade_set = set(upgrades)
+    if not upgrade_set or graph is None:
+        return False
+    data = graph.nodes[node] if graph.has_node(node) else {}
+    upgrade_name = data.get(config.UPGRADE_ATTRIBUTE) or network.infrastructure_upgrades.get(node)
+    return bool(upgrade_name) and upgrade_name in upgrade_set
+
+
 def _step_t1(network: Network, hazard: Hazard, context: Dict[str, Any]) -> Dict[str, Any]:
     """Direct stress: route the rain and classify every asset."""
     graph = network.graph
     upgrades = context["upgrades"]
 
-    hazard_result: HazardResult = hazard_model.route_drainage(
-        network,
-        hazard,
-        failed_drains=sorted(context.get("failed_drains") or ()),
-        failed_power=sorted(context.get("failed_power") or ()),
-        protected_drains=sorted(context.get("protected_drains") or ()),
-        area_overrides=context.get("area_overrides"),
-    )
-    context["hazard_result"] = hazard_result
-
+    # power first: a substation that fails on its own (zero capacity, offline)
+    # must stop the pumps it feeds before the rain is routed.
     power = power_states_with_offline_voltage(network, upgrades)
     for node in sorted(context.get("failed_power") or (), key=str):
+        if _is_upgraded_power(graph, network, node, upgrades):
+            continue  # an upgraded substation cannot be forced to fail
         power[node] = STATE_FAILED
     if graph is not None:
         for node in sorted(_layer_nodes(graph, config.LAYER_POWER), key=str):
             power.setdefault(node, STATE_NORMAL)
     failed_power = {n for n, s in power.items() if s == STATE_FAILED}
     context["failed_power_nodes"] = failed_power
+
+    hazard_result: HazardResult = hazard_model.route_drainage(
+        network,
+        hazard,
+        failed_drains=sorted(context.get("failed_drains") or ()),
+        failed_power=sorted(failed_power),
+        protected_drains=sorted(context.get("protected_drains") or ()),
+        area_overrides=context.get("area_overrides"),
+    )
+    context["hazard_result"] = hazard_result
 
     stopped_pumps = sorted(
         name
@@ -329,15 +373,7 @@ def _step_t2(network: Network, hazard: Hazard, context: Dict[str, Any]) -> Dict[
     unpowered: Set[Any] = set()
     baseline = _baseline_risk(graph)
     for node in _layer_nodes(graph, config.LAYER_CRITICAL_SERVICE):
-        power_name = graph.nodes[node].get("power")
-        if power_name is None:
-            for neighbor in graph.neighbors(node):
-                edge = graph.edges[node, neighbor]
-                if edge.get(config.POWER_LINK_ATTRIBUTE) or graph.nodes[neighbor].get(
-                    config.LAYER_ATTRIBUTE
-                ) == config.LAYER_POWER:
-                    power_name = neighbor
-                    break
+        power_name = _facility_power(graph, node, network)
         if power_name in context["failed_power_nodes"]:
             unpowered.add(node)
         elif baseline.get(node) == "unpowered":

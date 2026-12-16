@@ -125,7 +125,9 @@ def test_drain_passes_capacity_and_stores_the_rest():
     assert drain.passed_m3 == pytest.approx(144.0)
     assert drain.stored_m3 == pytest.approx(31.0)
     assert drain.overflow_m3 == pytest.approx(0.0)
-    assert drain.state == STATE_STRESSED  # 0.04865 / 0.04 = 1.22 > 1.0 would fail
+    # utilisation is judged on own peak flow, not the passed volume:
+    # 0.00278 * 0.7 * 25 * 1 = 0.04865 m3/s over 0.04 m3/s = 1.216 >= 1.00
+    assert drain.state == STATE_FAILED
 
 
 def test_capacity_limited_drain_reports_the_unrouted_remainder():
@@ -170,7 +172,10 @@ def test_pump_drain_capacity_is_boosted_while_powered():
     assert powered.drains["d"].capacity_m3s == pytest.approx(0.01 * config.PUMPED_DRAIN_CAPACITY_FACTOR)
     assert powered.drains["d"].passed_m3 == pytest.approx(54.0)
     assert unpowered.drains["d"].passed_m3 == 0.0
-    assert unpowered.drains["d"].overflow_m3 == pytest.approx(175.0)
+    # a dead pump passes nothing, and its 1000 m3 of storage swallows all
+    # 175 m3 of runoff, so nothing overflows
+    assert unpowered.drains["d"].stored_m3 == pytest.approx(175.0)
+    assert unpowered.drains["d"].overflow_m3 == pytest.approx(0.0)
     assert unpowered.drains["d"].state == STATE_FAILED
     assert unpowered.drains["d"].pumped is False
 
