@@ -140,3 +140,76 @@ def test_apply_upgrades_tags_targets_on_a_copy():
     tagged = apply_upgrades(graph, [Upgrade("harden_p1", 50.0, ("P1",))])
     assert tagged.nodes["P1"]["upgrade"] == "harden_p1"
     assert "upgrade" not in graph.nodes["P1"]
+
+
+@pytest.mark.parametrize("budget", [0.0, 9.99, 10.0, 29.99, 30.0, 39.99, 40.0, 100.0])
+def test_budget_sweep_respects_budget_and_picks_best_affordable(budget):
+    plan = optimise_upgrades(graph_with_empty_roads(), STORM, UPGRADES, budget=budget)
+    assert plan.cost <= budget
+    if budget < 40.0:
+        # No affordable upgrade lowers the loss, so the empty plan wins.
+        assert plan.upgrades == ()
+        assert plan.service_loss == pytest.approx(8.0)
+    else:
+        assert plan.upgrades == ("clear_d3",)
+        assert plan.service_loss == pytest.approx(0.0)
+
+
+def test_higher_cost_makes_the_fixing_upgrade_unaffordable():
+    upgrades = (Upgrade("clear_d3", 60.0, ("D3",)),)
+    best = optimise_upgrades(graph_with_empty_roads(), STORM, upgrades, budget=40.0)
+    assert best.upgrades == ()
+    assert best.cost == 0.0
+    assert best.service_loss == pytest.approx(8.0)
+
+
+def test_lower_cost_changes_the_choice():
+    # clear_d1 costs less but does not cut the loss, so clear_d3 wins once it
+    # costs 15 and fits the budget.
+    upgrades = (
+        Upgrade("clear_d1", 10.0, ("D1",)),
+        Upgrade("clear_d3", 15.0, ("D3",)),
+    )
+    best = optimise_upgrades(graph_with_empty_roads(), STORM, upgrades, budget=15.0)
+    assert best.upgrades == ("clear_d3",)
+    assert best.cost == pytest.approx(15.0)
+    assert best.service_loss == pytest.approx(0.0)
+
+
+def test_multi_target_upgrade_tags_every_target():
+    upgrade = Upgrade("fix_chain", 25.0, ("D1", "D3"))
+    tagged = apply_upgrades(graph_with_empty_roads(), [upgrade])
+    assert tagged.nodes["D1"]["upgrade"] == "fix_chain"
+    assert tagged.nodes["D3"]["upgrade"] == "fix_chain"
+    best = optimise_upgrades(graph_with_empty_roads(), STORM, (upgrade,), budget=25.0)
+    assert best.upgrades == ("fix_chain",)
+    assert best.service_loss == pytest.approx(0.0)
+
+
+def test_protecting_the_road_also_restores_service():
+    upgrades = (Upgrade("protect_r3", 25.0, ("R3",)),)
+    best = optimise_upgrades(graph_with_empty_roads(), STORM, upgrades, budget=25.0)
+    assert best.upgrades == ("protect_r3",)
+    assert best.service_loss == pytest.approx(0.0)
+
+
+def test_equal_loss_equal_cost_tie_goes_to_name_order():
+    upgrades = (
+        Upgrade("clear_d3", 35.0, ("D3",)),
+        Upgrade("protect_r3", 35.0, ("R3",)),
+    )
+    best = optimise_upgrades(graph_with_empty_roads(), STORM, upgrades, budget=35.0)
+    assert best.upgrades == ("clear_d3",)
+    assert best.cost == pytest.approx(35.0)
+    assert best.service_loss == pytest.approx(0.0)
+
+
+def test_equal_loss_tie_prefers_the_lower_cost_plan():
+    upgrades = (
+        Upgrade("protect_r3", 30.0, ("R3",)),
+        Upgrade("clear_d3", 35.0, ("D3",)),
+    )
+    best = optimise_upgrades(graph_with_empty_roads(), STORM, upgrades, budget=35.0)
+    assert best.upgrades == ("protect_r3",)
+    assert best.cost == pytest.approx(30.0)
+    assert best.service_loss == pytest.approx(0.0)

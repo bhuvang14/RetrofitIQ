@@ -2,6 +2,7 @@
 
 Target length: 5 minutes. Use the test network from
 `simulation-engine/tests/network_fixture.py` until real data arrives.
+All costs are illustrative test values, not real prices.
 
 ## 1. Opening (30 seconds)
 
@@ -37,25 +38,29 @@ both facilities lose power. Service loss is 18.
 
 Show three candidate upgrades and a budget of 40:
 
-| Upgrade    | Cost | Target | Effect                    |
-|------------|------|--------|---------------------------|
-| clear_d1   | 10   | D1     | no change on this variant |
-| harden_p1  | 20   | P1     | no change on this variant |
-| clear_d3   | 40   | D3     | clinic restored, loss 0   |
+| Upgrade    | Cost | Target | Effect on this variant      |
+|------------|------|--------|-----------------------------|
+| clear_d1   | 10   | D1     | none, loss stays 8          |
+| harden_p1  | 20   | P1     | none, loss stays 8          |
+| clear_d3   | 40   | D3     | clinic restored, loss falls to 0 |
 
 Run `compare_strategies` on the empty-roads variant:
 
-- **All combinations (optimum):** picks `clear_d3`. Loss is 0.
-- **Cheapest first:** picks `clear_d1` then `harden_p1`. Loss stays 8.
-- **Highest direct risk first:** spends the budget elsewhere. Loss stays 8.
+- **All combinations (optimum):** picks `clear_d3`. Cost 40. Loss falls
+  from 8 to 0.
+- **Cheapest first:** picks `clear_d1` then `harden_p1`. Cost 30. Loss stays 8.
+- **Highest direct risk first:** picks `clear_d1` then `harden_p1`. Cost 30.
+  Loss stays 8.
 
-Say: "The greedy rules miss the upgrade that removes the loss. The full
-search finds it."
+Say: "Before any upgrade, the clinic is cut off and loss is 8. The cheapest
+rules spend 30 on upgrades that do not restore it. The full search spends 40
+on the one upgrade that brings the loss to 0. This is a fixture result, not a
+measured city result."
 
 ## 5. Close (30 seconds)
 
-"We test every affordable combination, so the plan is not a guess. The
-same interface takes real corridor data when it arrives."
+"We test every affordable combination, so the plan is not a guess. The same
+interface takes the corridor graph and upgrade list when they arrive."
 
 ## Demo commands
 
@@ -66,4 +71,5 @@ python -m pytest tests/test_optimiser.py
 ```
 
 The tests use the fixture graphs and a 25 mm storm. They check the optimum,
-the budget limit, the heuristic comparison and input validation.
+budget limits, cost changes, tie cases, the two greedy comparisons and input
+validation.
