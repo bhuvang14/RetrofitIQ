@@ -294,9 +294,9 @@
     "semantic_hash": ""
   },
   "frontend/src/components/CorridorView.tsx": {
-    "mtime": 1797425359.2632394,
-    "seen": 1797426030.8890204,
-    "ast_hash": "aa0177681fb4ca66343237d396513719",
+    "mtime": 1797439024.9531825,
+    "seen": 1797439156.6244905,
+    "ast_hash": "160928891f3484ed7d32ded7a183864d",
     "semantic_hash": ""
   },
   "frontend/src/components/ProvenanceBadge.tsx": {
@@ -336,9 +336,9 @@
     "semantic_hash": "ae5ba6e2a7dd8eebbfdf240f4696ab7a"
   },
   "frontend/src/styles.css": {
-    "mtime": 1797425823.427426,
-    "seen": 1797426030.8890457,
-    "ast_hash": "29f77c712bcfe11f127f8a3cc3aaa091",
+    "mtime": 1797439024.9811592,
+    "seen": 1797439156.6245885,
+    "ast_hash": "aa775f5421fb648193731ad7048ea5b6",
     "semantic_hash": ""
   },
   "frontend/src/types.ts": {
@@ -402,9 +402,9 @@
     "semantic_hash": "87d0941bcdc653be60d795cea500680d"
   },
   "STATUS.md": {
-    "mtime": 1797428515.2264555,
-    "seen": 1797428563.4910781,
-    "ast_hash": "e9dd0c9003b7bf9fe57728d42d538683",
+    "mtime": 1797428614.82609,
+    "seen": 1797439156.6248384,
+    "ast_hash": "dcafe227d1c6ec52c1c59fd372f60561",
     "semantic_hash": ""
   },
   "backend/README.md": {
@@ -636,9 +636,9 @@
     "semantic_hash": ""
   },
   "frontend/src/components/CorridorMap.tsx": {
-    "mtime": 1797428300.9233057,
-    "seen": 1797428325.9825575,
-    "ast_hash": "4348c87773b79a594b2f1917af956d34",
+    "mtime": 1797439167.7305226,
+    "seen": 1797439212.9578397,
+    "ast_hash": "e6b5a5d5de8601e79af4a43ae9e1d07c",
     "semantic_hash": ""
   },
   "frontend/src/components/Limitations.tsx": {
@@ -660,9 +660,9 @@
     "semantic_hash": ""
   },
   "frontend/src/modules/Dashboard.tsx": {
-    "mtime": 1797425447.88203,
-    "seen": 1797426030.8890357,
-    "ast_hash": "50c8c163a1f742eddac0d04ccf664c41",
+    "mtime": 1797439025.027421,
+    "seen": 1797439156.624548,
+    "ast_hash": "9121322fb42b93b124836a03468073e8",
     "semantic_hash": ""
   },
   "frontend/src/modules/Dependencies.tsx": {
@@ -738,9 +738,9 @@
     "semantic_hash": ""
   },
   "PROGRESS.md": {
-    "mtime": 1797426045.671741,
-    "seen": 1797428325.9829657,
-    "ast_hash": "26192f6ec18cced06a88277988522c8a",
+    "mtime": 1797428614.8284025,
+    "seen": 1797439156.6248207,
+    "ast_hash": "100226f7b63e1c4c6e4f4f26ef9c7b7f",
     "semantic_hash": ""
   },
   "docs/DEMO.md": {
@@ -786,15 +786,15 @@
     "semantic_hash": ""
   },
   "visuals-and-pitch/pitch/Team18_Abyss_RetrofitIQ.pdf": {
-    "mtime": 1797428549.511605,
-    "seen": 1797428563.4911652,
-    "ast_hash": "2ebc5559664794485a293e3481497aca",
+    "mtime": 1797428822.5507224,
+    "seen": 1797439156.6249597,
+    "ast_hash": "980f680e4f4161b68b821ca7b96857f8",
     "semantic_hash": ""
   },
   "visuals-and-pitch/pitch/Team18_Abyss_preview.png": {
-    "mtime": 1797428556.0600095,
-    "seen": 1797428563.4911704,
-    "ast_hash": "b510bf271d34af02b9a231b2df25bdf8",
+    "mtime": 1797428823.8666413,
+    "seen": 1797439156.6249633,
+    "ast_hash": "7d29c0450c51dfd2f0b922bf69c6b4b0",
     "semantic_hash": ""
   },
   "frontend/package-lock.json": {
