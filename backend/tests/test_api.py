@@ -11,7 +11,6 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "backend"))
 
 from app.main import app  # noqa: E402
-from app.optimiser import select_upgrades  # noqa: E402
 
 client = TestClient(app)
 
@@ -105,8 +104,3 @@ def test_nan_is_rejected():
     text = json.dumps(request()).replace('"rain_depth_mm": 60', '"rain_depth_mm": NaN')
     response = client.post("/api/simulate", content=text, headers={"Content-Type": "application/json"})
     assert response.status_code == 422
-
-
-def test_optimiser_prefers_cheaper_set_when_no_better():
-    selection = select_upgrades({"a": 5, "b": 1}, 10, lambda chosen: (0,))
-    assert selection.upgrade_ids == set()

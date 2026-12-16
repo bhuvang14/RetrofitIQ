@@ -9,7 +9,7 @@ from test_api import REGISTRY, RESPONSE_SCHEMA, ROOT, client, load, request
 
 from app import simulate as service
 from app.datasets import DATASETS
-from app.engine import cascade_engine, hazard_model
+from app.engine import adaptation_sim, cascade_engine, hazard_model
 
 
 def post(payload):
@@ -95,3 +95,19 @@ def test_malformed_json_is_rejected():
     response = client.post("/api/simulate", content="{not json",
                            headers={"Content-Type": "application/json"})
     assert response.status_code == 422
+
+
+@pytest.mark.parametrize("depth", [10, 60, 90, 150])
+@pytest.mark.parametrize("budget", [0, 2_000_000, 3_000_000, 4_500_000])
+def test_automatic_choice_is_the_optimisers_choice(depth, budget):
+    body = post(request(depth=depth, budget=budget, runoff_coefficient=0.7))
+    dataset = DATASETS["synthetic_corridor_01"]
+    catalogue = [adaptation_sim.Upgrade(uid, cost, (target,)) for uid, target, _l, cost in dataset.upgrades]
+    hazard = hazard_model.Hazard(rain_depth_mm=depth, duration_hours=1, runoff_coefficient=0.7)
+    expected = adaptation_sim.optimise_upgrades(dataset.build_graph(), hazard, catalogue, budget)
+
+    assert body["intervention"]["selection_method"] == "ADAPTATION_SIM_EXHAUSTIVE"
+    assert body["after"]["upgrade_ids"] == list(expected.upgrades)
+    assert body["intervention"]["spent_inr"] == expected.cost
+    after = next(m for m in body["comparison"] if m["key"] == "service_loss")["after"]
+    assert after == expected.service_loss

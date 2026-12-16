@@ -101,13 +101,13 @@ def _digest(*parts) -> str:
     return hashlib.sha256(text.encode()).hexdigest()[:12]
 
 
-def _select(dataset, request, score):
+def _select(dataset, request, graph, hazard):
     """Return (selected ids, method, reason per upgrade)."""
     costs = {uid: cost for uid, _target, _label, cost in dataset.upgrades}
     budget = request["budget_inr"]
     chosen = request.get("upgrade_ids")
     if chosen is None:
-        selection = select_upgrades(costs, budget, score)
+        selection = select_upgrades(graph, hazard, dataset.upgrades, budget)
         return selection.upgrade_ids, selection.method, selection.reasons
 
     unknown = sorted(set(chosen) - set(costs))
@@ -136,13 +136,9 @@ def run_simulation(request: dict) -> dict:
     def evaluate(upgrades):
         return cascade_engine.evaluate(graph, hazard, upgrades=upgrades)
 
-    def score(upgrades):
-        metrics = _metrics(evaluate(upgrades))
-        return (metrics["service_loss"], metrics["blocked_road_count"], metrics["overflow_volume_m3"])
-
     costs = {uid: cost for uid, _target, _label, cost in dataset.upgrades}
     budget = request["budget_inr"]
-    selected, method, reasons = _select(dataset, request, score)
+    selected, method, reasons = _select(dataset, request, graph, hazard)
     spent = sum(costs[uid] for uid in selected)
 
     before, after = evaluate(set()), evaluate(selected)
@@ -155,9 +151,6 @@ def run_simulation(request: dict) -> dict:
         "Road blocking is a modelled disruption proxy, not observed flooding.",
         "Heat and temperature are not modelled.",
     ]
-    if method.startswith("PLACEHOLDER"):
-        warnings.append("Upgrades are chosen by a placeholder search, not the adaptation optimiser.")
-
     scenario = _digest(request, dataset.version)
     return {
         "schema_version": "1.0.0",
@@ -195,6 +188,7 @@ def run_simulation(request: dict) -> dict:
             f"{config.ROAD_OVERFLOW_THRESHOLD_M3:g} m3.",
             "An upgraded drain is treated as having unlimited capacity, which is optimistic.",
             "Upgrade costs are illustrative and have no source.",
+            "Automatic selection minimises service loss, then cost.",
         ],
         "warnings": warnings,
     }

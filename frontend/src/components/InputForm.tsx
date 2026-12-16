@@ -135,7 +135,7 @@ export default function InputForm({ area, busy, serverErrors, onRun, onEdit }: P
       </button>
       <p className="hint">
         Your inputs <ProvenanceBadge value="USER_ASSUMPTION" /> not a forecast. Temperature and heat
-        scenarios are not available: the engine has no heat model.
+        scenarios are not available yet.
       </p>
     </form>
   )

@@ -91,11 +91,11 @@ Request:
 
 ## Known limitations
 
-- **No heat.** The engine has no temperature model, so heat states, derated capacities and combined scenarios do not exist.
+- **No heat.** The engine now has a heat model, but the API and frontend are not connected to it yet.
 - **No geospatial loader.** No loader or interface for one exists. `backend/app/datasets.py` is where it would plug in.
 - **No map.** The view is a schematic; there are no coordinates.
 - **No real data.** Every dataset is synthetic.
-- **Upgrade selection** (automatic mode) is a placeholder. The adaptation optimiser is in pull request 3 and is not connected.
+- **Automatic upgrade selection** uses `simulation-engine/src/adaptation_sim.py`: least service loss, then lowest cost. It ignores blocked roads and overflow that cost no facility.
 - An upgraded drain has unlimited capacity in the engine, so upgrades look optimistic and can move the overflow downstream.
 - A drain can report overflow while its state is `normal`.
 - Nothing is stored: there is no run history.

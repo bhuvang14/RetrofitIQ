@@ -1,9 +1,9 @@
 {
   "schema_version": "1.0.0",
-  "run_id": "run_ec7d08f88b94",
+  "run_id": "run_b1aa82b75e71",
   "scenario_id": "scenario_77ee6703e31c",
   "status": "COMPLETED",
-  "model_version": "cascade_engine-35a51e91",
+  "model_version": "cascade_engine-32d2c5a6",
   "dataset_version": "synthetic-corridor-0.1",
   "request": {
     "area_id": "synthetic_corridor_01",
@@ -598,7 +598,7 @@
     "budget_inr": 3000000.0,
     "spent_inr": 2500000,
     "remaining_inr": 500000.0,
-    "selection_method": "PLACEHOLDER_EXHAUSTIVE_SEARCH",
+    "selection_method": "ADAPTATION_SIM_EXHAUSTIVE",
     "options": [
       {
         "upgrade_id": "upgrade_D1",
@@ -607,7 +607,7 @@
         "cost_inr": 2000000,
         "cost_provenance": "USER_ASSUMPTION",
         "selected": false,
-        "reason": "Not part of the best affordable combination"
+        "reason": "Not in the optimiser's plan"
       },
       {
         "upgrade_id": "upgrade_D2",
@@ -616,7 +616,7 @@
         "cost_inr": 2500000,
         "cost_provenance": "USER_ASSUMPTION",
         "selected": true,
-        "reason": "Part of the best affordable combination"
+        "reason": "In the plan with the least service loss"
       }
     ]
   },
@@ -932,12 +932,12 @@
     "Runoff coefficient used: 0.7.",
     "A road is treated as blocked when its linked drain overflows by at least 30 m3.",
     "An upgraded drain is treated as having unlimited capacity, which is optimistic.",
-    "Upgrade costs are illustrative and have no source."
+    "Upgrade costs are illustrative and have no source.",
+    "Automatic selection minimises service loss, then cost."
   ],
   "warnings": [
     "Screening model only: not a calibrated flood prediction, flood depth or live warning.",
     "Road blocking is a modelled disruption proxy, not observed flooding.",
-    "Heat and temperature are not modelled.",
-    "Upgrades are chosen by a placeholder search, not the adaptation optimiser."
+    "Heat and temperature are not modelled."
   ]
 }

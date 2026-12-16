@@ -18,5 +18,5 @@ See `../docs/end-to-end.md`.
 
 - `app/datasets.py`: networks the API can simulate; the geospatial loader plugs in here.
 - `app/corridor.py`: the synthetic demo corridor.
-- `app/optimiser.py`: placeholder upgrade search, to be replaced by the adaptation optimiser.
+- `app/optimiser.py`: calls the engine's adaptation optimiser for automatic upgrade selection.
 - `app/simulate.py`: runs the engine and shapes the response.

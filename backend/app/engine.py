@@ -9,7 +9,7 @@ from pathlib import Path
 ENGINE_ROOT = Path(__file__).resolve().parents[2] / "simulation-engine"
 sys.path.insert(0, str(ENGINE_ROOT))
 
-from src import cascade_engine, config, hazard_model  # noqa: E402
+from src import adaptation_sim, cascade_engine, config, hazard_model  # noqa: E402
 
 
 def _source_hash() -> str:
@@ -22,4 +22,4 @@ def _source_hash() -> str:
 # changes whenever the engine code changes, so results stay traceable
 MODEL_VERSION = f"cascade_engine-{_source_hash()}"
 
-__all__ = ["ENGINE_ROOT", "MODEL_VERSION", "cascade_engine", "config", "hazard_model"]
+__all__ = ["ENGINE_ROOT", "MODEL_VERSION", "adaptation_sim", "cascade_engine", "config", "hazard_model"]

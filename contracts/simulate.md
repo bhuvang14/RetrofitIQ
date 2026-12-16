@@ -20,7 +20,7 @@ Proposed; needs approval from the integration owner.
 
 1. **Path.** `api.md` puts endpoints under `/api/v1`. This one is `/api/simulate`, as requested.
 2. **Overlap.** `scenario.schema.json` and `simulation-result.schema.json` describe a two-call flow with intensity blocks. The engine takes total depth plus duration, so this contract follows the engine.
-3. **Upgrade selection** is a placeholder (`PLACEHOLDER_EXHAUSTIVE_SEARCH`) until the adaptation optimiser exists. It ranks by service loss, then blocked roads, then overflow, then cost.
+3. **Upgrade selection** (automatic) uses the engine's `adaptation_sim.optimise_upgrades`: least service loss, then lowest cost. `selection_method` is `ADAPTATION_SIM_EXHAUSTIVE`.
 4. **Upgrade effect.** The engine treats an upgraded drain as having unlimited capacity. This is optimistic, and it can push the overflow downstream: upgrading both drains in the 60 mm example is worse than upgrading neither.
 5. **Drain state.** The engine judges a drain's state on its own catchment, so a drain can report overflow and still be `normal`.
 6. **Not finite.** The backend sends `null` for infinite utilisation, because JSON has no infinity.

@@ -1,17 +1,16 @@
-"""Stand-in for the adaptation optimiser.
+"""Automatic upgrade selection, done by the engine's optimiser (``src.adaptation_sim``).
 
-To plug in the real one, replace ``select_upgrades`` and keep its signature.
-This version tries every affordable combination, which only suits a handful of
-options.
+This module only converts to and from the API's terms.
 """
 
 from __future__ import annotations
 
 from dataclasses import dataclass
-from itertools import combinations
-from typing import Callable, Dict, Sequence, Set, Tuple
+from typing import Any, Dict, Iterable, Set, Tuple
 
-METHOD = "PLACEHOLDER_EXHAUSTIVE_SEARCH"
+from .engine import adaptation_sim
+
+METHOD = "ADAPTATION_SIM_EXHAUSTIVE"
 
 
 @dataclass(frozen=True)
@@ -21,30 +20,21 @@ class Selection:
     reasons: Dict[str, str]
 
 
-def select_upgrades(
-    costs: Dict[str, float],
-    budget: float,
-    score: Callable[[Set[str]], Tuple[float, ...]],
-) -> Selection:
-    """Pick the affordable set with the lowest score; equal scores go to the cheaper set.
+def select_upgrades(graph: Any, hazard: Any, options: Iterable[Tuple[str, str, str, float]],
+                    budget: float) -> Selection:
+    """``options`` are (upgrade id, target node, label, cost).
 
-    ``score`` runs the engine for a set of upgrade ids; lower is better.
+    The optimiser takes the least service loss, then the lower cost.
     """
-    ids: Sequence[str] = sorted(costs)
-    affordable = (
-        set(chosen)
-        for size in range(len(ids) + 1)
-        for chosen in combinations(ids, size)
-        if sum(costs[i] for i in chosen) <= budget
-    )
-    best = min(affordable, key=lambda s: (*score(s), sum(costs[i] for i in s), sorted(s)))
+    catalogue = [adaptation_sim.Upgrade(uid, cost, (target,)) for uid, target, _label, cost in options]
+    chosen = set(adaptation_sim.optimise_upgrades(graph, hazard, catalogue, budget).upgrades)
 
     reasons = {}
-    for upgrade_id in ids:
-        if upgrade_id in best:
-            reasons[upgrade_id] = "Part of the best affordable combination"
-        elif costs[upgrade_id] > budget:
-            reasons[upgrade_id] = "Costs more than the whole budget"
+    for upgrade in catalogue:
+        if upgrade.name in chosen:
+            reasons[upgrade.name] = "In the plan with the least service loss"
+        elif upgrade.cost > budget:
+            reasons[upgrade.name] = "Costs more than the whole budget"
         else:
-            reasons[upgrade_id] = "Not part of the best affordable combination"
-    return Selection(best, METHOD, reasons)
+            reasons[upgrade.name] = "Not in the optimiser's plan"
+    return Selection(chosen, METHOD, reasons)
