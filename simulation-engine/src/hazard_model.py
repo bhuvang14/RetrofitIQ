@@ -16,6 +16,7 @@ Order of operations ("rain first"):
 
 from __future__ import annotations
 
+import heapq
 from dataclasses import dataclass, field
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 
@@ -301,10 +302,13 @@ def _is_protected(network: Network, drain: Drain, upgrades: Sequence[str]) -> bo
 
 
 def topological_drain_order(network: Network) -> List[str]:
-    """Upstream-to-downstream order of the drainage chain.
+    """Upstream-to-downstream order of the drainage network.
 
-    Deterministic: falls back to lexicographic order when the ``upstream``
-    pointers form a cycle or reference unknown drains.
+    Deterministic.  Chains are followed through the ``upstream`` pointers.  A
+    drain has only one such pointer, so where branches join, that order can put
+    a tributary after the drain it feeds; the order is then rebuilt from the
+    ``downstream`` pointers, smallest name first.  Raises ``ValueError`` when
+    those form a loop.
     """
     drains = network.drains
     ordered: List[str] = []
@@ -325,6 +329,31 @@ def topological_drain_order(network: Network) -> List[str]:
     if len(ordered) != len(drains):
         missing = sorted(set(drains) - set(ordered))
         raise ValueError(f"drain order could not be resolved for: {missing}")
+    position = {name: index for index, name in enumerate(ordered)}
+    if all(position.get(drains[name].downstream, len(ordered)) > position[name] for name in ordered):
+        return ordered
+    return _order_by_downstream(drains)
+
+
+def _order_by_downstream(drains: Dict[str, Drain]) -> List[str]:
+    """Kahn's algorithm over the ``downstream`` pointers."""
+    waiting = {name: 0 for name in drains}
+    for drain in drains.values():
+        if drain.downstream in waiting:
+            waiting[drain.downstream] += 1
+    ready = [name for name, count in waiting.items() if not count]
+    heapq.heapify(ready)
+    ordered: List[str] = []
+    while ready:
+        name = heapq.heappop(ready)
+        ordered.append(name)
+        downstream = drains[name].downstream
+        if downstream in waiting:
+            waiting[downstream] -= 1
+            if not waiting[downstream]:
+                heapq.heappush(ready, downstream)
+    if len(ordered) != len(drains):
+        raise ValueError(f"drain links form a loop at: {sorted(set(drains) - set(ordered))[:5]}")
     return ordered
 
 
