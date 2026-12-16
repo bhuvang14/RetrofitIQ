@@ -3,3 +3,5 @@ dist/
 .vite/
 .env
 .env.*
+test-results/
+playwright-report/

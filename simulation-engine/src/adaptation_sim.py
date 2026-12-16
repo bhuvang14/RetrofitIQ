@@ -23,8 +23,9 @@ from __future__ import annotations
 
 import copy
 import itertools
+import math
 from dataclasses import dataclass
-from typing import Any, Dict, Iterable, List, Optional, Sequence, Tuple
+from typing import Any, Callable, Dict, Iterable, List, Optional, Sequence, Tuple
 
 from src.cascade_engine import cascade_scores, evaluate
 
@@ -37,7 +38,12 @@ __all__ = [
     "cheapest_first",
     "highest_direct_risk_first",
     "compare_strategies",
+    "benefit_per_rupee",
 ]
+
+#: ``evaluator(upgrade_names) -> service loss``; lets a caller score plans under
+#: a wider hazard mix, on a graph that already names its upgrades.
+Evaluator = Callable[[set], float]
 
 _EPS = 1e-9
 
@@ -67,6 +73,8 @@ class StrategyComparison:
     optimum: PlanResult
     cheapest_first: PlanResult
     highest_direct_risk_first: PlanResult
+    #: service loss with no upgrades, the reference for benefit
+    baseline_service_loss: float = 0.0
 
 
 def apply_upgrades(graph: Any, upgrades: Iterable[Upgrade]) -> Any:
@@ -85,8 +93,8 @@ def _validate_catalogue(upgrades: Sequence[Upgrade]) -> None:
     if len(names) != len(set(names)):
         raise ValueError("upgrade names must be unique")
     for upgrade in upgrades:
-        if upgrade.cost < 0:
-            raise ValueError(f"upgrade {upgrade.name!r} has a negative cost")
+        if not math.isfinite(upgrade.cost) or upgrade.cost < 0:
+            raise ValueError(f"upgrade {upgrade.name!r} needs a finite, non-negative cost")
     seen_targets: Dict[str, str] = {}
     for upgrade in upgrades:
         for target in upgrade.targets:
@@ -98,10 +106,24 @@ def _validate_catalogue(upgrades: Sequence[Upgrade]) -> None:
             seen_targets[target] = upgrade.name
 
 
-def _evaluate_plan(graph: Any, hazard: Any, plan: Sequence[Upgrade]) -> PlanResult:
+def _check_budget(budget: float) -> None:
+    if not budget >= 0:  # also rejects NaN, which would leave no affordable plan
+        raise ValueError("budget must be non-negative")
+
+
+def benefit_per_rupee(baseline_loss: float, plan: PlanResult) -> float:
+    """Service loss avoided per rupee spent; zero for a plan that costs nothing."""
+    return (baseline_loss - plan.service_loss) / plan.cost if plan.cost > 0 else 0.0
+
+
+def _evaluate_plan(graph: Any, hazard: Any, plan: Sequence[Upgrade],
+                   evaluator: Optional[Evaluator] = None) -> PlanResult:
     """Evaluate a plan through the cascade engine in a copied graph."""
     names = {u.name for u in plan}
-    service_loss = float(evaluate(apply_upgrades(graph, plan), hazard, upgrades=names).service_loss)
+    if evaluator is None:
+        service_loss = float(evaluate(apply_upgrades(graph, plan), hazard, upgrades=names).service_loss)
+    else:
+        service_loss = float(evaluator(names))
     return PlanResult(
         upgrades=tuple(sorted(names)),
         cost=float(sum(u.cost for u in plan)),
@@ -113,7 +135,8 @@ def _fits(cost: float, budget: float) -> bool:
     return cost <= budget + _EPS
 
 
-def _greedy(graph: Any, hazard: Any, ordered: Sequence[Upgrade], budget: float) -> PlanResult:
+def _greedy(graph: Any, hazard: Any, ordered: Sequence[Upgrade], budget: float,
+            evaluator: Optional[Evaluator] = None) -> PlanResult:
     """Add upgrades in the given order while each one fits the budget."""
     chosen: List[Upgrade] = []
     spent = 0.0
@@ -121,7 +144,7 @@ def _greedy(graph: Any, hazard: Any, ordered: Sequence[Upgrade], budget: float) 
         if _fits(spent + upgrade.cost, budget):
             chosen.append(upgrade)
             spent += upgrade.cost
-    return _evaluate_plan(graph, hazard, chosen)
+    return _evaluate_plan(graph, hazard, chosen, evaluator)
 
 
 def optimise_upgrades(
@@ -129,13 +152,13 @@ def optimise_upgrades(
     hazard: Any,
     upgrades: Sequence[Upgrade],
     budget: float,
+    evaluator: Optional[Evaluator] = None,
 ) -> PlanResult:
     """Test every combination within ``budget`` and return the least-loss plan.
 
     Ties break on lower cost, then lexicographic upgrade names.
     """
-    if budget < 0:
-        raise ValueError("budget must be non-negative")
+    _check_budget(budget)
     catalogue = list(upgrades)
     _validate_catalogue(catalogue)
 
@@ -146,7 +169,7 @@ def optimise_upgrades(
         for combo in itertools.combinations(catalogue, size):
             if not _fits(sum(u.cost for u in combo), budget):
                 continue
-            result = _evaluate_plan(graph, hazard, combo)
+            result = _evaluate_plan(graph, hazard, combo, evaluator)
             key = (round(result.service_loss, 9), round(result.cost, 9), result.upgrades)
             if best_key is None or key < best_key:
                 best, best_key = result, key
@@ -160,14 +183,14 @@ def cheapest_first(
     hazard: Any,
     upgrades: Sequence[Upgrade],
     budget: float,
+    evaluator: Optional[Evaluator] = None,
 ) -> PlanResult:
     """Greedy plan in ascending cost order, then upgrade name."""
-    if budget < 0:
-        raise ValueError("budget must be non-negative")
+    _check_budget(budget)
     catalogue = list(upgrades)
     _validate_catalogue(catalogue)
     ordered = sorted(catalogue, key=lambda u: (u.cost, u.name))
-    return _greedy(graph, hazard, ordered, budget)
+    return _greedy(graph, hazard, ordered, budget, evaluator)
 
 
 def highest_direct_risk_first(
@@ -175,14 +198,14 @@ def highest_direct_risk_first(
     hazard: Any,
     upgrades: Sequence[Upgrade],
     budget: float,
+    evaluator: Optional[Evaluator] = None,
 ) -> PlanResult:
     """Greedy plan in descending direct-risk order.
 
     Direct risk is the sum of ``cascade_scores`` for the upgrade's targets.
     Ties break on lower cost, then upgrade name.
     """
-    if budget < 0:
-        raise ValueError("budget must be non-negative")
+    _check_budget(budget)
     catalogue = list(upgrades)
     _validate_catalogue(catalogue)
     scores = cascade_scores(graph, hazard)
@@ -191,7 +214,7 @@ def highest_direct_risk_first(
         for u in catalogue
     }
     ordered = sorted(catalogue, key=lambda u: (-risk[u.name], u.cost, u.name))
-    return _greedy(graph, hazard, ordered, budget)
+    return _greedy(graph, hazard, ordered, budget, evaluator)
 
 
 def compare_strategies(
@@ -199,11 +222,17 @@ def compare_strategies(
     hazard: Any,
     upgrades: Sequence[Upgrade],
     budget: float,
+    evaluator: Optional[Evaluator] = None,
 ) -> StrategyComparison:
-    """Run the exhaustive optimiser and both greedy plans on the same inputs."""
+    """Run the exhaustive optimiser and both greedy plans on the same inputs.
+
+    ``hazard`` also feeds the direct-risk ranking, so it must be a rainfall
+    hazard even when ``evaluator`` scores plans under a wider scenario.
+    """
     catalog = list(upgrades)
     return StrategyComparison(
-        optimum=optimise_upgrades(graph, hazard, catalog, budget),
-        cheapest_first=cheapest_first(graph, hazard, catalog, budget),
-        highest_direct_risk_first=highest_direct_risk_first(graph, hazard, catalog, budget),
+        optimum=optimise_upgrades(graph, hazard, catalog, budget, evaluator),
+        cheapest_first=cheapest_first(graph, hazard, catalog, budget, evaluator),
+        highest_direct_risk_first=highest_direct_risk_first(graph, hazard, catalog, budget, evaluator),
+        baseline_service_loss=_evaluate_plan(graph, hazard, [], evaluator).service_loss,
     )

@@ -326,6 +326,7 @@ def route_drainage(
     failed_power: Optional[Sequence[str]] = None,
     protected_drains: Optional[Sequence[str]] = None,
     area_overrides: Optional[Dict[str, float]] = None,
+    capacity_factors: Optional[Dict[str, float]] = None,
 ) -> HazardResult:
     """Route the storm through the drainage chain, upstream to downstream.
 
@@ -367,11 +368,14 @@ def route_drainage(
         own_peak = peak_flow_m3s(hazard.runoff_coefficient, intensity, area_ha)
 
         # a pump drain dies when its power node has failed
-        pumped = not (drain.power_dependency and drain.power_dependency in failed_power_set)
         protect = name in protected_set or _is_protected(network, drain, protected_set)
+        # a hardened pump has backup power, so a dead substation does not stop it
+        pumped = protect or not (drain.power_dependency and drain.power_dependency in failed_power_set)
         explicitly_failed = name in failed_drain_set
 
         capacity_m3s = _effective_capacity(drain, pumped, protect)
+        if not protect and name in (capacity_factors or {}):
+            capacity_m3s *= capacity_factors[name]  # e.g. debris partly blocking the pipe
         if explicitly_failed or not pumped and drain.node_type == config.PUMP_NODE_TYPE:
             capacity_m3s = 0.0
 
@@ -463,6 +467,7 @@ def blocked_roads(
     network: Network,
     hazard_result: HazardResult,
     upgrades: Sequence[str] = (),
+    threshold_m3: Optional[float] = None,
 ) -> set:
     """Roads whose linked drain spills more than the overflow threshold.
 
@@ -471,6 +476,7 @@ def blocked_roads(
     silently treated as passable.
     """
     upgrade_set = set(upgrades)
+    threshold = config.ROAD_OVERFLOW_THRESHOLD_M3 if threshold_m3 is None else float(threshold_m3)
     blocked = set()
     for road in sorted(network.road_drain_links):
         drain_name = network.road_drain_links[road]
@@ -479,7 +485,7 @@ def blocked_roads(
         upgrade_name = network.infrastructure_upgrades.get(road)
         if upgrade_name and upgrade_name in upgrade_set:
             continue
-        if road_overflow_volume(network, hazard_result, road) >= config.ROAD_OVERFLOW_THRESHOLD_M3 - _EPS:
+        if road_overflow_volume(network, hazard_result, road) >= max(threshold - _EPS, _EPS):
             blocked.add(road)
     return blocked
 

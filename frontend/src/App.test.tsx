@@ -3,12 +3,62 @@ import { cleanup, fireEvent, render, screen, within } from '@testing-library/rea
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import example from '../../contracts/simulate-mock-response.json'
 import App from './App'
+import { LIMITS } from './components/Limitations'
+import { reportHtml } from './modules/Report'
+import type { Area, SimulateResponse } from './types'
 
 const fetchMock = vi.fn()
 const reply = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status })
 
+const AREA: Area = {
+  area_id: 'koramangala_80ft_synthetic', label: 'Demo corridor', description: 'Invented.',
+  dataset_version: 'v', provenance: 'SYNTHETIC_ASSET', default_rain_depth_mm: 20,
+  default_budget_inr: 6000000,
+  upgrades: example.intervention.options.map(({ selected: _s, reason: _r, ...option }) => option) as Area['upgrades'],
+}
+const CATALOGUE = {
+  areas: [AREA, { ...AREA, area_id: 'engine_fixture_base', label: 'Test network', upgrades: [] }],
+  presets: [{
+    preset: 'storm', label: 'Storm (rain and wind)', description: '', rain_depth_mm: 25, duration_hours: 1,
+    temperature_c: null, wind_speed_kmh: 80, aqi: null,
+  }],
+  defaults: {
+    thresholds: {
+      road_overflow_m3: 30, heat_stress_c: 35, heat_failure_c: 45,
+      wind_gust_limit_kmh: 60, debris_capacity_reduction: 0.3,
+    },
+    repair_hours: { drain: 12, road: 4, power: 8 },
+  },
+}
+const SENSITIVITY = {
+  upgrade_ids: ['UPG-004'], service_loss_after: 11, strategy_ranking: ['exact_best'],
+  variations: [{
+    parameter: 'road_overflow_m3', change_percent: 25, value: 37.5, upgrade_ids: ['UPG-004'],
+    service_loss_after: 11, selection_changed: false, ranking_changed: false,
+  }],
+  variation_percent: 25, stable: true, provenance: 'MODELLED_OUTPUT', note: '',
+}
+
+let onSimulate: () => Promise<Response>
+let available = true
+const COPILOT = {
+  status: 'ok', answer: 'The Head drain ranks first.', message: null, unverified_numbers: [],
+  run_id: example.run_id, scenario_id: example.scenario_id, limitations: [],
+  tool_calls: [{ tool: 'get_ranked_assets', arguments: {}, result: {}, is_error: false }],
+}
+const posted = () => fetchMock.mock.calls
+  .filter(([url]) => url === '/api/simulate')
+  .map(([, init]) => JSON.parse(init.body))
+
 beforeEach(() => {
-  fetchMock.mockReset().mockImplementation(async () => reply(example))
+  window.location.hash = ''
+  onSimulate = async () => reply(example)
+  available = true
+  fetchMock.mockReset().mockImplementation(async (url: string) =>
+    url === '/api/v1/areas' ? reply(CATALOGUE)
+      : url === '/api/sensitivity' ? reply(SENSITIVITY)
+        : url === '/api/copilot/status' ? reply({ available, message: available ? '' : 'No key.' })
+          : url === '/api/copilot' ? reply(COPILOT) : onSimulate())
   vi.stubGlobal('fetch', fetchMock)
 })
 afterEach(() => {
@@ -16,105 +66,234 @@ afterEach(() => {
   vi.unstubAllGlobals()
 })
 
-const press = () => fireEvent.click(screen.getByRole('button', { name: 'Run simulation' }))
-const type = (label: RegExp, value: string) =>
+const type = (label: RegExp | string, value: string) =>
   fireEvent.change(screen.getByLabelText(label), { target: { value } })
+const go = (module: RegExp) => fireEvent.click(screen.getByRole('link', { name: module }))
+const run = () => fireEvent.click(screen.getByRole('button', { name: 'Run simulation' }))
+const ready = () => screen.findByTestId('scenario')
 
-async function runDefault() {
+async function open(module?: RegExp) {
   render(<App />)
-  press()
-  await screen.findByRole('group', { name: 'Replay' })
+  await ready()
+  if (module) go(module)
 }
 
-const before = () => screen.getByRole('group', { name: /^Before \(no upgrades\)/ })
-const after = () => screen.getByRole('group', { name: /^After \(selected upgrades\)/ })
-
-describe('App', () => {
-  it('posts the rainfall and budget inputs to /api/simulate', async () => {
-    render(<App />)
-    type(/Rain depth/, '90')
-    type(/Runoff coefficient/, '')
-    press()
-    await screen.findByRole('group', { name: 'Replay' })
-
-    const [url, init] = fetchMock.mock.calls[0]
-    expect(url).toBe('/api/simulate')
-    expect(JSON.parse(init.body)).toEqual({
-      area_id: 'synthetic_corridor_01',
-      rainfall: { rain_depth_mm: 90, duration_hours: 1, source_class: 'USER_ASSUMPTION' },
-      budget_inr: 3000000,
-    })
+describe('shell', () => {
+  it('shows the banner and the limitations panel in every module', async () => {
+    await open()
+    for (const name of [/Dashboard/, /Scenario simulator/, /Dependencies/, /Copilot/, /Adaptation/, /Impact report/]) {
+      go(name)
+      expect(screen.getByText('Screening-level prototype. Synthetic corridor data. Not a forecast.',
+        { selector: '.banner' })).toBeTruthy()
+      const panel = screen.getByTestId('limitations')
+      for (const limit of LIMITS) expect(panel.textContent).toContain(limit)
+      expect(panel.textContent).toContain('Runoff coefficient used')
+    }
   })
 
-  it('blocks invalid input before calling the backend', () => {
-    render(<App />)
-    type(/Rain depth/, '900')
-    type(/Duration/, '0')
-    type(/Budget/, 'abc')
-    press()
-
-    expect(screen.getByText('Must be at most 500.')).toBeTruthy()
-    expect(screen.getByText('Must be more than 0.')).toBeTruthy()
-    expect(screen.getByText('Enter a number.')).toBeTruthy()
-    expect(fetchMock).not.toHaveBeenCalled()
+  it('runs the default scenario once and shares it between modules', async () => {
+    await open()
+    go(/Dependencies/)
+    go(/Impact report/)
+    expect(posted()).toEqual([{
+      area_id: AREA.area_id,
+      rainfall: { rain_depth_mm: 20, duration_hours: 1, source_class: 'USER_ASSUMPTION' },
+      budget_inr: 6000000,
+    }])
   })
 
-  it('shows loading, then the backend field errors', async () => {
-    let answer!: (r: Response) => void
-    fetchMock.mockImplementation(() => new Promise((resolve) => (answer = resolve)))
+  it('offers a retry when datasets cannot be loaded', async () => {
+    fetchMock.mockImplementationOnce(() => Promise.reject(new TypeError('down')))
     render(<App />)
-    press()
-    expect(screen.getByRole('status').textContent).toContain('Running')
-
-    answer(reply({ message: 'The request is not valid.', field_errors: { budget_inr: 'Bad budget' } }, 422))
-
-    expect((await screen.findByRole('alert')).textContent).toContain('not valid')
-    expect(screen.getByText('Bad budget')).toBeTruthy()
+    fireEvent.click(await screen.findByRole('button', { name: 'Retry' }))
+    expect(await ready()).toBeTruthy()
   })
 
-  it('reports an unreachable backend and labels the fallback example', async () => {
-    fetchMock.mockRejectedValue(new TypeError('failed to fetch'))
+  it('never substitutes saved results when the backend fails', async () => {
+    onSimulate = () => Promise.reject(new TypeError('failed to fetch'))
     render(<App />)
-    press()
     expect((await screen.findByRole('alert')).textContent).toContain('Cannot reach')
-    expect(screen.queryByRole('group', { name: 'Replay' })).toBeNull()
-
-    fireEvent.click(screen.getByRole('button', { name: 'Show saved example instead' }))
-
-    expect(screen.getByTestId('scenario').textContent).toContain('not your scenario')
+    expect(screen.queryByTestId('scenario')).toBeNull()
   })
 
   it('rejects a response in the wrong format', async () => {
-    fetchMock.mockImplementation(async () => reply({ status: 'COMPLETED' }))
+    onSimulate = async () => reply({ status: 'COMPLETED' })
     render(<App />)
-    press()
     expect((await screen.findByRole('alert')).textContent).toContain('does not match')
   })
+})
 
-  it('replays t0 to t3 and lists the impacts', async () => {
-    await runDefault()
-    expect(within(before()).getByRole('button', { name: 'School: normal' })).toBeTruthy()
+describe('1 · dashboard', () => {
+  it('shows the map, indicators, summaries and the five provenance classes', async () => {
+    await open()
+    expect(screen.getByRole('img', { name: 'Corridor map' })).toBeTruthy()
+    expect(screen.getByText('Service loss (priority points)')).toBeTruthy()
+    expect(screen.getByText('baseline · 11 with selected upgrades')).toBeTruthy()
+    const legend = screen.getByRole('region', { name: 'Provenance legend' })
+    expect(legend.querySelectorAll('li')).toHaveLength(5)
+  })
+})
 
-    fireEvent.click(screen.getByRole('button', { name: /^t3/ }))
-
-    expect(within(before()).getByRole('button', { name: 'School: lost' })).toBeTruthy()
-    expect(within(after()).getByRole('button', { name: 'School: normal' })).toBeTruthy()
-    const impacts = screen.getByRole('region', { name: 'Impacts: Before' })
-    expect(impacts.textContent).toContain('School: lost (unreachable)')
+describe('2 · simulator', () => {
+  it('posts a preset with its hazards', async () => {
+    await open(/Scenario simulator/)
+    type('Scenario preset', 'storm')
+    run()
+    await ready()
+    expect(posted().at(-1)).toMatchObject({
+      preset: 'storm', wind_speed_kmh: 80, rainfall: { rain_depth_mm: 25 },
+    })
+    expect(posted().at(-1)).not.toHaveProperty('temperature_c')
   })
 
-  it('warns when inputs no longer match the results', async () => {
-    await runDefault()
+  it('posts only the assumptions that were changed', async () => {
+    await open(/Scenario simulator/)
+    type(/Temperature/, '46')
+    type(/Road blocked at overflow/, '50')
+    type(/Priority weight: clinic/, '12')
+    fireEvent.click(screen.getByLabelText(/stress test/))
+    type(/Rainfall intensity/, '40')
+    run()
+    await ready()
+    expect(posted().at(-1)).toMatchObject({
+      temperature_c: 46, climate_stress_test: true, thresholds: { road_overflow_m3: 50 },
+      facility_weights: { clinic: 12 }, rainfall: { rain_depth_mm: 40 },
+    })
+    expect(posted().at(-1)).not.toHaveProperty('repair_hours')
+    expect(posted().at(-1)).not.toHaveProperty('drainage')
+  })
+
+  it('blocks out-of-bounds input before calling the backend', async () => {
+    await open(/Scenario simulator/)
+    type(/Rain depth/, '900')
+    type(/Duration/, '0')
+    type(/Wind gust \(km\/h\)/, '-1')
+    type(/Air quality/, 'abc')
+    run()
+    expect(screen.getByText('Must be at most 500.')).toBeTruthy()
+    expect(screen.getByText('Must be more than 0.')).toBeTruthy()
+    expect(screen.getByText('Must be at least 0.')).toBeTruthy()
+    expect(screen.getByText('Enter a number.')).toBeTruthy()
+    expect(posted()).toHaveLength(1)
+  })
+
+  it('warns when inputs no longer match the results and shows drain outputs', async () => {
+    await open(/Scenario simulator/)
+    expect(screen.getByRole('region', { name: 'Simulation outputs' }).textContent).toContain('Head drain')
     type(/Rain depth/, '90')
     expect(screen.getByText(/Inputs have changed/)).toBeTruthy()
   })
+})
+
+describe('3 · dependencies', () => {
+  it('replays t0 to t3 and shows triggered dependencies and choke points', async () => {
+    await open(/Dependencies/)
+    const before = () => screen.getByRole('group', { name: /^Before \(no upgrades\)/ })
+    expect(within(before()).getByRole('button', { name: 'Clinic: normal' })).toBeTruthy()
+    expect(screen.getByRole('region', { name: 'Cascade events' }).textContent).toContain('Nothing has been triggered')
+
+    fireEvent.click(screen.getByRole('button', { name: /^t3/ }))
+
+    expect(within(before()).getByRole('button', { name: 'Clinic: lost' })).toBeTruthy()
+    expect(screen.getByRole('region', { name: 'Impacts: Before' }).textContent).toContain('Clinic: lost (unreachable)')
+    expect(screen.getByRole('region', { name: 'Cascade events' }).textContent).toContain('facility unreachable')
+    expect(screen.getByRole('region', { name: 'Ranked choke points' }).querySelectorAll('li').length).toBeGreaterThan(0)
+    expect(screen.getByRole('region', { name: 'Dependencies' }).querySelectorAll('tr.fired').length).toBeGreaterThan(0)
+  })
 
   it('shows provenance for a selected asset', async () => {
-    await runDefault()
-    fireEvent.click(within(before()).getByRole('button', { name: /^Drain 1/ }))
-
+    await open(/Dependencies/)
+    fireEvent.click(screen.getAllByRole('button', { name: /^Head drain/ })[0])
     const detail = screen.getByRole('region', { name: 'Asset detail' })
     expect(within(detail).getByText('Synthetic')).toBeTruthy()
     expect(within(detail).getAllByText('Assumption').length).toBeGreaterThan(0)
+  })
+})
+
+describe('5 · adaptation', () => {
+  it('compares the three strategies and labels costs illustrative', async () => {
+    await open(/Adaptation/)
+    const table = screen.getByRole('region', { name: 'Strategy comparison' })
+    expect(table.querySelectorAll('tbody tr')).toHaveLength(3)
+    expect(table.textContent).toContain('illustrative')
+    expect(screen.getByRole('table', { name: 'Candidate interventions' }).querySelectorAll('tbody tr')).toHaveLength(10)
+  })
+
+  it('posts the budget and chosen upgrades, and blocks a choice over budget', async () => {
+    await open(/Adaptation/)
+    type(/Budget/, '2000000')
+    fireEvent.click(screen.getByLabelText('Choose the upgrades myself'))
+    fireEvent.click(screen.getByLabelText(AREA.upgrades[0].label))
+    fireEvent.click(screen.getByLabelText(AREA.upgrades[1].label))
+    fireEvent.click(screen.getByRole('button', { name: 'Compare strategies' }))
+    expect(screen.getByRole('alert').textContent).toContain('more than the budget')
+    expect(posted()).toHaveLength(1)
+
+    fireEvent.click(screen.getByLabelText(AREA.upgrades[1].label))
+    fireEvent.click(screen.getByRole('button', { name: 'Compare strategies' }))
+    await ready()
+    expect(posted().at(-1)).toMatchObject({ budget_inr: 2000000, upgrade_ids: ['UPG-001'] })
+  })
+})
+
+describe('6 · impact report', () => {
+  it('reports access, water, recovery, route, assumptions and sensitivity', async () => {
+    await open(/Impact report/)
+    const baseline = screen.getByRole('region', { name: 'Baseline' }).textContent!
+    for (const text of ['Runoff', 'm³', 'road segments blocked', 'Clinic', 'ambulance route', 'crew-hours']) {
+      expect(baseline).toContain(text)
+    }
+    expect(screen.getByText('Not run for this report.')).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: 'Run sensitivity check' }))
+    expect(await screen.findByText(/stay the same in every variation/)).toBeTruthy()
+  })
+
+  it('exports a self-contained report from the same result', () => {
+    const result = example as unknown as SimulateResponse
+    const html = reportHtml(result, AREA, null)
+    expect(html).toContain(result.scenario_id)
+    expect(html).toContain('Screening-level prototype. Synthetic corridor data. Not a forecast.')
+    expect(html).toContain('not calibrated flood depths')
+    expect(html).not.toMatch(/<script|https?:\/\//)
+  })
+})
+
+describe('copilot', () => {
+  it('asks about the scenario on screen and shows the tool calls', async () => {
+    await open(/Copilot/)
+    const button = screen.getByRole('button', { name: 'Which assets are most vulnerable?' }) as HTMLButtonElement
+    await vi.waitFor(() => expect(button.disabled).toBe(false))
+    fireEvent.click(button)
+    const answer = await screen.findByTestId('copilot-answer')
+    expect(answer.textContent).toContain('The Head drain ranks first.')
+    expect(answer.textContent).toContain('get_ranked_assets')
+    expect(answer.textContent).toContain('the same result as the dashboard')
+    const sent = fetchMock.mock.calls.find(([url]) => url === '/api/copilot')!
+    expect(JSON.parse(sent[1].body)).toEqual({
+      question: 'Which assets are most vulnerable?', scenario: example.request,
+    })
+  })
+
+  it('says when it is unavailable and leaves the rest working', async () => {
+    available = false
+    await open(/Copilot/)
+    expect((await screen.findByText(/Copilot unavailable: No key\./)).textContent).toContain('All other modules work')
+    expect((screen.getByRole('button', { name: 'Ask' }) as HTMLButtonElement).disabled).toBe(true)
+    go(/Dashboard/)
+    expect(screen.getAllByText(/Service loss/).length).toBeGreaterThan(0)
+  })
+})
+
+describe('mapped-location dataset', () => {
+  it('does not call its locations synthetic, and shows its own limitations', async () => {
+    const real = { ...AREA, area_id: 'koramangala_80ft_real', label: 'Mapped', provenance: 'REAL_SOURCE_GEOMETRY' }
+    fetchMock.mockImplementation(async (url: string) =>
+      url === '/api/v1/areas' ? reply({ ...CATALOGUE, areas: [real] })
+        : reply({ ...example, limitations: ['Only locations come from mapped sources.'] }))
+    await open()
+    expect(document.querySelector('.banner')!.textContent).toContain('Mapped locations, assumed engineering values')
+    const panel = screen.getByTestId('limitations')
+    expect(panel.textContent).toContain('Only locations come from mapped sources.')
+    expect(panel.textContent).not.toContain('corridor data is synthetic')
   })
 })

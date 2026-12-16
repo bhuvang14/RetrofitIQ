@@ -1,0 +1,69 @@
+{
+  "area_id": "koramangala_80ft_real",
+  "bbox_south_west_north_east": [
+    12.9305,
+    77.6215,
+    12.9415,
+    77.6285
+  ],
+  "assumed_attributes_synthetic_flag": true,
+  "sources": [
+    {
+      "source_id": "osm",
+      "layer_name": "roads, facilities, substation",
+      "source_url": "https://api.openstreetmap.org/api/0.6/map.json?bbox=77.6215,12.9305,77.6285,12.9415",
+      "publisher": "OpenStreetMap contributors",
+      "license": "ODbL 1.0 (attribution required)",
+      "retrieved_at": "2026-12-16",
+      "source_vintage": "not stated",
+      "original_crs": "EPSG:4326",
+      "processing_steps": [
+        "clip to bounding box",
+        "select and simplify for the corridor"
+      ],
+      "feature_count": 23,
+      "provenance_class": "REAL_SOURCE_GEOMETRY",
+      "synthetic_flag": false,
+      "limitations": "Position only; says nothing about capacity, depth, direction or condition. Not field-verified.",
+      "sha256": "34ccaeda3e43cd7d4e027c9efd228c0579b6d421e93b70d9c85b44d0a7d731ab"
+    },
+    {
+      "source_id": "swd_primary",
+      "layer_name": "drains",
+      "source_url": "https://data.opencity.in/dataset/bengaluru-stormwater-drains-maps",
+      "publisher": "OpenCity (BBMP stormwater drain layers)",
+      "license": "Reported as public domain; confirm on the dataset page",
+      "retrieved_at": "2026-12-16",
+      "source_vintage": "not stated",
+      "original_crs": "EPSG:4326",
+      "processing_steps": [
+        "clip to bounding box",
+        "select and simplify for the corridor"
+      ],
+      "feature_count": 163,
+      "provenance_class": "REAL_SOURCE_GEOMETRY",
+      "synthetic_flag": false,
+      "limitations": "Position only; says nothing about capacity, depth, direction or condition. Not field-verified.",
+      "sha256": "43063312663ee6080817bda73166ee3cb88e78a37b48869504a8751093388004"
+    },
+    {
+      "source_id": "swd_secondary",
+      "layer_name": "drains",
+      "source_url": "https://data.opencity.in/dataset/bengaluru-stormwater-drains-maps",
+      "publisher": "OpenCity (BBMP stormwater drain layers)",
+      "license": "Reported as public domain; confirm on the dataset page",
+      "retrieved_at": "2026-12-16",
+      "source_vintage": "not stated",
+      "original_crs": "EPSG:4326",
+      "processing_steps": [
+        "clip to bounding box",
+        "select and simplify for the corridor"
+      ],
+      "feature_count": 870,
+      "provenance_class": "REAL_SOURCE_GEOMETRY",
+      "synthetic_flag": false,
+      "limitations": "Position only; says nothing about capacity, depth, direction or condition. Not field-verified.",
+      "sha256": "57bbe5346eb2e482e8e611a2f4a0411468921dfe5c05dbe247c1e6a9a16550c1"
+    }
+  ]
+}

@@ -1,11 +1,36 @@
-import exampleResponse from '../../../contracts/simulate-mock-response.json'
-import type { SimulateRequest, SimulateResponse } from '../types'
+import type { Catalogue, CopilotReply, SensitivityResponse, SimulateRequest, SimulateResponse } from '../types'
 
-// The real backend is the default. VITE_USE_MOCK=true runs without one.
+// Only for UI development without a backend. The real workflow never uses saved data.
 export const USE_MOCK = import.meta.env.VITE_USE_MOCK === 'true'
 
-/** A saved backend response, only ever shown with a label saying so. */
-export const EXAMPLE = exampleResponse as unknown as SimulateResponse
+async function savedExample(): Promise<SimulateResponse> {
+  const file = await import('../../../contracts/simulate-mock-response.json')
+  return file.default as unknown as SimulateResponse
+}
+
+async function mockCatalogue(): Promise<Catalogue> {
+  const example = await savedExample()
+  return {
+    areas: [{
+      area_id: example.request.area_id,
+      label: 'Saved example',
+      description: 'UI development data. Nothing is simulated.',
+      dataset_version: example.dataset_version,
+      provenance: 'SYNTHETIC_ASSET',
+      default_rain_depth_mm: example.request.rainfall.rain_depth_mm,
+      default_budget_inr: example.request.budget_inr,
+      upgrades: example.intervention.options,
+    }],
+    presets: [],
+    defaults: {
+      thresholds: {
+        road_overflow_m3: 30, heat_stress_c: 35, heat_failure_c: 45,
+        wind_gust_limit_kmh: 60, debris_capacity_reduction: 0.3,
+      },
+      repair_hours: { drain: 12, road: 4, power: 8 },
+    },
+  }
+}
 
 const TIMEOUT_MS = 30_000
 
@@ -24,24 +49,20 @@ function looksComplete(body: any): body is SimulateResponse {
     body.baseline?.frames?.length === 4 &&
     body.after?.frames?.length === 4 &&
     Array.isArray(body.intervention?.options) &&
-    Array.isArray(body.comparison)
+    Array.isArray(body.comparison) &&
+    Array.isArray(body.strategies) &&
+    Array.isArray(body.dependencies) &&
+    body.accessibility?.baseline != null
   )
 }
 
-export async function simulate(request: SimulateRequest): Promise<SimulateResponse> {
-  if (USE_MOCK) return EXAMPLE
-
+async function call(url: string, init?: RequestInit, timeout = TIMEOUT_MS): Promise<any> {
   let response: Response
   try {
-    response = await fetch('/api/simulate', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(request),
-      signal: AbortSignal.timeout(TIMEOUT_MS),
-    })
+    response = await fetch(url, { ...init, signal: AbortSignal.timeout(timeout) })
   } catch (error) {
     if (error instanceof DOMException && error.name === 'TimeoutError') {
-      throw new SimulateError('The simulation took too long. Try again.')
+      throw new SimulateError('The simulation backend took too long. Try again.')
     }
     throw new SimulateError(UNREACHABLE)
   }
@@ -54,7 +75,55 @@ export async function simulate(request: SimulateRequest): Promise<SimulateRespon
       body?.field_errors,
     )
   }
+  return body
+}
+
+export async function getCatalogue(): Promise<Catalogue> {
+  if (USE_MOCK) return mockCatalogue()
+  const body = await call('/api/v1/areas')
+  if (!Array.isArray(body?.areas) || body.areas.length === 0 || !body.defaults) {
+    throw new SimulateError('The backend returned no datasets.')
+  }
+  return body
+}
+
+const post = (body: unknown): RequestInit => ({
+  method: 'POST',
+  headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify(body),
+})
+
+export async function simulate(request: SimulateRequest): Promise<SimulateResponse> {
+  if (USE_MOCK) return savedExample()
+  const body = await call('/api/simulate', post(request))
   if (!looksComplete(body)) {
+    throw new SimulateError('The backend response does not match the expected format.')
+  }
+  return body
+}
+
+export async function sensitivity(request: SimulateRequest): Promise<SensitivityResponse> {
+  if (USE_MOCK) throw new SimulateError('Sensitivity needs the backend; it is not available in mock mode.')
+  const body = await call('/api/sensitivity', post(request))
+  if (!Array.isArray(body?.variations)) {
+    throw new SimulateError('The backend response does not match the expected format.')
+  }
+  return body
+}
+
+// a model answer can take several tool rounds
+const COPILOT_TIMEOUT_MS = 120_000
+
+export async function copilotStatus(): Promise<{ available: boolean; message: string }> {
+  if (USE_MOCK) return { available: false, message: 'There is no backend in mock mode.' }
+  const body = await call('/api/copilot/status')
+  if (typeof body?.available !== 'boolean') throw new SimulateError('The copilot status is not readable.')
+  return body
+}
+
+export async function askCopilot(question: string, scenario: SimulateRequest): Promise<CopilotReply> {
+  const body = await call('/api/copilot', post({ question, scenario }), COPILOT_TIMEOUT_MS)
+  if (!Array.isArray(body?.tool_calls)) {
     throw new SimulateError('The backend response does not match the expected format.')
   }
   return body

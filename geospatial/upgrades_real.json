@@ -1,0 +1,58 @@
+{
+  "schema": "retrofitiq.upgrades.v1",
+  "corridor": "80 Feet Road, Koramangala (mapped locations)",
+  "data_file": "koramangala_80ft_real.json",
+  "currency": "INR",
+  "cost_provenance": "USER_ASSUMPTION",
+  "cost_note": "Illustrative placeholders copied from the synthetic corridor.",
+  "upgrades": [
+    {
+      "id": "UPG-R01",
+      "node": "dr_sw1",
+      "type": "drain",
+      "description": "Enlarge stormwater drain D1",
+      "cost_inr": 1800000,
+      "cost_provenance": "USER_ASSUMPTION"
+    },
+    {
+      "id": "UPG-R02",
+      "node": "dr_sw2",
+      "type": "drain",
+      "description": "Enlarge stormwater drain D2",
+      "cost_inr": 2500000,
+      "cost_provenance": "USER_ASSUMPTION"
+    },
+    {
+      "id": "UPG-R03",
+      "node": "dr_sw3",
+      "type": "drain",
+      "description": "Enlarge stormwater drain D3",
+      "cost_inr": 900000,
+      "cost_provenance": "USER_ASSUMPTION"
+    },
+    {
+      "id": "UPG-R04",
+      "node": "dr_sw4",
+      "type": "drain",
+      "description": "Enlarge stormwater drain D4",
+      "cost_inr": 1500000,
+      "cost_provenance": "USER_ASSUMPTION"
+    },
+    {
+      "id": "UPG-R05",
+      "node": "dr_sw6",
+      "type": "drain",
+      "description": "Enlarge stormwater drain D6",
+      "cost_inr": 4000000,
+      "cost_provenance": "USER_ASSUMPTION"
+    },
+    {
+      "id": "UPG-R06",
+      "node": "pw_substation",
+      "type": "power",
+      "description": "Harden the substation",
+      "cost_inr": 3200000,
+      "cost_provenance": "USER_ASSUMPTION"
+    }
+  ]
+}

@@ -54,7 +54,7 @@ export default function CorridorView({ title, assets, links, frame, selected, on
                 }
               }}>
               <Shape kind={asset.kind} />
-              <text className="node-id" y={5}>{asset.kind === 'entry' ? '' : asset.asset_id}</text>
+              <text className="node-id" y={5}>{asset.code}</text>
               {/* text as well as colour, so state does not rely on colour alone */}
               {note && <text className="node-state" y={42}>{note}</text>}
             </g>

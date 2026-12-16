@@ -77,3 +77,7 @@ Dependency analysis may be an internal service invoked by the simulation before 
 ## Errors
 
 Use consistent JSON errors with `error_code`, safe human-readable `message`, optional `field_errors`, and `request_id`. Do not expose stack traces or secrets. Reject invalid units, NaN/infinity, unknown asset IDs and out-of-range values.
+
+## Implemented so far
+
+`GET /health`, `GET /api/v1/areas` (`areas-response.schema.json`) and `POST /api/simulate` (`simulate.md`, proposed). The rest of this file is not built yet.

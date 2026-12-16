@@ -380,6 +380,7 @@ def _step_t1(network: Network, hazard: Hazard, context: Dict[str, Any]) -> Dict[
         failed_power=sorted(failed_power),
         protected_drains=sorted(context.get("protected_drains") or ()),
         area_overrides=context.get("area_overrides"),
+        capacity_factors=context.get("drain_capacity_factors"),
     )
     context["hazard_result"] = hazard_result
 
@@ -395,6 +396,11 @@ def _step_t1(network: Network, hazard: Hazard, context: Dict[str, Any]) -> Dict[
     return {
         "runoff_volume_m3": hazard_result.total_runoff_volume_m3,
         "peak_flow_m3s": hazard_result.total_peak_flow_m3s,
+        "drains": {n: d.as_dict() for n, d in hazard_result.drains.items()},
+        "total_passed_m3": hazard_result.total_passed_m3,
+        "total_stored_m3": hazard_result.total_stored_m3,
+        "total_overflow_m3": hazard_result.total_overflow_m3,
+        "discharged_m3": hazard_result.draining_out_of_system_m3,
         "drain_order": list(hazard_result.drain_order),
         "drain_utilisation": {n: d.utilisation for n, d in hazard_result.drains.items()},
         "drain_states": dict(hazard_result.asset_states),
@@ -415,9 +421,9 @@ def _failure_blocked_roads(network: Network, context: Dict[str, Any]) -> Set[Any
     A drain that has failed outright cannot convey anything, so the roads
     linked to it are impassable; a road that has itself failed is impassable.
     """
-    blocked: Set[Any] = set()
     failed_drains = set(context.get("failed_drains") or ())
     failed_roads = set(context.get("failed_roads") or ())
+    blocked: Set[Any] = set(failed_roads)  # with or without a linked drain
     for road, drain_name in (network.road_drain_links or {}).items():
         if road in failed_roads or drain_name in failed_drains:
             blocked.add(road)
@@ -430,7 +436,9 @@ def _step_t2(network: Network, hazard: Hazard, context: Dict[str, Any]) -> Dict[
     upgrades = context["upgrades"]
     hazard_result: HazardResult = context["hazard_result"]
 
-    blocked = hazard_model.blocked_roads(network, hazard_result, upgrades) if graph is not None else set()
+    blocked = hazard_model.blocked_roads(
+        network, hazard_result, upgrades, context.get("road_overflow_threshold_m3")
+    ) if graph is not None else set()
     # a structurally failed drain blocks the roads linked to it, and a failed
     # road is impassable in its own right, independently of any rainfall.
     blocked = blocked | _failure_blocked_roads(network, context)
@@ -627,12 +635,28 @@ def _direct_service_loss(graph: Any, context: Dict[str, Any]) -> float:
     return float(sum(facility_priority(graph, node) for node in lost))
 
 
-def evaluate(network: Any, hazard: Hazard, upgrades: Optional[Iterable[str]] = None) -> CascadeResult:
+def evaluate(
+    network: Any,
+    hazard: Hazard,
+    upgrades: Optional[Iterable[str]] = None,
+    heat: Optional[Heat] = None,
+    failed_roads: Iterable[Any] = (),
+    failed_power: Iterable[Any] = (),
+    drain_capacity_factors: Optional[Dict[str, float]] = None,
+    road_overflow_threshold_m3: Optional[float] = None,
+) -> CascadeResult:
     """Run the full cascade and return the result.  No side effects.
 
     ``upgrades`` is a set of upgrade names; any drain or infrastructure node
     carrying a matching ``upgrade`` attribute is treated as hardened (it cannot
     fail) for this run.  Passing ``None`` means "no upgrades".
+
+    The remaining arguments add other stresses to the same cascade: ``heat``
+    derates heat-sensitive assets, ``failed_roads`` and ``failed_power`` are
+    assets another rule has already failed, ``drain_capacity_factors`` scales
+    drain capacity, and ``road_overflow_threshold_m3`` overrides the configured
+    road-blocking threshold.  A hardened substation or drain ignores them; a
+    failed road stays closed, since hardening it only protects against overflow.
     """
     if not isinstance(hazard, Hazard):
         raise TypeError("hazard must be a hazard_model.Hazard")
@@ -651,89 +675,10 @@ def evaluate(network: Any, hazard: Hazard, upgrades: Optional[Iterable[str]] = N
         "upgrades": upgrade_set,
         "protected_drains": protected_drains,
         "failed_drains": set(),
-        "failed_power": set(),
-        "area_overrides": None,
-        "graph": graph,
-    }
-    context["entry_node"] = resolved.entry_node or (_default_entry(graph) if graph is not None else None)
-    context["baseline"] = _baseline_risk(graph) if graph is not None else {}
-
-    steps = _run_steps(resolved, hazard, context)
-
-    result = CascadeResult(
-        hazard=hazard.as_dict(),
-        baseline_service_loss=steps[T0_BASELINE]["service_loss"],
-        direct_service_loss=_direct_service_loss(graph, context),
-        service_loss=steps[T3_SERVICE_IMPACT]["service_loss"],
-        total_priority_weight=float(
-            sum(facility_priority(graph, n) for n in _layer_nodes(graph, config.LAYER_CRITICAL_SERVICE))
-        )
-        if graph is not None
-        else 0.0,
-        drain_utilisation={n: d.utilisation for n, d in context["hazard_result"].drains.items()},
-        drain_overflow_m3=context["hazard_result"].overflow_by_drain(),
-        drain_states=dict(context["hazard_result"].asset_states),
-        blocked_roads=set(context.get("blocked_roads") or ()),
-        reachable_nodes=set(context.get("reachable_nodes") or ()),
-        power_states=steps[T1_DIRECT_STRESS]["power_states"],
-        failed_power_nodes=set(context.get("failed_power_nodes") or ()),
-        facility_states=steps[T3_SERVICE_IMPACT]["facility_states"],
-        unpowered_facilities=set(context.get("unpowered_facilities") or ()),
-        unreachable_facilities=set(context.get("unreachable_facilities") or ()),
-        over_capacity_facilities=set(context.get("over_capacity_facilities") or ()),
-        lost_facilities=set(context.get("lost_facilities") or ()),
-        lost_priority_weight=dict(context.get("lost_priority_weight") or {}),
-        stopped_pumps=set(context.get("stopped_pumps") or ()),
-        heat_states=dict(_heat_result(context).asset_states),
-        derated_capacity=dict(_heat_result(context).derated),
-        derated_fraction=dict(_heat_result(context).derated_fraction),
-        upgrade_effects={
-            "protected_drains": len(protected_drains),
-            "upgrades_applied": len(upgrade_set),
-        },
-        steps=steps,
-    )
-    return result
-
-
-def evaluate_heat(
-    network: Any,
-    heat: Heat,
-    upgrades: Optional[Iterable[str]] = None,
-    rain_depth_mm: float = 0.0,
-) -> CascadeResult:
-    """Run the cascade driven by an ambient-temperature hazard instead of rain.
-
-    The heat rule derates the capacity of heat-sensitive assets; the reduced
-    capacity then propagates through the *existing* cascade unchanged:
-    a substation that can no longer carry its load fails, the pumps it feeds
-    stop, and the facilities depending on those pumps are lost.
-
-    ``rain_depth_mm`` defaults to zero: a heat event is evaluated without a
-    storm, so the two hazards stay separate and nothing about the rainfall path
-    changes when heat is unused.  Passing a positive depth combines both.
-
-    Read-only, deterministic, and validated the same way as :func:`evaluate`.
-    """
-    if not isinstance(heat, Heat):
-        raise TypeError("heat must be a heat_model.Heat")
-
-    depth_mm = _validate_rain_depth_mm(rain_depth_mm)
-
-    resolved = _resolve_network(network)
-    graph = resolved.graph
-
-    upgrade_set: Set[str] = set(upgrades) if upgrades else set()
-    protected_drains = {
-        name
-        for name, upgrade in resolved.drain_upgrades.items()
-        if upgrade and upgrade in upgrade_set
-    }
-    context: Dict[str, Any] = {
-        "upgrades": upgrade_set,
-        "protected_drains": protected_drains,
-        "failed_drains": set(),
-        "failed_power": set(),
+        "failed_power": set(failed_power),
+        "failed_roads": set(failed_roads),
+        "drain_capacity_factors": dict(drain_capacity_factors or {}),
+        "road_overflow_threshold_m3": road_overflow_threshold_m3,
         "area_overrides": None,
         "graph": graph,
         "heat": heat,
@@ -741,18 +686,11 @@ def evaluate_heat(
     context["entry_node"] = resolved.entry_node or (_default_entry(graph) if graph is not None else None)
     context["baseline"] = _baseline_risk(graph) if graph is not None else {}
 
-    dry = Hazard(rain_depth_mm=depth_mm)
-    steps = _run_steps(resolved, dry, context)
-
+    steps = _run_steps(resolved, hazard, context)
     heat_result = _heat_result(context)
-    # The scenario metadata must describe everything that was simulated.  The
-    # rainfall is routed through the same cascade even when the run is driven by
-    # heat, so a combined event reports both halves instead of claiming to be a
-    # heat-only run.  Purely additive: the heat keys are unchanged.
-    hazard_metadata: Dict[str, Any] = dict(heat.as_dict())
-    hazard_metadata["rain_depth_mm"] = depth_mm
-    result = CascadeResult(
-        hazard=hazard_metadata,
+
+    return CascadeResult(
+        hazard=hazard.as_dict(),
         baseline_service_loss=steps[T0_BASELINE]["service_loss"],
         direct_service_loss=_direct_service_loss(graph, context),
         service_loss=steps[T3_SERVICE_IMPACT]["service_loss"],
@@ -784,6 +722,37 @@ def evaluate_heat(
         },
         steps=steps,
     )
+
+
+def evaluate_heat(
+    network: Any,
+    heat: Heat,
+    upgrades: Optional[Iterable[str]] = None,
+    rain_depth_mm: float = 0.0,
+) -> CascadeResult:
+    """Run the cascade driven by an ambient-temperature hazard instead of rain.
+
+    The heat rule derates the capacity of heat-sensitive assets; the reduced
+    capacity then propagates through the *existing* cascade unchanged:
+    a substation that can no longer carry its load fails, the pumps it feeds
+    stop, and the facilities depending on those pumps are lost.
+
+    ``rain_depth_mm`` defaults to zero: a heat event is evaluated without a
+    storm, so the two hazards stay separate and nothing about the rainfall path
+    changes when heat is unused.  Passing a positive depth combines both.
+
+    Read-only, deterministic, and validated the same way as :func:`evaluate`.
+    """
+    if not isinstance(heat, Heat):
+        raise TypeError("heat must be a heat_model.Heat")
+
+    depth_mm = _validate_rain_depth_mm(rain_depth_mm)
+    result = evaluate(network, Hazard(rain_depth_mm=depth_mm), upgrades, heat=heat)
+    # The scenario metadata must describe everything that was simulated, so a
+    # combined event reports both halves.
+    hazard_metadata: Dict[str, Any] = dict(heat.as_dict())
+    hazard_metadata["rain_depth_mm"] = depth_mm
+    result.hazard = hazard_metadata
     return result
 
 

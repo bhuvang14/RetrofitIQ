@@ -53,17 +53,23 @@ Three coding-agent environments work on bounded tasks on separate laptops:
 
 These are provisional task assignments, not a ranking of model capability. Validate each agent with the short tasks in `docs/agent-workflow.md`. The human integration owner reviews and merges pull requests. Do not create parallel feature branches until the shared contracts and instructions are merged into `main`.
 
-## First-time setup
+## Quickstart
 
-The repository is currently a scaffold. The application is **not runnable yet** because the frontend and backend implementations have not been added.
+Needs Python 3.11 or later and Node 24. From the repository root, in Git Bash, macOS or Linux:
 
-After the implementation PRs land, the team should provide exact tested setup commands here. Until then, use the following workflow to prepare the repository:
+```bash
+scripts/dev.sh setup   # virtualenv and npm packages
+scripts/dev.sh test    # backend, engine, frontend tests and build
+scripts/dev.sh run     # http://localhost:5173
+```
 
-1. Clone the repository.
-2. Create a working branch from the latest `main`.
-3. Read `AGENTS.md`, `PROJECT_CONTEXT.md`, `STATUS.md` and `docs/` before assigning coding tasks.
-4. Freeze the contracts in `contracts/` before parallel implementation.
-5. Run the agent evaluation and create feature branches from the same updated `main`.
+PowerShell without Git Bash: follow [`docs/end-to-end.md`](docs/end-to-end.md). Demo script and offline fallback: [`docs/DEMO.md`](docs/DEMO.md).
+
+The optional copilot needs `ANTHROPIC_API_KEY` in the backend's environment (see `.env.example`). Everything else runs without it.
+
+## What the prototype does
+
+Six modules over one shared scenario result: dashboard, scenario simulator, dependency engine, copilot, adaptation and impact report. Corridor locations come from public maps (© OpenStreetMap contributors, ODbL; OpenCity drain layers) and engineering values are assumed. The model is not validated, and no output is a forecast or a certified design.
 
 ## Data honesty and provenance
 
@@ -90,4 +96,4 @@ A published drain line does not by itself establish hydraulic direction, depth o
 
 ## Current status
 
-See [`STATUS.md`](STATUS.md). This repository preparation package adds shared instructions, contracts and documentation; it does not implement the working application.
+See [`STATUS.md`](STATUS.md).

@@ -1,0 +1,91 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/retrofit-iq/contracts/sensitivity-response.schema.json",
+  "title": "POST /api/sensitivity response (request: simulate-request.schema.json)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "upgrade_ids",
+    "service_loss_after",
+    "strategy_ranking",
+    "variations",
+    "variation_percent",
+    "stable",
+    "provenance",
+    "note"
+  ],
+  "properties": {
+    "upgrade_ids": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "service_loss_after": {
+      "type": "number"
+    },
+    "strategy_ranking": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "variations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "parameter",
+          "change_percent",
+          "value",
+          "upgrade_ids",
+          "service_loss_after",
+          "selection_changed",
+          "ranking_changed"
+        ],
+        "properties": {
+          "parameter": {
+            "type": "string"
+          },
+          "change_percent": {
+            "type": "number"
+          },
+          "value": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "upgrade_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "service_loss_after": {
+            "type": "number"
+          },
+          "selection_changed": {
+            "type": "boolean"
+          },
+          "ranking_changed": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    "variation_percent": {
+      "type": "number"
+    },
+    "stable": {
+      "type": "boolean"
+    },
+    "provenance": {
+      "const": "MODELLED_OUTPUT"
+    },
+    "note": {
+      "type": "string"
+    }
+  }
+}

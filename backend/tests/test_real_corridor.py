@@ -1,0 +1,71 @@
+"""The corridor built from mapped sources: labelled honestly and usable."""
+
+import json
+from pathlib import Path
+
+import networkx as nx
+from fastapi.testclient import TestClient
+
+from app.datasets import DATASETS, REAL_FILE
+from app.main import app
+
+ROOT = Path(__file__).resolve().parents[2]
+AREA = "koramangala_80ft_real"
+
+
+def corridor():
+    return json.loads(REAL_FILE.read_text(encoding="utf-8"))
+
+
+def body(depth=30):
+    return {"area_id": AREA, "budget_inr": 6000000,
+            "rainfall": {"rain_depth_mm": depth, "duration_hours": 1,
+                         "source_class": "USER_ASSUMPTION"}}
+
+
+def test_only_positions_names_and_road_connectivity_are_marked_real():
+    real = {"lat", "lon", "name", "service_type", "kind"}
+    data = corridor()
+    for item in data["nodes"] + data["edges"]:
+        for key, source in item["provenance"].items():
+            if source == "REAL_SOURCE_GEOMETRY":
+                assert key in real, (item.get("id"), key)
+    for item in data["edges"]:
+        if item["attributes"].get("kind") != "road":
+            assert "REAL_SOURCE_GEOMETRY" not in item["provenance"].values()
+
+
+def test_the_road_network_is_a_tree_with_no_invented_loops():
+    roads = nx.Graph((e["source"], e["target"]) for e in corridor()["edges"]
+                     if e["attributes"].get("kind") == "road")
+    assert nx.is_tree(roads)
+
+
+def test_every_source_is_recorded_in_the_manifest():
+    manifest = json.loads(
+        (ROOT / "simulation-engine" / "data" / "manifest.json").read_text(encoding="utf-8"))
+    assert manifest["area_id"] == AREA
+    for source in manifest["sources"]:
+        for field in ("source_url", "publisher", "license", "retrieved_at", "sha256",
+                      "limitations"):
+            assert source[field]
+
+
+def test_the_api_runs_it_without_calling_it_synthetic():
+    response = TestClient(app).post("/api/simulate", json=body())
+    assert response.status_code == 200
+    result = response.json()
+    assert not any("data is synthetic" in text for text in result["limitations"])
+    assert not any("synthetic" in text for text in result["assumptions"])
+    assert not any("synthetic" in link["assumption"] for link in result["dependencies"])
+    kinds = {link["kind"]: link["provenance"] for link in result["network"]["links"]}
+    assert kinds["road"] == "REAL_SOURCE_GEOMETRY"
+    assert kinds["power"] == kinds["drain_flow"] == "USER_ASSUMPTION"
+    loss = next(m for m in result["comparison"] if m["key"] == "service_loss")
+    assert loss["after"] < loss["baseline"]
+
+
+def test_it_is_the_only_dataset_the_interface_offers():
+    areas = TestClient(app).get("/api/v1/areas").json()["areas"]
+    assert [a["area_id"] for a in areas] == [AREA]
+    assert next(iter(DATASETS)) == AREA

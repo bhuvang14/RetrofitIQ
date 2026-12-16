@@ -2,48 +2,49 @@
 
 > Update this file when work is merged into the shared integration branch. Do not mark locally generated or unreviewed code as complete.
 
-## Current phase
+**Integration owner: TBD, to be filled by project lead**
 
-Repository preparation / foundation. The current repository is a scaffold; the application implementation has not been verified as present.
+## Current state (2026-12-16)
 
-## Baseline status
+A screening-level prototype with six modules is built, tested and merged into `main` (pull request #5). Detail: `PROGRESS.md`; demo: `docs/DEMO.md`.
 
-- [x] Repository created and initial folder scaffold committed.
-- [x] Shared product definition and agent operating rules drafted in this bootstrap package.
-- [x] Initial common data/API contracts drafted in this bootstrap package.
-- [ ] Bootstrap package reviewed and merged by repository owner.
-- [ ] Agent responsibilities and human integration owner confirmed by the team.
-- [ ] Three agent evaluation tasks completed.
-- [ ] Study area selected through a documented data-readiness check.
-- [ ] Dataset snapshot and provenance manifest created.
-- [ ] Frontend shell loads the selected study area.
-- [ ] Deterministic P0 simulation implemented and tested.
-- [ ] Road-access impact and facility reachability demonstrated.
-- [ ] One adaptation variant compared against the baseline.
-- [ ] AI copilot calls approved tools and grounds answers in run results.
-- [ ] Full integrated demo rehearsed.
+- [x] Deterministic engine: rainfall, drainage, road proxy, facility access, heat, wind rules, air-quality indicators, adaptation optimiser.
+- [x] Geospatial loader and synthetic corridor with per-value provenance.
+- [x] API contract 1.1 with one canonical scenario result.
+- [x] Six-module interface, limitations panel, report export.
+- [x] Copilot with an allow-listed tool set (tested with a mocked client only).
+- [x] Setup script, CI workflow, offline demo fallback.
+- [x] Merged to `main`.
+- [ ] Integration owner approves contract 1.1 and the `upgrade_ids` request field.
+- [ ] Copilot tried against the live model service.
+- [ ] Model validation against observations. Not done; no observed data is used.
+- [ ] Full demo rehearsal.
 
-## Current P0 milestone
+## Test results
 
-Freeze and merge common contracts, shared instructions and ownership boundaries before parallel feature implementation.
+| Suite | Result |
+|---|---|
+| Backend | 134 passed |
+| Engine and geospatial | 344 passed, 0 skipped |
+| Frontend | 21 passed, build OK |
+| Browser end-to-end (live backend, local only, not in CI) | 2 passed |
 
-## Active blockers
+## Resolved blockers
 
-- Confirm the human integration owner with repository owner/team.
-- Inspect candidate Bengaluru data files and select a micro-area only after checking layer overlap, geometry, CRS and network topology.
-- Confirm the actual runtime and hardware details of the three laptops; do not assume they share compute.
+- Study area: 80 Feet Road, Koramangala, with mapped road, drain, facility and substation locations; engineering values are assumed. The synthetic networks remain only as test fixtures.
+- Five skipped cascade tests corrected and re-enabled.
+- A hardened pumped drain no longer fails when its substation does.
+- The heat model and geospatial loader are connected to the API and interface.
 
-## Branch plan after foundation merge
+## Open items
 
-- `main` — always-runnable integration baseline.
-- `feature/api-ui` — Claude Code application layer.
-- `feature/simulation-engine` — DeepSeek Harness simulation layer.
-- `feature/geospatial-data` — GLM-5.3 geospatial/data layer.
+- Integration owner not named.
+- No surveyed drain capacities, flow directions or power links; costs are unverified.
+- The copilot endpoint has no authentication or rate limit.
+- `graphify-out/.graphify_python` and `.graphify_root` are tracked and hold one laptop's local paths.
 
-## Latest merged commit
+## Knowledge-graph health
 
-Not yet recorded for this bootstrap package. The human integration owner should update this after merge.
+The graphify health check reported **129 dangling edges** and **200 collapsed edges**. Those figures come from the extraction-stage check. After the rebuild on this branch (1548 nodes, 3089 edges), a check of the built `graph.json` shows 0 dangling and 0 collapsed edges; that check cannot see edges dropped before the graph was built.
 
-## Next action
-
-Review the bootstrap PR/package, merge approved shared contracts, then run the 30-minute agent evaluation in `docs/agent-workflow.md`.
+The graph is a navigation aid and may be incomplete; do not treat a missing edge as proof that no dependency exists.

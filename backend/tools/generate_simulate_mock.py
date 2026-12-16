@@ -17,14 +17,14 @@ from app.models import SimulateRequest  # noqa: E402
 from app.simulate import run_simulation  # noqa: E402
 
 REQUEST = {
-    "area_id": "synthetic_corridor_01",
+    "area_id": "koramangala_80ft_synthetic",
     "rainfall": {
-        "rain_depth_mm": 60,
+        "rain_depth_mm": 20,
         "duration_hours": 1,
         "runoff_coefficient": 0.7,
         "source_class": "USER_ASSUMPTION",
     },
-    "budget_inr": 3_000_000,
+    "budget_inr": 6_000_000,
 }
 
 

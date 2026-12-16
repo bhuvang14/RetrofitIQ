@@ -7,9 +7,9 @@ These are provisional task assignments. Evaluate each agent with the tasks in `d
 | Laptop / agent | Primary responsibility | Proposed owned paths |
 |---|---|---|
 | Laptop A — Claude Code | Application, frontend, FastAPI routes and integration | `frontend/**`, `backend/**`, application wiring |
-| Laptop B — DeepSeek Harness + DeepSeek V4.1 Flash | Deterministic simulation algorithms and tests | `simulation-engine/src/retrofit_iq/simulation/**`, `simulation-engine/tests/simulation/**` |
-| Laptop C — GLM-5.3 | Geospatial ingestion, dataset checks and provenance | `simulation-engine/src/retrofit_iq/geospatial/**`, `simulation-engine/data/**`, `scripts/data/**`, `simulation-engine/tests/geospatial/**` |
-| Human integration owner | Contract approval, main-branch integration, scope and final demo | `main`, `contracts/**`, `AGENTS.md`, `PROJECT_CONTEXT.md`, `STATUS.md`, decision approvals |
+| Laptop B — DeepSeek Harness + DeepSeek V4.1 Flash | Deterministic simulation algorithms and tests | `simulation-engine/src/*.py`, `simulation-engine/tests/*.py` |
+| Laptop C — GLM-5.3 | Geospatial ingestion, dataset checks and provenance | `geospatial/**`, `simulation-engine/data/**`, `simulation-engine/tests/geospatial/**` |
+| Human integration owner (TBD) | Contract approval, main-branch integration, scope and final demo | `main`, `contracts/**`, `AGENTS.md`, `PROJECT_CONTEXT.md`, `STATUS.md`, decision approvals |
 
 ## Ownership rules
 

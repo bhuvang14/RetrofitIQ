@@ -1,133 +1,729 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://example.invalid/retrofit-iq/contracts/simulate-response.schema.json",
-  "title": "POST /api/simulate response",
+  "title": "POST /api/simulate response: the canonical scenario result (version 1.1)",
   "type": "object",
   "additionalProperties": false,
   "required": [
-    "schema_version", "run_id", "scenario_id", "status", "model_version", "dataset_version",
-    "request", "network", "baseline", "intervention", "after", "comparison", "assumptions", "warnings"
+    "schema_version",
+    "run_id",
+    "scenario_id",
+    "status",
+    "model_version",
+    "dataset_version",
+    "request",
+    "network",
+    "baseline",
+    "intervention",
+    "after",
+    "comparison",
+    "assumptions",
+    "warnings",
+    "preset",
+    "active_hazards",
+    "inputs",
+    "strategies",
+    "drainage",
+    "affected_assets",
+    "dependencies",
+    "cascade_events",
+    "accessibility",
+    "recovery",
+    "choke_points",
+    "indicators",
+    "limitations",
+    "validation_status"
   ],
   "properties": {
-    "schema_version": { "const": "1.0.0" },
-    "run_id": { "type": "string" },
-    "scenario_id": { "type": "string" },
-    "status": { "const": "COMPLETED" },
-    "model_version": { "type": "string" },
-    "dataset_version": { "type": "string" },
-    "request": { "$ref": "simulate-request.schema.json" },
+    "schema_version": {
+      "const": "1.1.0"
+    },
+    "run_id": {
+      "type": "string"
+    },
+    "scenario_id": {
+      "type": "string"
+    },
+    "status": {
+      "const": "COMPLETED"
+    },
+    "model_version": {
+      "type": "string"
+    },
+    "dataset_version": {
+      "type": "string"
+    },
+    "request": {
+      "$ref": "simulate-request.schema.json"
+    },
     "network": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["layout", "assets", "links"],
+      "required": [
+        "layout",
+        "assets",
+        "links"
+      ],
       "properties": {
-        "layout": { "const": "SCHEMATIC", "description": "x/y are drawing positions, not geographic coordinates." },
-        "assets": { "type": "array", "items": { "$ref": "#/$defs/asset" } },
-        "links": { "type": "array", "items": { "$ref": "#/$defs/link" } }
+        "layout": {
+          "const": "SCHEMATIC",
+          "description": "x/y are drawing positions, not geographic coordinates."
+        },
+        "assets": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/asset"
+          }
+        },
+        "links": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/link"
+          }
+        }
       }
     },
-    "baseline": { "$ref": "#/$defs/run", "description": "No upgrades applied." },
+    "baseline": {
+      "$ref": "#/$defs/run",
+      "description": "No upgrades applied."
+    },
     "intervention": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["budget_inr", "spent_inr", "remaining_inr", "selection_method", "options"],
+      "required": [
+        "budget_inr",
+        "spent_inr",
+        "remaining_inr",
+        "selection_method",
+        "options"
+      ],
       "properties": {
-        "budget_inr": { "type": "number", "minimum": 0 },
-        "spent_inr": { "type": "number", "minimum": 0 },
-        "remaining_inr": { "type": "number", "minimum": 0 },
-        "selection_method": { "type": "string", "description": "How upgrades were chosen within the budget." },
-        "options": { "type": "array", "items": { "$ref": "#/$defs/option" } }
+        "budget_inr": {
+          "type": "number",
+          "minimum": 0
+        },
+        "spent_inr": {
+          "type": "number",
+          "minimum": 0
+        },
+        "remaining_inr": {
+          "type": "number",
+          "minimum": 0
+        },
+        "selection_method": {
+          "type": "string",
+          "description": "How upgrades were chosen within the budget."
+        },
+        "options": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/option"
+          }
+        }
       }
     },
-    "after": { "$ref": "#/$defs/run", "description": "Same storm with the selected upgrades." },
-    "comparison": { "type": "array", "items": { "$ref": "#/$defs/metric" } },
-    "assumptions": { "type": "array", "items": { "type": "string" } },
-    "warnings": { "type": "array", "items": { "type": "string" } }
+    "after": {
+      "$ref": "#/$defs/run",
+      "description": "Same storm with the selected upgrades."
+    },
+    "comparison": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/metric"
+      }
+    },
+    "assumptions": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "warnings": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "preset": {
+      "enum": [
+        "custom",
+        "heavy_rain",
+        "storm",
+        "hot_still_day"
+      ]
+    },
+    "active_hazards": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "rainfall",
+          "heat",
+          "wind",
+          "air_quality"
+        ]
+      }
+    },
+    "inputs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "value",
+          "unit",
+          "provenance"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "value": {
+            "type": [
+              "number",
+              "boolean",
+              "null"
+            ]
+          },
+          "unit": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "provenance": {
+            "$ref": "#/$defs/provenance"
+          }
+        }
+      }
+    },
+    "strategies": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "key",
+          "label",
+          "upgrade_ids",
+          "cost_inr",
+          "service_loss_baseline",
+          "service_loss_after",
+          "benefit",
+          "benefit_per_lakh_inr"
+        ],
+        "properties": {
+          "key": {
+            "enum": [
+              "exact_best",
+              "highest_risk_first",
+              "cheapest_first"
+            ]
+          },
+          "label": {
+            "type": "string"
+          },
+          "upgrade_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "cost_inr": {
+            "type": "number"
+          },
+          "service_loss_baseline": {
+            "type": "number"
+          },
+          "service_loss_after": {
+            "type": "number"
+          },
+          "benefit": {
+            "type": "number"
+          },
+          "benefit_per_lakh_inr": {
+            "type": "number"
+          }
+        }
+      }
+    },
+    "drainage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "baseline",
+        "after"
+      ],
+      "properties": {
+        "baseline": {
+          "$ref": "#/$defs/drainage"
+        },
+        "after": {
+          "$ref": "#/$defs/drainage"
+        }
+      }
+    },
+    "affected_assets": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "baseline",
+        "after"
+      ],
+      "properties": {
+        "baseline": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "asset_id",
+              "state",
+              "reasons"
+            ],
+            "properties": {
+              "asset_id": {
+                "type": "string"
+              },
+              "state": {
+                "type": "string"
+              },
+              "reasons": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "after": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "asset_id",
+              "state",
+              "reasons"
+            ],
+            "properties": {
+              "asset_id": {
+                "type": "string"
+              },
+              "state": {
+                "type": "string"
+              },
+              "reasons": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "dependencies": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/dependency"
+      }
+    },
+    "cascade_events": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "baseline",
+        "after"
+      ],
+      "properties": {
+        "baseline": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/event"
+          }
+        },
+        "after": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/event"
+          }
+        }
+      }
+    },
+    "accessibility": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "baseline",
+        "after"
+      ],
+      "properties": {
+        "baseline": {
+          "$ref": "#/$defs/accessibility"
+        },
+        "after": {
+          "$ref": "#/$defs/accessibility"
+        }
+      }
+    },
+    "recovery": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "baseline",
+        "after"
+      ],
+      "properties": {
+        "baseline": {
+          "$ref": "#/$defs/recovery"
+        },
+        "after": {
+          "$ref": "#/$defs/recovery"
+        }
+      }
+    },
+    "choke_points": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "asset_id",
+          "label",
+          "score",
+          "provenance"
+        ],
+        "properties": {
+          "asset_id": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "score": {
+            "type": "number"
+          },
+          "provenance": {
+            "$ref": "#/$defs/provenance"
+          }
+        }
+      }
+    },
+    "indicators": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "air_quality"
+      ],
+      "properties": {
+        "air_quality": {
+          "oneOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "aqi",
+                "band",
+                "band_source",
+                "clinic_demand_factor",
+                "repair_time_factor",
+                "clinics"
+              ],
+              "properties": {
+                "aqi": {
+                  "type": "number"
+                },
+                "band": {
+                  "type": "string"
+                },
+                "band_source": {
+                  "type": "string"
+                },
+                "clinic_demand_factor": {
+                  "type": "number"
+                },
+                "repair_time_factor": {
+                  "type": "number"
+                },
+                "clinics": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "limitations": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "validation_status": {
+      "const": "NOT_VALIDATED"
+    }
   },
   "$defs": {
     "provenance": {
-      "enum": ["REAL_SOURCE_GEOMETRY", "ESTIMATED_ATTRIBUTE", "SYNTHETIC_ASSET", "USER_ASSUMPTION", "MODELLED_OUTPUT"]
+      "enum": [
+        "REAL_SOURCE_GEOMETRY",
+        "ESTIMATED_ATTRIBUTE",
+        "SYNTHETIC_ASSET",
+        "USER_ASSUMPTION",
+        "MODELLED_OUTPUT"
+      ]
     },
     "asset": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["asset_id", "kind", "label", "x", "y", "provenance", "attributes"],
+      "required": [
+        "asset_id",
+        "kind",
+        "label",
+        "code",
+        "x",
+        "y",
+        "lat",
+        "lon",
+        "provenance",
+        "attributes"
+      ],
       "properties": {
-        "asset_id": { "type": "string" },
-        "kind": { "enum": ["entry", "road", "drain", "power", "facility"] },
-        "label": { "type": "string" },
-        "x": { "type": "number" },
-        "y": { "type": "number" },
-        "provenance": { "$ref": "#/$defs/provenance" },
+        "asset_id": {
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "entry",
+            "road",
+            "drain",
+            "power",
+            "facility"
+          ]
+        },
+        "label": {
+          "type": "string"
+        },
+        "x": {
+          "type": "number"
+        },
+        "y": {
+          "type": "number"
+        },
+        "provenance": {
+          "$ref": "#/$defs/provenance"
+        },
         "attributes": {
           "type": "array",
           "items": {
             "type": "object",
             "additionalProperties": false,
-            "required": ["name", "value", "unit", "provenance"],
+            "required": [
+              "name",
+              "value",
+              "unit",
+              "provenance"
+            ],
             "properties": {
-              "name": { "type": "string" },
-              "value": { "type": ["number", "string"] },
-              "unit": { "type": ["string", "null"] },
-              "provenance": { "$ref": "#/$defs/provenance" }
+              "name": {
+                "type": "string"
+              },
+              "value": {
+                "type": [
+                  "number",
+                  "string"
+                ]
+              },
+              "unit": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "provenance": {
+                "$ref": "#/$defs/provenance"
+              }
             }
           }
+        },
+        "code": {
+          "type": "string"
+        },
+        "lat": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "lon": {
+          "type": [
+            "number",
+            "null"
+          ]
         }
       }
     },
     "link": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["from", "to", "kind", "provenance"],
+      "required": [
+        "from",
+        "to",
+        "kind",
+        "provenance"
+      ],
       "properties": {
-        "from": { "type": "string" },
-        "to": { "type": "string" },
-        "kind": { "enum": ["road", "access", "drain_flow", "road_drain", "power"] },
-        "provenance": { "$ref": "#/$defs/provenance" }
+        "from": {
+          "type": "string"
+        },
+        "to": {
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "road",
+            "access",
+            "drain_flow",
+            "road_drain",
+            "power"
+          ]
+        },
+        "provenance": {
+          "$ref": "#/$defs/provenance"
+        }
       }
     },
     "run": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["upgrade_ids", "frames"],
+      "required": [
+        "upgrade_ids",
+        "frames"
+      ],
       "properties": {
-        "upgrade_ids": { "type": "array", "items": { "type": "string" } },
+        "upgrade_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
         "frames": {
           "type": "array",
           "minItems": 4,
           "maxItems": 4,
           "prefixItems": [
-            { "$ref": "#/$defs/frame", "properties": { "step": { "const": "t0_baseline" } } },
-            { "$ref": "#/$defs/frame", "properties": { "step": { "const": "t1_direct_stress" } } },
-            { "$ref": "#/$defs/frame", "properties": { "step": { "const": "t2_cascade" } } },
-            { "$ref": "#/$defs/frame", "properties": { "step": { "const": "t3_service_impact" } } }
+            {
+              "$ref": "#/$defs/frame",
+              "properties": {
+                "step": {
+                  "const": "t0_baseline"
+                }
+              }
+            },
+            {
+              "$ref": "#/$defs/frame",
+              "properties": {
+                "step": {
+                  "const": "t1_direct_stress"
+                }
+              }
+            },
+            {
+              "$ref": "#/$defs/frame",
+              "properties": {
+                "step": {
+                  "const": "t2_cascade"
+                }
+              }
+            },
+            {
+              "$ref": "#/$defs/frame",
+              "properties": {
+                "step": {
+                  "const": "t3_service_impact"
+                }
+              }
+            }
           ]
         }
       }
     },
     "frame": {
       "type": "object",
-      "required": ["step", "label", "assets", "provenance"],
+      "required": [
+        "step",
+        "label",
+        "assets",
+        "provenance"
+      ],
       "additionalProperties": false,
       "properties": {
-        "step": { "enum": ["t0_baseline", "t1_direct_stress", "t2_cascade", "t3_service_impact"] },
-        "label": { "type": "string" },
-        "provenance": { "const": "MODELLED_OUTPUT" },
+        "step": {
+          "enum": [
+            "t0_baseline",
+            "t1_direct_stress",
+            "t2_cascade",
+            "t3_service_impact"
+          ]
+        },
+        "label": {
+          "type": "string"
+        },
+        "provenance": {
+          "const": "MODELLED_OUTPUT"
+        },
         "assets": {
           "type": "object",
           "description": "State of every asset at this step, keyed by asset_id.",
           "additionalProperties": {
             "type": "object",
             "additionalProperties": false,
-            "required": ["state", "reasons"],
+            "required": [
+              "state",
+              "reasons"
+            ],
             "properties": {
               "state": {
-                "enum": ["normal", "stressed", "failed", "blocked", "lost"],
+                "enum": [
+                  "normal",
+                  "stressed",
+                  "failed",
+                  "blocked",
+                  "lost"
+                ],
                 "description": "blocked applies to roads (modelled disruption proxy); lost applies to facilities."
               },
-              "reasons": { "type": "array", "items": { "type": "string" } },
-              "overflow_m3": { "type": ["number", "null"], "minimum": 0 },
-              "utilisation": { "type": ["number", "null"], "minimum": 0, "description": "Drains only. null when not finite." }
+              "reasons": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "overflow_m3": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 0
+              },
+              "utilisation": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 0,
+                "description": "Drains only. null when not finite."
+              }
             }
           }
         }
@@ -136,29 +732,412 @@
     "option": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["upgrade_id", "target_asset_id", "label", "cost_inr", "cost_provenance", "selected", "reason"],
+      "required": [
+        "upgrade_id",
+        "target_asset_id",
+        "label",
+        "cost_inr",
+        "cost_provenance",
+        "selected",
+        "reason"
+      ],
       "properties": {
-        "upgrade_id": { "type": "string" },
-        "target_asset_id": { "type": "string" },
-        "label": { "type": "string" },
-        "cost_inr": { "type": "number", "minimum": 0 },
-        "cost_provenance": { "$ref": "#/$defs/provenance" },
-        "selected": { "type": "boolean" },
-        "reason": { "type": "string" }
+        "upgrade_id": {
+          "type": "string"
+        },
+        "target_asset_id": {
+          "type": "string"
+        },
+        "label": {
+          "type": "string"
+        },
+        "cost_inr": {
+          "type": "number",
+          "minimum": 0
+        },
+        "cost_provenance": {
+          "$ref": "#/$defs/provenance"
+        },
+        "selected": {
+          "type": "boolean"
+        },
+        "reason": {
+          "type": "string"
+        }
       }
     },
     "metric": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["key", "label", "unit", "baseline", "after", "delta", "provenance"],
+      "required": [
+        "key",
+        "label",
+        "unit",
+        "baseline",
+        "after",
+        "delta",
+        "provenance"
+      ],
       "properties": {
-        "key": { "type": "string" },
-        "label": { "type": "string" },
-        "unit": { "type": ["string", "null"] },
-        "baseline": { "type": "number" },
-        "after": { "type": "number" },
-        "delta": { "type": "number", "description": "after - baseline" },
-        "provenance": { "const": "MODELLED_OUTPUT" }
+        "key": {
+          "type": "string"
+        },
+        "label": {
+          "type": "string"
+        },
+        "unit": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "baseline": {
+          "type": "number"
+        },
+        "after": {
+          "type": "number"
+        },
+        "delta": {
+          "type": "number",
+          "description": "after - baseline"
+        },
+        "provenance": {
+          "const": "MODELLED_OUTPUT"
+        }
+      }
+    },
+    "dependency": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source",
+        "destination",
+        "type",
+        "trigger",
+        "effect",
+        "provenance",
+        "assumption"
+      ],
+      "properties": {
+        "source": {
+          "type": "string"
+        },
+        "destination": {
+          "type": "string"
+        },
+        "type": {
+          "enum": [
+            "drain_flow",
+            "road_drain",
+            "power",
+            "access",
+            "road",
+            "heat",
+            "wind"
+          ]
+        },
+        "trigger": {
+          "type": "string"
+        },
+        "effect": {
+          "type": "string"
+        },
+        "provenance": {
+          "$ref": "#/$defs/provenance"
+        },
+        "assumption": {
+          "type": "string"
+        }
+      }
+    },
+    "event": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source",
+        "destination",
+        "type",
+        "trigger",
+        "effect",
+        "provenance",
+        "assumption",
+        "step"
+      ],
+      "properties": {
+        "source": {
+          "type": "string"
+        },
+        "destination": {
+          "type": "string"
+        },
+        "type": {
+          "enum": [
+            "drain_flow",
+            "road_drain",
+            "power",
+            "access",
+            "road",
+            "heat",
+            "wind"
+          ]
+        },
+        "trigger": {
+          "type": "string"
+        },
+        "effect": {
+          "type": "string"
+        },
+        "provenance": {
+          "$ref": "#/$defs/provenance"
+        },
+        "assumption": {
+          "type": "string"
+        },
+        "step": {
+          "enum": [
+            "t0_baseline",
+            "t1_direct_stress",
+            "t2_cascade",
+            "t3_service_impact"
+          ]
+        }
+      }
+    },
+    "drainage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "runoff_volume_m3",
+        "peak_flow_m3s",
+        "discharged_m3",
+        "stored_m3",
+        "overflow_m3",
+        "mass_balance_residual_m3",
+        "drains"
+      ],
+      "properties": {
+        "runoff_volume_m3": {
+          "type": "number"
+        },
+        "peak_flow_m3s": {
+          "type": "number"
+        },
+        "discharged_m3": {
+          "type": "number"
+        },
+        "stored_m3": {
+          "type": "number"
+        },
+        "overflow_m3": {
+          "type": "number"
+        },
+        "mass_balance_residual_m3": {
+          "type": "number"
+        },
+        "drains": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "asset_id",
+              "inflow_m3",
+              "passed_m3",
+              "stored_m3",
+              "overflow_m3",
+              "capacity_m3s",
+              "utilisation"
+            ],
+            "properties": {
+              "asset_id": {
+                "type": "string"
+              },
+              "inflow_m3": {
+                "type": "number"
+              },
+              "passed_m3": {
+                "type": "number"
+              },
+              "stored_m3": {
+                "type": "number"
+              },
+              "overflow_m3": {
+                "type": "number"
+              },
+              "capacity_m3s": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "utilisation": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "accessibility": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "facilities",
+        "blocked_roads",
+        "ambulance_route"
+      ],
+      "properties": {
+        "facilities": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "asset_id",
+              "label",
+              "priority_weight",
+              "road_access",
+              "powered",
+              "within_capacity",
+              "lost"
+            ],
+            "properties": {
+              "asset_id": {
+                "type": "string"
+              },
+              "label": {
+                "type": "string"
+              },
+              "priority_weight": {
+                "type": "number"
+              },
+              "road_access": {
+                "type": "boolean"
+              },
+              "powered": {
+                "type": "boolean"
+              },
+              "within_capacity": {
+                "type": "boolean"
+              },
+              "lost": {
+                "type": "boolean"
+              }
+            }
+          }
+        },
+        "blocked_roads": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "ambulance_route": {
+          "oneOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "from",
+                "to",
+                "usual_path",
+                "path",
+                "blocked_on_usual_route",
+                "provenance"
+              ],
+              "properties": {
+                "from": {
+                  "type": "string"
+                },
+                "to": {
+                  "type": "string"
+                },
+                "usual_path": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "path": {
+                  "type": [
+                    "array",
+                    "null"
+                  ],
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "blocked_on_usual_route": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "provenance": {
+                  "$ref": "#/$defs/provenance"
+                }
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "recovery": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "items",
+        "time_factor",
+        "crew_hours",
+        "longest_hours"
+      ],
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "asset_id",
+              "kind",
+              "hours",
+              "provenance"
+            ],
+            "properties": {
+              "asset_id": {
+                "type": "string"
+              },
+              "kind": {
+                "enum": [
+                  "drain",
+                  "road",
+                  "power"
+                ]
+              },
+              "hours": {
+                "type": "number"
+              },
+              "provenance": {
+                "$ref": "#/$defs/provenance"
+              }
+            }
+          }
+        },
+        "time_factor": {
+          "type": "number"
+        },
+        "crew_hours": {
+          "type": "number"
+        },
+        "longest_hours": {
+          "type": "number"
+        }
       }
     }
   }
