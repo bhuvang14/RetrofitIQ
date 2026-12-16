@@ -145,7 +145,7 @@ export default function ReportBody({ result, area, sensitivity }: Props) {
       <section className="card">
         <h2>Assumptions, provenance and limitations</h2>
         <ul>
-          {[...new Set([...LIMITS, ...result.limitations, ...result.warnings, ...result.assumptions])].map(
+          {[...new Set([...(result.limitations.length ? result.limitations : LIMITS), ...result.warnings, ...result.assumptions])].map(
             (text) => <li key={text}>{text}</li>,
           )}
         </ul>

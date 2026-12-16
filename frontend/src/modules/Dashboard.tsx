@@ -6,7 +6,7 @@ import type { Provenance, SimulateResponse } from '../types'
 import { activeHazards, metric, nameOf } from './shared'
 
 const LEGEND: [Provenance, string][] = [
-  ['REAL_SOURCE_GEOMETRY', 'Geometry from a documented source (none in this dataset yet).'],
+  ['REAL_SOURCE_GEOMETRY', 'Geometry from a documented source, such as OpenStreetMap.'],
   ['ESTIMATED_ATTRIBUTE', 'Derived estimate, not field-verified.'],
   ['SYNTHETIC_ASSET', 'Invented asset, identity or location.'],
   ['USER_ASSUMPTION', 'A parameter or input someone chose.'],
@@ -28,7 +28,7 @@ export default function Dashboard({ result }: { result: SimulateResponse }) {
       <h2>Urban Intelligence Dashboard</h2>
       <p>
         Active hazards: <strong>{activeHazards(result)}</strong> <ProvenanceBadge value="USER_ASSUMPTION" /> ·{' '}
-        {counts.map(([kind, count]) => `${count} ${kind} assets`).join(', ')}
+        {counts.map(([kind, count]) => `${count} ${kind} asset${count === 1 ? '' : 's'}`).join(', ')}
       </p>
       <div className="tiles">
         {TILES.map((key) => {
