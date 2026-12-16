@@ -115,16 +115,31 @@ def base_graph() -> nx.Graph:
 
 
 def graph_with_empty_roads() -> nx.Graph:
-    """Variant that floods the whole chain, so the cascade reaches a facility.
+    """Variant that floods the chain past the clinic spur, cutting the clinic off.
 
     Storage is removed from every drain and the outlet is throttled to nothing,
-    which makes D3 spill the volume it received.  R3 and R4 sit under D3, so
-    both the clinic spur and the hospital spur become impassable.
+    which makes D3 spill the volume it received onto R3.  Two further
+    assumptions shape this variant:
+
+    * D1 is widened here so it conveys the whole storm, keeping R1 open and the
+      hospital reachable;
+    * the hospital spur R4 is re-linked to the mid-chain drain D2, which never
+      spills, so only the clinic spur R3 closes.
+
+    R3 then becomes impassable while R4 stays open, so the cascade cuts off the
+    clinic alone.
     """
     graph = base_graph()
     for drain in ("D1", "D2", "D3"):
         graph.nodes[drain]["storage_m3"] = 0.0
     graph.nodes["D3"]["capacity_m3s"] = 0.0
+    # assumed: widened head drain (180 m3 of capacity against 175 m3 of runoff)
+    graph.nodes["D1"]["capacity_m3s"] = 0.050
+    # assumed: hospital spur moved off the throttled outlet onto D2
+    graph.nodes["R4"]["drain"] = "D2"
+    if graph.has_edge("R4", "D3"):
+        graph.remove_edge("R4", "D3")
+    graph.add_edge("R4", "D2", link="drain")
     return graph
 
 

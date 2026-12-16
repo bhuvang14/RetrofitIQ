@@ -357,6 +357,21 @@ def _step_t1(network: Network, hazard: Hazard, context: Dict[str, Any]) -> Dict[
     }
 
 
+def _failure_blocked_roads(network: Network, context: Dict[str, Any]) -> Set[Any]:
+    """Roads closed by a structural failure rather than by drain overflow.
+
+    A drain that has failed outright cannot convey anything, so the roads
+    linked to it are impassable; a road that has itself failed is impassable.
+    """
+    blocked: Set[Any] = set()
+    failed_drains = set(context.get("failed_drains") or ())
+    failed_roads = set(context.get("failed_roads") or ())
+    for road, drain_name in (network.road_drain_links or {}).items():
+        if road in failed_roads or drain_name in failed_drains:
+            blocked.add(road)
+    return blocked
+
+
 def _step_t2(network: Network, hazard: Hazard, context: Dict[str, Any]) -> Dict[str, Any]:
     """Cascade: blocked roads, dead pumps, powerless clinics, lost access."""
     graph = network.graph
@@ -364,6 +379,9 @@ def _step_t2(network: Network, hazard: Hazard, context: Dict[str, Any]) -> Dict[
     hazard_result: HazardResult = context["hazard_result"]
 
     blocked = hazard_model.blocked_roads(network, hazard_result, upgrades) if graph is not None else set()
+    # a structurally failed drain blocks the roads linked to it, and a failed
+    # road is impassable in its own right, independently of any rainfall.
+    blocked = blocked | _failure_blocked_roads(network, context)
     context["blocked_roads"] = blocked
 
     if graph is None:
@@ -589,6 +607,11 @@ def evaluate(network: Any, hazard: Hazard, upgrades: Optional[Iterable[str]] = N
 def cascade_scores(network: Any, hazard: Hazard, upgrades: Optional[Iterable[str]] = None) -> Dict[str, float]:
     """Cascade score of every asset = service loss when that asset alone fails.
 
+    The score is a property of the network alone: the storm is switched off, so
+    the only water in play is the intrinsic runoff of a dry catchment.  A failed
+    drain blocks the roads linked to it, a failed road is impassable, and a
+    failed power node stops whatever depends on it.
+
     Read-only: each scenario is evaluated on a fresh adapter, so neither the
     caller's graph nor the module state is modified.
     """
@@ -598,19 +621,30 @@ def cascade_scores(network: Any, hazard: Hazard, upgrades: Optional[Iterable[str
     protected = {
         name for name, up in resolved.drain_upgrades.items() if up and up in upgrade_set
     }
+    # scoring is hazard-independent: no rain, no storm
+    dry = Hazard(
+        rain_depth_mm=0.0,
+        duration_hours=hazard.duration_hours,
+        runoff_coefficient=hazard.runoff_coefficient,
+    )
 
-    def _run(failed_drains: Sequence[str], failed_power: Sequence[str]) -> float:
+    def _run(
+        failed_drains: Sequence[str],
+        failed_power: Sequence[str],
+        failed_roads: Sequence[str] = (),
+    ) -> float:
         context: Dict[str, Any] = {
             "upgrades": upgrade_set,
             "protected_drains": protected,
             "failed_drains": set(failed_drains) & set(resolved.drains) - protected,
             "failed_power": set(failed_power),
+            "failed_roads": set(failed_roads),
             "area_overrides": None,
             "graph": graph,
             "entry_node": resolved.entry_node or (_default_entry(graph) if graph is not None else None),
         }
-        _run_steps(resolved, hazard, context)
-        return float(_step_t3(resolved, hazard, context)["service_loss"])
+        _run_steps(resolved, dry, context)
+        return float(_step_t3(resolved, dry, context)["service_loss"])
 
     baseline = _run((), ())
 
@@ -629,7 +663,9 @@ def cascade_scores(network: Any, hazard: Hazard, upgrades: Optional[Iterable[str
     for kind, name in assets:
         if kind == "drain":
             loss = _run([name], ())
-        else:
-            loss = _run((), [name] if kind == "power" else ())
+        elif kind == "power":
+            loss = _run((), [name])
+        else:  # road
+            loss = _run((), (), [name])
         scores[str(name)] = round(max(loss - baseline, 0.0), 9)
     return scores
