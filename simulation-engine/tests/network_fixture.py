@@ -154,3 +154,46 @@ def graph_with_power_failure() -> nx.Graph:
     graph.nodes["P1"]["capacity_mw"] = 0.0
     graph.nodes["P1"]["load_mw"] = 4.0
     return graph
+
+
+# ---------------------------------------------------------------------------
+# Heat fixtures
+# ---------------------------------------------------------------------------
+
+# assumed: ambient temperatures used to probe the heat rule.  These are test
+# points chosen to sit either side of the config thresholds; they are not
+# calibrated values (see the USER_ASSUMPTION block in src/config.py).  They are
+# deliberately named differently from the config constants so a test can never
+# mistake one for the other.
+HEAT_COOL_C = 20.0
+HEAT_WARM_C = 40.0
+HEAT_HOT_C = 46.0
+
+# P1 carries a 4.0 MW load against 8.0 MW of capacity, so it only fails once
+# heat has halved its capacity: 8.0 * 0.5 == 4.0 MW at 40 degC.
+P1_CAPACITY_MW = 8.0
+P1_LOAD_MW = 4.0
+
+
+def graph_with_heat_sensitive_power() -> nx.Graph:
+    """Variant whose substation is marked heat-sensitive.
+
+    Every other asset is left untouched, so any change in the result is caused
+    by the heat rule classifying P1 and nothing else.
+    """
+    graph = base_graph()
+    graph.nodes["P1"]["heat_sensitive"] = True
+    return graph
+
+
+def graph_with_heat_sensitive_facilities() -> nx.Graph:
+    """Variant marking a road, a drain and a facility heat-sensitive.
+
+    Used to show the heat rule classifies exactly the assets that opted in and
+    leaves everything else -- notably the power layer -- alone.
+    """
+    graph = base_graph()
+    graph.nodes["D2"]["heat_sensitive"] = True
+    graph.nodes["R2"]["heat_sensitive"] = True
+    graph.nodes["clinic"]["heat_sensitive"] = True
+    return graph
