@@ -14,6 +14,7 @@ export default function Comparison({ result }: { result: SimulateResponse }) {
           {inr(intervention.remaining_inr)}
         </p>
         <p className="hint">Selection method: {intervention.selection_method}</p>
+        {!intervention.options.some((o) => o.selected) && <p>No upgrade selected, so before and after match.</p>}
         <table>
           <thead>
             <tr><th>Upgrade</th><th>Cost</th><th>Decision</th></tr>
