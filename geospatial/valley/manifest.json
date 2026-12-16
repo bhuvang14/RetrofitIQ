@@ -1,0 +1,42 @@
+{
+  "area_id": "koramangala_challaghatta_valley",
+  "bbox_south_west_north_east": [
+    12.836002,
+    77.564718,
+    13.019094,
+    77.777796
+  ],
+  "feature_counts": {
+    "critical_service": 1524,
+    "drainage": 946,
+    "power": 83,
+    "road": 4982
+  },
+  "assumed_attributes_synthetic_flag": true,
+  "sources": [
+    {
+      "source_id": "osm",
+      "source_url": "https://download.geofabrik.de/asia/india/southern-zone/southern-zone-latest.osm.pbf",
+      "publisher": "OpenStreetMap contributors, extract by Geofabrik",
+      "license": "ODbL 1.0 (attribution required)",
+      "retrieved_at": "2026-12-17",
+      "sha256": "bba1fe1e81dff6415733b684e49370ad176de1c02239fe16537879b3668e56a3"
+    },
+    {
+      "source_id": "swd_primary",
+      "source_url": "https://data.opencity.in/dataset/bengaluru-stormwater-drains-maps",
+      "publisher": "OpenCity (BBMP stormwater drain layers)",
+      "license": "Reported as public domain; confirm on the dataset page",
+      "retrieved_at": "2026-12-17",
+      "sha256": "43063312663ee6080817bda73166ee3cb88e78a37b48869504a8751093388004"
+    },
+    {
+      "source_id": "swd_secondary",
+      "source_url": "https://data.opencity.in/dataset/bengaluru-stormwater-drains-maps",
+      "publisher": "OpenCity (BBMP stormwater drain layers)",
+      "license": "Reported as public domain; confirm on the dataset page",
+      "retrieved_at": "2026-12-17",
+      "sha256": "57bbe5346eb2e482e8e611a2f4a0411468921dfe5c05dbe247c1e6a9a16550c1"
+    }
+  ]
+}

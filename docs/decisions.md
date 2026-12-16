@@ -93,3 +93,14 @@ People figures are assumptions. On the real corridor the weighting changes the l
 Status: Proposed (needs the integration owner's approval).
 
 No new dependency. Exact search up to 12 candidates, greedy benefit-per-rupee above; see `architecture.md`. The result adds `intervention.optimiser_method` (`ADAPTATION_SIM_EXHAUSTIVE` or `ADAPTATION_SIM_GREEDY`), and `selection_method` takes the same values for automatic choices; `schema_version` is 1.5.0.
+
+## ADR-014 - Valley network (Phase 1 of scaling)
+
+Status: Proposed (needs the integration owner's approval).
+
+- `loader.load_corridor` accepts one file or several that share the `retrofitiq.layered_corridor.v1` schema. No contract change.
+- Drain routing now handles branching networks. The order followed only `upstream`, so at a junction one branch could be processed after the drain it fed and its water was lost. When that order is invalid it is rebuilt from `downstream`. Chains keep their old order, so corridor results are unchanged; only `model_version` and run IDs differ.
+- The Koramangala-Challaghatta area is derived from drain connectivity, because no boundary file was obtained.
+- Valley files are built by `geospatial/build_valley.py`, a separate script that reuses `build_corridor.py`, so the corridor ingest is untouched.
+- `osmium` is needed only to rebuild map data (`geospatial/requirements-etl.txt`).
+- One synthetic gateway node joins the main roads leaving the area, because the engine supports a single entry point.

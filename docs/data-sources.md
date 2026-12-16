@@ -85,3 +85,24 @@ Used only for equity weighting and the "people affected" figure. `USER_ASSUMPTIO
 | Hospital | 300 | 600 | 1,200 |
 | Clinic | 75 | 150 | 300 |
 | School | 250 | 500 | 1,000 |
+
+## Valley network (Koramangala-Challaghatta, built 2026-12-17)
+
+Files in `geospatial/valley/`; checksums and source addresses in `manifest.json` there. Not offered in the app.
+
+| Value | Class | How it is set |
+| --- | --- | --- |
+| Drain, road, facility and substation positions; names; road connectivity | `REAL_SOURCE_GEOMETRY` | OpenCity primary and secondary drain layers; OpenStreetMap, Geofabrik southern-zone extract |
+| Which drains belong to the valley | derived, no boundary file | The connected primary and secondary lines that include the 80 Feet Road corridor; line ends within 15 m are joined |
+| Area covered | derived | Ground within 1,000 m of those lines |
+| Reach length | `ESTIMATED_ATTRIBUTE` | Cut at junctions and about 200 m; longer where a source line has few vertices |
+| Flow direction | `USER_ASSUMPTION` | Shortest route to the eastern end of the primary drain. No terrain data. Lines that close a loop are dropped |
+| Catchment area | `USER_ASSUMPTION` | 1,000 m strip along each reach |
+| Capacity | `USER_ASSUMPTION` | Sized for everything upstream at 20 mm/h (secondary) or 30 mm/h (primary) |
+| Storage | `USER_ASSUMPTION` | 1 m3 per metre of drain |
+| Road entry | `SYNTHETIC_ASSET` | One gateway node joined to the main roads leaving the area |
+| Power links | `USER_ASSUMPTION` | Each facility uses its nearest substation |
+
+Left out: tertiary drains, lakes, roads below tertiary class, and sites mapped as OpenStreetMap relations. A site mapped twice appears twice. The licence of the drain layers is as reported and has not been re-checked on the dataset page.
+
+**Valley results are not findings.** Because capacity is set by a design rule, nothing overflows at 20 mm and hundreds of drains do at 30 mm. That step comes from the assumption, not from Bengaluru.

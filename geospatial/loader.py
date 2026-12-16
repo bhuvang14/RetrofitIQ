@@ -27,7 +27,7 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
-from typing import Any, Dict, Optional
+from typing import Any, Dict, Optional, Sequence, Union
 
 import networkx as nx
 
@@ -49,13 +49,43 @@ PROVENANCE_CLASSES = (
 )
 
 
+#: one corridor file, or the files a larger dataset is split into
+PathsLike = Union[str, Path, Sequence[Union[str, Path]], None]
+
+
 class ProvenanceError(ValueError):
     """Raised when a value in the dataset has no (valid) provenance class."""
 
 
-def _read_payload(path: Optional[Path] = None) -> Dict[str, Any]:
-    source = Path(path) if path else DATA_FILE
-    return json.loads(source.read_text(encoding="utf-8"))
+def _read_payload(path: PathsLike = None) -> Dict[str, Any]:
+    """One corridor file, or several files merged into one payload.
+
+    A dataset may be split across files (drains, roads, services).  Each file
+    uses the same schema, edges may point at nodes in another file, node ids
+    must be unique and the files that name an entry road must agree.
+    """
+    if path is None or isinstance(path, (str, Path)):
+        return json.loads(Path(path or DATA_FILE).read_text(encoding="utf-8"))
+    parts = [(Path(p), json.loads(Path(p).read_text(encoding="utf-8"))) for p in path]
+    if not parts:
+        raise ProvenanceError("no corridor files were given")
+    merged: Dict[str, Any] = {"schema": parts[0][1].get("schema"), "corridor": {},
+                              "nodes": [], "edges": []}
+    seen: set = set()
+    for source, part in parts:
+        if part.get("schema") != merged["schema"]:
+            raise ProvenanceError(f"{source.name}: schema differs from the first file")
+        for key, value in part["corridor"].items():
+            if key == "entry_road" and merged["corridor"].get(key, value) != value:
+                raise ProvenanceError(f"{source.name}: files name different entry roads")
+            merged["corridor"].setdefault(key, value)
+        for node in part["nodes"]:
+            if node["id"] in seen:
+                raise ProvenanceError(f"{source.name}: node {node['id']!r} is declared twice")
+            seen.add(node["id"])
+        merged["nodes"] += part["nodes"]
+        merged["edges"] += part["edges"]
+    return merged
 
 
 def validate(payload: Dict[str, Any]) -> None:
@@ -97,7 +127,7 @@ def validate(payload: Dict[str, Any]) -> None:
                 raise ProvenanceError(f"edge endpoint {endpoint!r} is not a declared node")
 
 
-def load_corridor(path: Optional[Path] = None) -> nx.Graph:
+def load_corridor(path: PathsLike = None) -> nx.Graph:
     """Return the corridor as a layered ``networkx.Graph``.
 
     The result is ready for ``hazard_model.network_from_graph``: node/edge
@@ -132,7 +162,7 @@ def load_corridor(path: Optional[Path] = None) -> nx.Graph:
     return graph
 
 
-def load_network(path: Optional[Path] = None):
+def load_network(path: PathsLike = None):
     """Return the corridor as a ``hazard_model.Network`` routing catalogue.
 
     Thin convenience wrapper around :func:`load_corridor`. It imports the

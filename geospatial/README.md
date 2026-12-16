@@ -90,3 +90,22 @@ can also be used on its own (inspection, plotting) without importing the engine.
 `cost_inr` in `upgrades.json` is a **`USER_ASSUMPTION`** — a team-selected
 order-of-magnitude placeholder only. No source backs it. Replace with a sourced
 figure before any real decision.
+
+## Valley network
+
+`valley/` holds the Koramangala-Challaghatta primary and secondary drain network with main roads, facilities and substations (7,535 nodes), split into three files:
+
+```python
+from geospatial import build_valley, loader
+network = loader.load_network([build_valley.OUTPUT / name for name in build_valley.FILES])
+```
+
+It is for testing the engine at this size; the app does not offer it. See `docs/data-sources.md` for what is assumed.
+
+```bash
+python geospatial/time_valley.py      # timings
+pip install -r geospatial/requirements-etl.txt
+python geospatial/build_valley.py --osm southern-zone-latest.osm.pbf --drains DIR --retrieved YYYY-MM-DD
+```
+
+The rebuild reads a 536 MB extract and took under four minutes on one laptop.
