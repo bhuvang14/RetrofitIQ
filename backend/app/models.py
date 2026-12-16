@@ -91,3 +91,9 @@ class SimulateRequest(_Strict):
             if stress >= failure:
                 raise ValueError("heat_stress_c must be below heat_failure_c")
         return self
+
+
+class CopilotRequest(_Strict):
+    question: str = Field(min_length=1, max_length=500)
+    #: the scenario the dashboard is showing
+    scenario: SimulateRequest

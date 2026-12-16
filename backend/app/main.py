@@ -12,9 +12,10 @@ from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
+from . import copilot
 from .datasets import ASSUMED, DATASETS
 from .engine import MODEL_VERSION
-from .models import SimulateRequest
+from .models import CopilotRequest, SimulateRequest
 from .presets import DEFAULT_REPAIR_HOURS, DEFAULT_THRESHOLDS, PRESETS
 from .sensitivity import run_sensitivity
 from .simulate import ScenarioError, run_simulation
@@ -85,4 +86,21 @@ def sensitivity(body: SimulateRequest):
         return run_sensitivity(body.model_dump(exclude_none=True))
     except Exception:
         log.exception("sensitivity run failed")
+        return _error(500, "SIMULATION_FAILED", "The simulation failed. Check the server log.")
+
+
+@app.get("/api/copilot/status")
+def copilot_status():
+    return copilot.status()
+
+
+@app.post("/api/copilot")
+def ask_copilot(body: CopilotRequest):
+    """An unavailable model service is a normal reply, not an HTTP error."""
+    try:
+        return copilot.ask(body.question, body.scenario.model_dump(exclude_none=True))
+    except ScenarioError as exc:
+        return _error(422, "INVALID_REQUEST", "The request is not valid.", {exc.field: exc.message})
+    except Exception:
+        log.exception("copilot scenario failed")
         return _error(500, "SIMULATION_FAILED", "The simulation failed. Check the server log.")

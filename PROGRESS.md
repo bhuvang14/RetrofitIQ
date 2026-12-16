@@ -3,7 +3,7 @@
 Branch: `feat/finalize-integration` (not to be merged into `main` without the integration owner).
 
 ## Next step
-Phase 5, task 23: allow-listed copilot endpoint in `backend/app/copilot.py`, then the Module 4 panel.
+Phase 5, task 24: Module 4 copilot panel in the UI.
 
 ## Checklist
 - [x] 1. Baseline test run; skipped engine tests reviewed
@@ -51,6 +51,9 @@ Phase 5, task 23: allow-listed copilot endpoint in `backend/app/copilot.py`, the
 - The default scenario runs once on load, so every module shows one shared result.
 - The plan view uses the synthetic coordinates and no map tiles, so it works offline.
 - Overflow can rise with upgrades (protected drains pass water on); the UI says so.
+- Copilot uses the Anthropic SDK (model claude-opus-5-5, override RETROFITIQ_COPILOT_MODEL), key from ANTHROPIC_API_KEY only. Tested with a mocked client; not run against the live service (no key here).
+- Copilot answers quoting a figure that no tool returned are withheld; numbers written as words are not checked.
+- The copilot endpoint has no authentication or rate limit: anyone who can reach the server can spend the key.
 - The five skipped engine tests had expectations that no longer matched the test fixture
   (head drain widened, hospital spur moved to D2). They were corrected from the model rules and
   re-enabled. No tests are skipped now.
@@ -67,7 +70,7 @@ Phase 5, task 23: allow-listed copilot endpoint in `backend/app/copilot.py`, the
 ## Latest test results
 | Suite | Result |
 |---|---|
-| Backend | 101 passed |
+| Backend | 124 passed |
 | Engine + geospatial | 344 passed, 0 skipped |
 | Frontend | 18 passed, build OK |
 | Browser end-to-end (live backend) | 2 passed |
