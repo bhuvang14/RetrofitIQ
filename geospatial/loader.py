@@ -150,6 +150,39 @@ def load_network(path: Optional[Path] = None):
     return network_from_graph(load_corridor(path))
 
 
+#: upgrade types that change a drain's catchment instead of hardening the asset
+NATURE_TYPES = ("bioswale", "retention", "permeable_paving")
+EFFECT_LIMITS = {"runoff_reduction": 1.0, "added_storage_m3": float("inf")}
+
+
+def _validate_effect(upgrade_id: str, item: Dict[str, Any], node: Dict[str, Any]) -> None:
+    """A nature-based measure sits on a drain and gives each effect as a range."""
+    if node["layer"] != "drainage":
+        raise ProvenanceError(f"{upgrade_id}: a {item['type']} must be placed on a drain")
+    for key, limit in EFFECT_LIMITS.items():
+        given = item.get(key)
+        values = [given.get(level) for level in ("low", "base", "high")] \
+            if isinstance(given, dict) else []
+        if (len(values) != 3
+                or any(isinstance(v, bool) or not isinstance(v, (int, float)) for v in values)
+                or not 0 <= values[0] <= values[1] <= values[2] <= limit):
+            raise ProvenanceError(f"{upgrade_id}: {key} needs 0 <= low <= base <= high")
+    if item.get("effect_provenance") not in PROVENANCE_CLASSES:
+        raise ProvenanceError(f"{upgrade_id}: effect has no provenance class")
+
+
+def attach_measures(graph: nx.Graph, catalogue: Dict[str, Any], level: str = "base") -> nx.Graph:
+    """Put each nature-based measure's ``level`` effect on its drain node.
+
+    The measure does nothing until its id is among a run's upgrades.
+    """
+    for item in catalogue.get("upgrades", []):
+        if item.get("type") in NATURE_TYPES:
+            graph.nodes[item["node"]].setdefault("measures", {})[item["id"]] = {
+                key: item[key][level] for key in EFFECT_LIMITS}
+    return graph
+
+
 def validate_upgrades(catalogue: Dict[str, Any], corridor: Dict[str, Any]) -> None:
     """Check the upgrade catalogue against the corridor it claims to improve."""
     nodes = {n["id"]: n for n in corridor["nodes"]}
@@ -162,7 +195,9 @@ def validate_upgrades(catalogue: Dict[str, Any], corridor: Dict[str, Any]) -> No
         node = nodes.get(item.get("node"))
         if node is None:
             raise ProvenanceError(f"{upgrade_id}: unknown node {item.get('node')!r}")
-        if node["attributes"].get("upgrade") != upgrade_id:
+        if item.get("type") in NATURE_TYPES:
+            _validate_effect(upgrade_id, item, node)
+        elif node["attributes"].get("upgrade") != upgrade_id:
             raise ProvenanceError(f"{upgrade_id}: node {node['id']!r} does not name this upgrade")
         costs = [item.get(key) for key in ("cost_low_inr", "cost_base_inr", "cost_high_inr")]
         for cost in costs:

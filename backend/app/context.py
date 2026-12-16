@@ -30,10 +30,15 @@ def _given(block) -> dict:
     return {key: value for key, value in (block or {}).items() if value is not None}
 
 
-def build_context(request: dict) -> Context:
-    """``request`` is an already validated simulate request."""
+def build_context(request: dict, effects: str = "base") -> Context:
+    """``request`` is an already validated simulate request.
+
+    ``effects`` picks the low, base or high assumption for nature-based measures.
+    """
     dataset = DATASETS[request["area_id"]]
     graph = dataset.build_graph()
+    if effects != "base":
+        dataset.set_effects(graph, effects)
     rain = request["rainfall"]
     coefficient = rain.get("runoff_coefficient", config.DEFAULT_RUNOFF_COEFFICIENT)
     depth = rain["rain_depth_mm"]

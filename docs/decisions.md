@@ -68,3 +68,14 @@ The placeholder costs were about ten times below published Bengaluru drain figur
 - API options keep `cost_inr` (the base) and add `cost_low_inr`, `cost_high_inr`, `cost_basis`. The result adds `intervention.cost_scenarios`; `schema_version` is 1.2.0.
 - The optimiser runs on base costs and is re-run at the low and high estimates to show whether the plan changes.
 - The real dataset's default budget is Rs 5 crore and its version is `koramangala-80ft-real-0.2`.
+
+## ADR-011 - Nature-based measures (contract 1.4)
+
+Status: Proposed (needs the integration owner's approval).
+
+A bioswale, permeable paving and a retention buffer are upgrades that act on one drain's catchment: they remove a share of its own runoff and peak flow, and add storage. They are held in the drain node's `measures` attribute and apply only when selected, so they can be combined with that drain's grey upgrade.
+
+- Mass balance holds per drain; rain reaching the drains plus intercepted rain equals the runoff without measures.
+- The model stores only water above a drain's capacity, so storage upstream of a drain that never fills has no effect.
+- API options add `category`, `measure_type`, `effect_note`; the result adds `intervention.portfolios` and `intervention.effect_scenarios`; `schema_version` is 1.3.0; dataset version `koramangala-80ft-real-0.3`.
+- Effects and costs are assumptions with ranges. At base values no nature-only plan restores a service on this corridor.

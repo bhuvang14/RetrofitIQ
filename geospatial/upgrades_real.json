@@ -82,6 +82,72 @@
       "cost_high_inr": 6400000,
       "cost_provenance": "USER_ASSUMPTION",
       "cost_basis": "Assumed, with a range of half to double. No source was verified."
+    },
+    {
+      "id": "UPG-N01",
+      "node": "dr_sw1",
+      "type": "bioswale",
+      "description": "Bioswale in the drain D1 catchment",
+      "cost_low_inr": 1500000,
+      "cost_base_inr": 3000000,
+      "cost_high_inr": 6000000,
+      "cost_provenance": "USER_ASSUMPTION",
+      "cost_basis": "Assumed cost, half to double. No source was verified.",
+      "runoff_reduction": {
+        "low": 0.1,
+        "base": 0.2,
+        "high": 0.35
+      },
+      "added_storage_m3": {
+        "low": 15,
+        "base": 30,
+        "high": 60
+      },
+      "effect_provenance": "USER_ASSUMPTION"
+    },
+    {
+      "id": "UPG-N02",
+      "node": "dr_sw2",
+      "type": "permeable_paving",
+      "description": "Permeable paving in the drain D2 catchment",
+      "cost_low_inr": 4000000,
+      "cost_base_inr": 8000000,
+      "cost_high_inr": 16000000,
+      "cost_provenance": "USER_ASSUMPTION",
+      "cost_basis": "Assumed cost, half to double. No source was verified.",
+      "runoff_reduction": {
+        "low": 0.1,
+        "base": 0.25,
+        "high": 0.4
+      },
+      "added_storage_m3": {
+        "low": 0,
+        "base": 0,
+        "high": 0
+      },
+      "effect_provenance": "USER_ASSUMPTION"
+    },
+    {
+      "id": "UPG-N03",
+      "node": "dr_sw6",
+      "type": "retention",
+      "description": "Retention buffer at drain D6",
+      "cost_low_inr": 6000000,
+      "cost_base_inr": 12000000,
+      "cost_high_inr": 24000000,
+      "cost_provenance": "USER_ASSUMPTION",
+      "cost_basis": "Assumed cost, half to double. No source was verified.",
+      "runoff_reduction": {
+        "low": 0.0,
+        "base": 0.05,
+        "high": 0.1
+      },
+      "added_storage_m3": {
+        "low": 80,
+        "base": 150,
+        "high": 250
+      },
+      "effect_provenance": "USER_ASSUMPTION"
     }
   ]
 }

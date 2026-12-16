@@ -18,7 +18,7 @@ from .optimiser import Selection, select_upgrades
 from .presets import THRESHOLD_UNITS
 from .report import finite
 
-SCHEMA_VERSION = "1.2.0"
+SCHEMA_VERSION = "1.3.0"
 
 STEP_LABELS = {
     "t0_baseline": "t0 · Baseline",
@@ -169,6 +169,8 @@ def _assumptions(request, context) -> list:
         "Automatic selection minimises service loss, then cost.",
         "Repair times are assumed, and crew availability is not modelled.",
     ]
+    if context.dataset.nature:
+        found.append(context.dataset.notes["nature"])
     if request.get("temperature_c") is not None:
         found.append("Heat derates heat-sensitive substations between the assumed stress and "
                      "failure temperatures.")
@@ -227,6 +229,62 @@ def _cost_scenarios(context, budget, base_plan) -> list:
     return found
 
 
+def _effect_scenarios(request, context, budget, base_plan) -> list:
+    """The optimiser's plan if nature-based measures work less, or more, than assumed."""
+    dataset = context.dataset
+    if not dataset.nature:
+        return []
+    costs = {uid: cost for uid, _target, _name, cost in dataset.upgrades}
+    found = []
+    for key, label in (("low", "Weaker nature-based effects"), ("high", "Stronger nature-based effects")):
+        variant = build_context(request, effects=key)
+        plan = select_upgrades(variant.graph, variant.scenario.rain, dataset.upgrades, budget,
+                               variant.evaluator).upgrade_ids
+        found.append({
+            "key": key,
+            "label": label,
+            "upgrade_ids": sorted(plan),
+            "spent_inr": sum(costs[uid] for uid in plan),
+            "service_loss_after": variant.evaluator(plan),
+            "plan_changed": plan != base_plan,
+        })
+    return found
+
+
+PORTFOLIOS = (
+    ("grey_only", "Grey only", ("grey",)),
+    ("nature_only", "Nature-based only", ("nature_based",)),
+    ("mixed", "Mixed", ("grey", "nature_based")),
+)
+
+
+def _portfolios(context, budget) -> list:
+    """The optimiser's best plan when it may use only some kinds of measure."""
+    dataset = context.dataset
+    baseline = context.evaluator(set())
+    found = []
+    for key, label, allowed in PORTFOLIOS:
+        options = tuple(
+            option for option in dataset.upgrades
+            if ("nature_based" if option[0] in dataset.nature else "grey") in allowed)
+        plan = select_upgrades(context.graph, context.scenario.rain, options, budget,
+                               context.evaluator).upgrade_ids
+        cost = sum(option[3] for option in options if option[0] in plan)
+        loss = context.evaluator(plan)
+        found.append({
+            "key": key,
+            "label": label,
+            "available": bool(options),
+            "upgrade_ids": sorted(plan),
+            "cost_inr": cost,
+            "service_loss_after": loss,
+            "benefit": baseline - loss,
+            "benefit_per_lakh_inr": round((baseline - loss) / cost * 100_000, 4) if cost else 0,
+            "overflow_volume_m3": round(sum(context.run(plan).cascade.drain_overflow_m3.values()), 3),
+        })
+    return found
+
+
 def run_simulation(request: dict) -> dict:
     """``request`` is an already validated simulate request."""
     context = build_context(request)
@@ -273,11 +331,14 @@ def run_simulation(request: dict) -> dict:
             "selection_method": selection.method,
             "options": [
                 {"upgrade_id": uid, "target_asset_id": target, "label": label,
-                 **dataset.cost_fields(uid, cost),
+                 **dataset.option_fields(uid, target, cost),
                  "selected": uid in selected, "reason": selection.reasons[uid]}
                 for uid, target, label, cost in dataset.upgrades
             ],
             "cost_scenarios": _cost_scenarios(context, budget, set(selection.strategies[0]["upgrade_ids"])),
+            "effect_scenarios": _effect_scenarios(request, context, budget,
+                                                  set(selection.strategies[0]["upgrade_ids"])),
+            "portfolios": _portfolios(context, budget),
         },
         "after": {"upgrade_ids": sorted(selected), "frames": frames["after"]},
         "comparison": [

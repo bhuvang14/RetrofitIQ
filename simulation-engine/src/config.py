@@ -125,6 +125,10 @@ DEFAULT_ENTRY_NODE = "entry"
 # the element when the name is present in the ``upgrades`` set.
 UPGRADE_ATTRIBUTE = "upgrade"
 
+# assumed: drainage node attribute holding nature-based measures, as
+# {name: {"runoff_reduction": fraction, "added_storage_m3": m3}}
+MEASURES_ATTRIBUTE = "measures"
+
 # assumed: pumps are drainage layer nodes tagged with this node_type; they
 # stop passing flow once the power node they link to has failed.
 NODE_TYPE_ATTRIBUTE = "node_type"

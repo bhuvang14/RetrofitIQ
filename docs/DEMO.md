@@ -38,6 +38,8 @@ Talking point for heavy rain: fixing the highest risk first spends INR 3.8 crore
 
 Second talking point, cost uncertainty: at the low cost estimates the best heavy-rain plan changes to drains D2, D3 and D4 (INR 1.92 crore, service loss 6). At the high estimates the plan does not change. The storm and hot-day plans are the same at low, base and high costs.
 
+Third talking point, nature-based measures (module 5, "Grey, nature-based or mixed"): at base assumptions no nature-only plan restores a service, and the best plan is grey. If the measures work as well as the high assumption, the best heavy-rain plan becomes permeable paving, the retention buffer and drain D3 (INR 3.77 crore, service loss 0). Say that this depends entirely on assumed effects that need a site study.
+
 ## Offline fallback
 
 If the live stack fails, open [`docs/demo/index.html`](demo/index.html) in any browser. It is self-contained and shows the recorded results of the three scenarios, with inputs, provenance caveats and limitations. The raw results are the `.json` files beside it. Say that these are recordings, not a live run. A backend test fails if they no longer match the model.

@@ -175,7 +175,7 @@ def test_areas_offer_the_corridor_first_with_presets_and_defaults():
     schema = load("areas-response.schema.json")
     Draft202012Validator(schema).validate(body)
     assert body["areas"][0]["area_id"] == "koramangala_80ft_real"
-    assert len(body["areas"][0]["upgrades"]) == 6
+    assert len(body["areas"][0]["upgrades"]) == 9
     assert [p["preset"] for p in body["presets"]] == ["heavy_rain", "storm", "hot_still_day"]
 
 

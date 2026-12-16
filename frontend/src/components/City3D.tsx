@@ -5,6 +5,7 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import scene3d from '../scene/koramangala.json'
 import { costRange, money } from '../format'
 import type { Asset, Frame, SimulateResponse } from '../types'
+import CategoryTag from './CategoryTag'
 import CostCheck from './CostCheck'
 
 type Point = number[] // [metres east, metres south]
@@ -652,7 +653,7 @@ export default function City3D({ result, busy, onScenario, onUpgrades, plain }: 
             <label key={o.upgrade_id} className="switch">
               <input type="checkbox" checked={o.selected} onChange={() => flip(o.upgrade_id)}
                 disabled={busy || (!o.selected && spent_inr + o.cost_inr > budget_inr)} />
-              <span>{o.label}</span>
+              <span>{o.label} <CategoryTag category={o.category} /></span>
               <small title={o.cost_basis}>{money(o.cost_inr)} {costRange(o) && `(${costRange(o)})`}</small>
             </label>
           ))}

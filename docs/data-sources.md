@@ -65,3 +65,13 @@ Screening estimates only. None is a quotation or a schedule-of-rates figure. Dra
 Limits: these are city-wide averages covering different work, years and drain sizes, not costed for this corridor. They are not adjusted for inflation. The reach length is the straight-line distance between the assumed drain points (160 to 220 m).
 
 Not sourced, so assumed: substation hardening (Rs 32 lakh, range 16 to 64 lakh).
+
+## Nature-based measures (assumed, no source)
+
+No published Bengaluru or Indian figure for the cost or the hydrological effect of these measures was verified, so every value below is `USER_ASSUMPTION`. Site space, soil infiltration and maintenance are not checked.
+
+| Measure | Where | Runoff kept out, low / base / high | Added storage m3 | Cost, Rs lakh |
+|---|---|---|---|---|
+| Bioswale | drain D1 catchment | 10% / 20% / 35% | 15 / 30 / 60 | 15 / 30 / 60 |
+| Permeable paving | drain D2 catchment | 10% / 25% / 40% | none | 40 / 80 / 160 |
+| Retention buffer | drain D6 | 0% / 5% / 10% | 80 / 150 / 250 | 60 / 120 / 240 |

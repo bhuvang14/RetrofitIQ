@@ -35,7 +35,11 @@ def select_upgrades(graph: Any, hazard: Any, options: Iterable[Tuple[str, str, s
     The optimiser takes the least service loss, then the lower cost.
     ``evaluator`` scores a plan under a compound scenario; rainfall alone otherwise.
     """
-    catalogue = [adaptation_sim.Upgrade(uid, cost, (target,)) for uid, target, _label, cost in options]
+    catalogue = [
+        # a nature-based measure sits in its node's ``measures`` and can join any other upgrade
+        adaptation_sim.Upgrade(uid, cost, (target,),
+                               additive=uid in graph.nodes[target].get("measures", {}))
+        for uid, target, _label, cost in options]
     plans = adaptation_sim.compare_strategies(graph, hazard, catalogue, budget, evaluator)
     chosen = set(plans.optimum.upgrades)
 

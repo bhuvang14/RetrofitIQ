@@ -88,6 +88,32 @@ def substation_cost() -> dict:
                       "Assumed, with a range of half to double. No source was verified.")
 
 
+#: (id, type, drain, description, cost low/base/high in rupees,
+#:  runoff reduction low/base/high, added storage m3 low/base/high).
+#: Every figure is an assumption: no source for these was verified.
+NATURE_MEASURES = (
+    ("UPG-N01", "bioswale", "dr_sw1", "Bioswale in the drain D1 catchment",
+     (1_500_000, 3_000_000, 6_000_000), (0.10, 0.20, 0.35), (15, 30, 60)),
+    ("UPG-N02", "permeable_paving", "dr_sw2", "Permeable paving in the drain D2 catchment",
+     (4_000_000, 8_000_000, 16_000_000), (0.10, 0.25, 0.40), (0, 0, 0)),
+    ("UPG-N03", "retention", "dr_sw6", "Retention buffer at drain D6",
+     (6_000_000, 12_000_000, 24_000_000), (0.0, 0.05, 0.10), (80, 150, 250)),
+)
+
+
+def nature_upgrades() -> list:
+    def spread(values):
+        return dict(zip(("low", "base", "high"), values))
+
+    return [
+        {"id": upgrade_id, "node": node, "type": kind, "description": text,
+         **cost_entry(*cost, ASSUMED, "Assumed cost, half to double. No source was verified."),
+         "runoff_reduction": spread(reduction), "added_storage_m3": spread(storage),
+         "effect_provenance": ASSUMED}
+        for upgrade_id, kind, node, text, cost, reduction, storage in NATURE_MEASURES
+    ]
+
+
 def inside(point) -> bool:
     return BBOX[0] <= point[0] <= BBOX[2] and BBOX[1] <= point[1] <= BBOX[3]
 
@@ -355,7 +381,7 @@ def build(osm_path: Path, drain_folder: Path):
         "cost_note": "Screening estimates, not quotes. Drain costs apply a published city-wide rate to "
                      "the mapped reach length; the substation cost is assumed.",
         "cost_sources": COST_SOURCES,
-        "upgrades": upgrades,
+        "upgrades": upgrades + nature_upgrades(),
     }
     return corridor, catalogue
 

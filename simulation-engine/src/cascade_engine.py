@@ -381,6 +381,7 @@ def _step_t1(network: Network, hazard: Hazard, context: Dict[str, Any]) -> Dict[
         protected_drains=sorted(context.get("protected_drains") or ()),
         area_overrides=context.get("area_overrides"),
         capacity_factors=context.get("drain_capacity_factors"),
+        active_measures=sorted(upgrades, key=str),
     )
     context["hazard_result"] = hazard_result
 

@@ -55,6 +55,9 @@ class Upgrade:
     name: str
     cost: float
     targets: Tuple[str, ...] = ()
+    #: works alongside other upgrades on the same node (a nature-based measure
+    #: held in the node's ``measures``), so it does not harden or tag the node
+    additive: bool = False
 
 
 @dataclass(frozen=True)
@@ -84,7 +87,8 @@ def apply_upgrades(graph: Any, upgrades: Iterable[Upgrade]) -> Any:
         for target in upgrade.targets:
             if not tagged.has_node(target):
                 raise ValueError(f"upgrade {upgrade.name!r} targets unknown node {target!r}")
-            tagged.nodes[target]["upgrade"] = upgrade.name
+            if not upgrade.additive:
+                tagged.nodes[target]["upgrade"] = upgrade.name
     return tagged
 
 
@@ -97,7 +101,7 @@ def _validate_catalogue(upgrades: Sequence[Upgrade]) -> None:
             raise ValueError(f"upgrade {upgrade.name!r} needs a finite, non-negative cost")
     seen_targets: Dict[str, str] = {}
     for upgrade in upgrades:
-        for target in upgrade.targets:
+        for target in () if upgrade.additive else upgrade.targets:
             if target in seen_targets:
                 raise ValueError(
                     f"node {target!r} is targeted by both {seen_targets[target]!r} "

@@ -1,6 +1,8 @@
 import { costRange, money, number } from '../format'
 import type { SimulateResponse } from '../types'
+import CategoryTag from './CategoryTag'
 import CostCheck from './CostCheck'
+import Portfolios from './Portfolios'
 import ProvenanceBadge from './ProvenanceBadge'
 
 export default function Comparison({ result }: { result: SimulateResponse }) {
@@ -23,7 +25,8 @@ export default function Comparison({ result }: { result: SimulateResponse }) {
           <tbody>
             {intervention.options.map((option) => (
               <tr key={option.upgrade_id}>
-                <td>{option.label}</td>
+                <td>{option.label} <CategoryTag category={option.category} />
+                  <small className="cost-range">{option.effect_note}</small></td>
                 <td>
                   {money(option.cost_inr)} <ProvenanceBadge value={option.cost_provenance} />
                   {costRange(option) && <small className="cost-range">{costRange(option)}</small>}
@@ -36,6 +39,7 @@ export default function Comparison({ result }: { result: SimulateResponse }) {
         </table>
         <CostCheck result={result} />
       </section>
+      <Portfolios result={result} />
       <section className="card">
         <h2>Before and after</h2>
         <p className="hint">

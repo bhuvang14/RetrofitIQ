@@ -122,8 +122,23 @@ export interface UpgradeOption {
   cost_high_inr: number
   cost_provenance: Provenance
   cost_basis: string
+  category: 'grey' | 'nature_based'
+  measure_type: string
+  effect_note: string
   selected: boolean
   reason: string
+}
+
+export interface Portfolio {
+  key: 'grey_only' | 'nature_only' | 'mixed'
+  label: string
+  available: boolean
+  upgrade_ids: string[]
+  cost_inr: number
+  service_loss_after: number
+  benefit: number
+  benefit_per_lakh_inr: number
+  overflow_volume_m3: number
 }
 
 export interface CostScenario {
@@ -264,6 +279,8 @@ export interface SimulateResponse {
     selection_method: string
     options: UpgradeOption[]
     cost_scenarios: CostScenario[]
+    effect_scenarios: CostScenario[]
+    portfolios: Portfolio[]
   }
   after: { upgrade_ids: string[]; frames: Frame[] }
   comparison: Metric[]

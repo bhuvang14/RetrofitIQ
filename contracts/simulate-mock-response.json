@@ -1,9 +1,9 @@
 {
-  "schema_version": "1.2.0",
-  "run_id": "run_c39530cff92b",
+  "schema_version": "1.3.0",
+  "run_id": "run_59d6714a4b46",
   "scenario_id": "scenario_44995f39c097",
   "status": "COMPLETED",
-  "model_version": "cascade_engine-972cd3cc",
+  "model_version": "cascade_engine-3b9ca97c",
   "dataset_version": "koramangala-80ft-synthetic-0.2",
   "request": {
     "area_id": "koramangala_80ft_synthetic",
@@ -1396,6 +1396,9 @@
         "cost_high_inr": 2700000,
         "cost_provenance": "USER_ASSUMPTION",
         "cost_basis": "Invented demo figure; the range of 30% below to 50% above is also assumed.",
+        "category": "grey",
+        "measure_type": "drain",
+        "effect_note": "No capacity limit and no failure (optimistic)",
         "selected": false,
         "reason": "Not in the optimiser's plan"
       },
@@ -1408,6 +1411,9 @@
         "cost_high_inr": 3750000,
         "cost_provenance": "USER_ASSUMPTION",
         "cost_basis": "Invented demo figure; the range of 30% below to 50% above is also assumed.",
+        "category": "grey",
+        "measure_type": "drain",
+        "effect_note": "No capacity limit and no failure (optimistic)",
         "selected": false,
         "reason": "Not in the optimiser's plan"
       },
@@ -1420,6 +1426,9 @@
         "cost_high_inr": 1350000,
         "cost_provenance": "USER_ASSUMPTION",
         "cost_basis": "Invented demo figure; the range of 30% below to 50% above is also assumed.",
+        "category": "grey",
+        "measure_type": "drain",
+        "effect_note": "No capacity limit and no failure (optimistic)",
         "selected": false,
         "reason": "Not in the optimiser's plan"
       },
@@ -1432,6 +1441,9 @@
         "cost_high_inr": 2250000,
         "cost_provenance": "USER_ASSUMPTION",
         "cost_basis": "Invented demo figure; the range of 30% below to 50% above is also assumed.",
+        "category": "grey",
+        "measure_type": "drain",
+        "effect_note": "No capacity limit and no failure (optimistic)",
         "selected": true,
         "reason": "In the plan with the least service loss"
       },
@@ -1444,6 +1456,9 @@
         "cost_high_inr": 4800000,
         "cost_provenance": "USER_ASSUMPTION",
         "cost_basis": "Invented demo figure; the range of 30% below to 50% above is also assumed.",
+        "category": "grey",
+        "measure_type": "power",
+        "effect_note": "Does not fail from heat or wind",
         "selected": false,
         "reason": "Not in the optimiser's plan"
       },
@@ -1456,6 +1471,9 @@
         "cost_high_inr": 3150000,
         "cost_provenance": "USER_ASSUMPTION",
         "cost_basis": "Invented demo figure; the range of 30% below to 50% above is also assumed.",
+        "category": "grey",
+        "measure_type": "power",
+        "effect_note": "Does not fail from heat or wind",
         "selected": false,
         "reason": "Not in the optimiser's plan"
       },
@@ -1468,6 +1486,9 @@
         "cost_high_inr": 1800000,
         "cost_provenance": "USER_ASSUMPTION",
         "cost_basis": "Invented demo figure; the range of 30% below to 50% above is also assumed.",
+        "category": "grey",
+        "measure_type": "road",
+        "effect_note": "Not blocked by drain overflow (does not clear fallen trees)",
         "selected": false,
         "reason": "Not in the optimiser's plan"
       },
@@ -1480,6 +1501,9 @@
         "cost_high_inr": 1650000,
         "cost_provenance": "USER_ASSUMPTION",
         "cost_basis": "Invented demo figure; the range of 30% below to 50% above is also assumed.",
+        "category": "grey",
+        "measure_type": "road",
+        "effect_note": "Not blocked by drain overflow (does not clear fallen trees)",
         "selected": false,
         "reason": "Not in the optimiser's plan"
       },
@@ -1492,6 +1516,9 @@
         "cost_high_inr": 1425000,
         "cost_provenance": "USER_ASSUMPTION",
         "cost_basis": "Invented demo figure; the range of 30% below to 50% above is also assumed.",
+        "category": "grey",
+        "measure_type": "road",
+        "effect_note": "Not blocked by drain overflow (does not clear fallen trees)",
         "selected": false,
         "reason": "Not in the optimiser's plan"
       },
@@ -1504,6 +1531,9 @@
         "cost_high_inr": 6000000,
         "cost_provenance": "USER_ASSUMPTION",
         "cost_basis": "Invented demo figure; the range of 30% below to 50% above is also assumed.",
+        "category": "grey",
+        "measure_type": "drain",
+        "effect_note": "No capacity limit and no failure (optimistic)",
         "selected": false,
         "reason": "Not in the optimiser's plan"
       }
@@ -1528,6 +1558,46 @@
         "spent_inr": 2250000,
         "service_loss_after": 11.0,
         "plan_changed": false
+      }
+    ],
+    "effect_scenarios": [],
+    "portfolios": [
+      {
+        "key": "grey_only",
+        "label": "Grey only",
+        "available": true,
+        "upgrade_ids": [
+          "UPG-004"
+        ],
+        "cost_inr": 1500000,
+        "service_loss_after": 11.0,
+        "benefit": 8.0,
+        "benefit_per_lakh_inr": 0.5333,
+        "overflow_volume_m3": 312.0
+      },
+      {
+        "key": "nature_only",
+        "label": "Nature-based only",
+        "available": false,
+        "upgrade_ids": [],
+        "cost_inr": 0,
+        "service_loss_after": 19.0,
+        "benefit": 0.0,
+        "benefit_per_lakh_inr": 0,
+        "overflow_volume_m3": 282.0
+      },
+      {
+        "key": "mixed",
+        "label": "Mixed",
+        "available": true,
+        "upgrade_ids": [
+          "UPG-004"
+        ],
+        "cost_inr": 1500000,
+        "service_loss_after": 11.0,
+        "benefit": 8.0,
+        "benefit_per_lakh_inr": 0.5333,
+        "overflow_volume_m3": 312.0
       }
     ]
   },

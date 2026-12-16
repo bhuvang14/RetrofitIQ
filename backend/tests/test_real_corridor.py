@@ -96,3 +96,27 @@ def test_the_plan_is_rechecked_at_low_and_high_costs():
         costs = {o["upgrade_id"]: o[f"cost_{case['key']}_inr"] for o in intervention["options"]}
         assert case["spent_inr"] == sum(costs[uid] for uid in case["upgrade_ids"]) <= 50_000_000
         assert case["plan_changed"] == (case["upgrade_ids"] != chosen)
+
+
+def test_grey_nature_and_mixed_portfolios_are_compared():
+    result = TestClient(app).post("/api/simulate", json=body()).json()
+    intervention = result["intervention"]
+    category = {o["upgrade_id"]: o["category"] for o in intervention["options"]}
+    assert sorted(set(category.values())) == ["grey", "nature_based"]
+    grey, nature, mixed = intervention["portfolios"]
+    assert {category[u] for u in grey["upgrade_ids"]} <= {"grey"}
+    assert {category[u] for u in nature["upgrade_ids"]} <= {"nature_based"}
+    assert mixed["service_loss_after"] <= min(grey["service_loss_after"], nature["service_loss_after"])
+    for plan in (grey, nature, mixed):
+        assert plan["cost_inr"] <= 50_000_000
+        if plan["cost_inr"]:
+            assert plan["benefit_per_lakh_inr"] == pytest.approx(
+                plan["benefit"] / plan["cost_inr"] * 100_000, abs=1e-4)
+
+
+def test_a_chosen_nature_measure_reduces_runoff_and_can_join_a_drain_upgrade():
+    response = TestClient(app).post(
+        "/api/simulate", json={**body(), "upgrade_ids": ["UPG-N01", "UPG-R01"]})
+    assert response.status_code == 200
+    runoff = next(m for m in response.json()["comparison"] if m["key"] == "runoff_volume_m3")
+    assert runoff["after"] < runoff["baseline"]

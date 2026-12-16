@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { simulate, USE_MOCK } from '../api/simulate'
 import { costRange, money } from '../format'
 import type { SimulateResponse } from '../types'
+import CategoryTag from './CategoryTag'
 
 const RAIN_MM = [10, 15, 20, 25, 30, 35, 40]
 const lossOf = (r: SimulateResponse) => r.comparison.find((m) => m.key === 'service_loss')!
@@ -77,7 +78,7 @@ export default function AdaptationOverview({ result, busy, onUpgrades }: Props) 
         <h2>Adaptation measures</h2>
         {options.map((o) => (
           <label key={o.upgrade_id} className="switch">
-            <span>{o.label}<small title={o.cost_basis}>{money(o.cost_inr)} {costRange(o) && `(${costRange(o)})`}</small></span>
+            <span>{o.label} <CategoryTag category={o.category} /><small title={o.cost_basis}>{money(o.cost_inr)} {costRange(o) && `(${costRange(o)})`}</small></span>
             <input type="checkbox" role="switch" checked={o.selected} onChange={() => flip(o.upgrade_id)}
               disabled={busy || (!o.selected && spent_inr + o.cost_inr > budget_inr)} />
           </label>

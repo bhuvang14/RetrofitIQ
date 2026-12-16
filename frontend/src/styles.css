@@ -114,3 +114,6 @@ pre { overflow: auto; max-height: 20rem; font-size: .75rem; }
 .banner { margin: 0; padding: 8px 24px; }
 .cost-range { display: block; color: #57606a; font-size: .75rem; }
 .cost-check { margin: 8px 0; padding-left: 18px; font-size: .82rem; }
+.category-tag { display: inline-block; padding: 0 6px; border: 1px solid; border-radius: 8px; font-size: .7rem; white-space: nowrap; }
+.category-tag.grey { color: #41506b; }
+.category-tag.nature_based { color: #1d6b3a; }

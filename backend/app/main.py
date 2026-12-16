@@ -64,7 +64,7 @@ def areas():
             "default_budget_inr": d.default_budget_inr,
             "upgrades": [
                 {"upgrade_id": uid, "target_asset_id": target, "label": label,
-                 **d.cost_fields(uid, cost)}
+                 **d.option_fields(uid, target, cost)}
                 for uid, target, label, cost in d.upgrades
             ],
         }

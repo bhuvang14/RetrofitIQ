@@ -74,7 +74,8 @@ None. Merged to `main`. The interface now offers only `koramangala_80ft_real` (m
 - [x] 2. Copilot rate limit, optional demo token, output caps (ADR-009)
 - [x] 3. CORS origins and API base address from environment variables
 - [x] 4. Sourced drain cost ranges; plan re-checked at low and high costs (ADR-010)
-- [ ] 5. to 16. Not started
+- [x] 5. Bioswale, permeable paving, retention buffer; portfolio comparison (ADR-011)
+- [ ] 6. to 16. Not started
 
 ## Latest test results
 | Suite | Result |

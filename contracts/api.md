@@ -80,7 +80,11 @@ Use consistent JSON errors with `error_code`, safe human-readable `message`, opt
 
 ## Contract version
 
-The implemented contract is **1.3**. Changes since 1.1 are recorded in `docs/decisions.md`.
+The implemented contract is **1.4**. Changes since 1.1 are recorded in `docs/decisions.md`.
+
+- Nature-based measures (1.4): upgrade options add `category` (`grey` or `nature_based`), `measure_type` and
+  `effect_note`. The simulate result adds `intervention.portfolios` (best grey-only, nature-only and mixed plans)
+  and `intervention.effect_scenarios` (the plan at low and high effects); `schema_version` is `1.3.0`.
 
 - Upgrade costs (1.3): every upgrade option in `GET /api/v1/areas` and `POST /api/simulate` adds `cost_low_inr`,
   `cost_high_inr` and `cost_basis`; `cost_inr` is the base estimate. The simulate result adds

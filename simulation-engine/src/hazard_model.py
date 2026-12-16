@@ -17,7 +17,7 @@ Order of operations ("rain first"):
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from typing import Any, Dict, List, Optional, Sequence
+from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 from src import config
 
@@ -153,6 +153,9 @@ class Drain:
     upgrade: Optional[str] = None
     #: node_type tag from the graph, e.g. "pump"
     node_type: Optional[str] = None
+    #: nature-based measure name -> (fraction of this catchment's runoff it
+    #: intercepts, storage it adds in m3); each applies only when switched on
+    measures: Dict[str, Tuple[float, float]] = field(default_factory=dict)
 
 
 @dataclass
@@ -170,6 +173,8 @@ class DrainResult:
     state: str = STATE_NORMAL
     pumped: bool = True
     upgrade: Optional[str] = None
+    #: own-catchment runoff that nature-based measures kept out of the drain
+    intercepted_m3: float = 0.0
 
     @property
     def mass_balance_residual(self) -> float:
@@ -189,6 +194,7 @@ class DrainResult:
             "state": self.state,
             "pumped": self.pumped,
             "upgrade": self.upgrade,
+            "intercepted_m3": self.intercepted_m3,
             "mass_balance_residual": self.mass_balance_residual,
         }
 
@@ -230,6 +236,8 @@ class HazardResult:
     hazard: Dict[str, Any] = field(default_factory=dict)
     total_peak_flow_m3s: float = 0.0
     total_runoff_volume_m3: float = 0.0
+    #: runoff kept out of the drains by nature-based measures
+    total_intercepted_m3: float = 0.0
     #: water the drains saw, counting chained water once per drain
     routed_volume_m3: float = 0.0
     #: external runoff entering the catchment; chained water is not re-counted
@@ -255,6 +263,7 @@ class HazardResult:
             "hazard": self.hazard,
             "total_peak_flow_m3s": self.total_peak_flow_m3s,
             "total_runoff_volume_m3": self.total_runoff_volume_m3,
+            "total_intercepted_m3": self.total_intercepted_m3,
             "routed_volume_m3": self.routed_volume_m3,
             "total_inflow_m3": self.total_inflow_m3,
             "total_passed_m3": self.total_passed_m3,
@@ -327,6 +336,7 @@ def route_drainage(
     protected_drains: Optional[Sequence[str]] = None,
     area_overrides: Optional[Dict[str, float]] = None,
     capacity_factors: Optional[Dict[str, float]] = None,
+    active_measures: Optional[Sequence[str]] = None,
 ) -> HazardResult:
     """Route the storm through the drainage chain, upstream to downstream.
 
@@ -339,6 +349,9 @@ def route_drainage(
         protected_drains: drains treated as upgraded (unbounded capacity).
         area_overrides: per-drain catchment area in ha, replacing the areas in
             the catalogue (used for single-asset sensitivity runs).
+        active_measures: names of nature-based measures that are switched on.
+            Each removes a fraction of its drain's own runoff (and peak flow)
+            and adds storage.  Fractions on one drain combine multiplicatively.
 
     Each drain receives its own runoff plus whatever the drain directly upstream
     passed, passes flow up to ``capacity_m3s * duration_hours * 3600``, stores
@@ -349,6 +362,7 @@ def route_drainage(
     protected_set = set(protected_drains or ())
     overrides = dict(area_overrides or {})
 
+    active = set(active_measures or ())
     intensity = hazard.resolved_intensity()
     duration_s = float(hazard.duration_hours) * 3600.0
 
@@ -367,6 +381,15 @@ def route_drainage(
         own_runoff = runoff_volume_m3(hazard.runoff_coefficient, hazard.rain_depth_mm, area_ha)
         own_peak = peak_flow_m3s(hazard.runoff_coefficient, intensity, area_ha)
 
+        remaining_share, storage_m3 = 1.0, float(drain.storage_m3)
+        for measure in sorted(active & set(drain.measures)):
+            reduction, added_storage = drain.measures[measure]
+            remaining_share *= 1.0 - reduction
+            storage_m3 += added_storage
+        intercepted = own_runoff * (1.0 - remaining_share)
+        own_runoff -= intercepted
+        own_peak *= remaining_share
+
         # a pump drain dies when its power node has failed
         protect = name in protected_set or _is_protected(network, drain, protected_set)
         # a hardened pump has backup power, so a dead substation does not stop it
@@ -383,7 +406,7 @@ def route_drainage(
         capacity_m3 = capacity_m3s * duration_s if capacity_m3s != float("inf") else float("inf")
         passed = min(inflow, capacity_m3)
         remaining = inflow - passed
-        stored = min(remaining, float(drain.storage_m3))
+        stored = min(remaining, storage_m3)
         overflow = remaining - stored
 
         # a collapsed drain stores nothing and passes nothing
@@ -417,6 +440,7 @@ def route_drainage(
             state=state,
             pumped=pumped,
             upgrade=network.drain_upgrades.get(name),
+            intercepted_m3=intercepted,
         )
         result.drains[name] = drain_result
         result.asset_states[name] = state
@@ -434,6 +458,7 @@ def route_drainage(
         result.total_stored_m3 += stored
         result.total_overflow_m3 += overflow
         result.total_runoff_volume_m3 += own_runoff
+        result.total_intercepted_m3 += intercepted
         result.total_peak_flow_m3s += own_peak
 
         # water the drains saw, counting chained water once per drain: this is
@@ -568,6 +593,18 @@ def failed_power_nodes(network: Network, failed_power: Sequence[str] = (), upgra
 # ---------------------------------------------------------------------------
 
 
+def _measures_of(node: Any, data: Dict[str, Any]) -> Dict[str, Tuple[float, float]]:
+    """Validated ``measures`` attribute of a drainage node."""
+    found = {}
+    for name, effect in (data.get(config.MEASURES_ATTRIBUTE) or {}).items():
+        reduction = float(effect.get("runoff_reduction", 0.0))
+        storage = float(effect.get("added_storage_m3", 0.0))
+        if not (0.0 <= reduction <= 1.0 and 0.0 <= storage < float("inf")):
+            raise ValueError(f"{node}: measure {name!r} has an impossible effect")
+        found[name] = (reduction, storage)
+    return found
+
+
 def network_from_graph(graph: Any) -> Network:
     """Build the routing catalogue from a layered networkx graph.
 
@@ -604,6 +641,7 @@ def network_from_graph(graph: Any) -> Network:
                 power_dependency=data.get("power") or data.get("power_dependency"),
                 upgrade=data.get(config.UPGRADE_ATTRIBUTE),
                 node_type=data.get(config.NODE_TYPE_ATTRIBUTE),
+                measures=_measures_of(node, data),
             )
             if data.get(config.UPGRADE_ATTRIBUTE):
                 drain_upgrades[node] = data[config.UPGRADE_ATTRIBUTE]
@@ -708,6 +746,7 @@ def failed_drains_from_graph(
         failed_drains=[failed_drain] if failed_drain else [],
         failed_power=list(failed_power),
         protected_drains=protected,
+        active_measures=list(upgrades),
     )
 
 

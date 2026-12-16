@@ -1,5 +1,6 @@
 import Comparison from '../components/Comparison'
 import ProvenanceBadge from '../components/ProvenanceBadge'
+import CategoryTag from '../components/CategoryTag'
 import { costRange, money, number } from '../format'
 import type { Form } from '../scenario'
 import type { Area, SimulateResponse } from '../types'
@@ -81,9 +82,9 @@ export default function Adaptation({ area, form, errors, busy, result, onChange,
                         })} />
                     </td>
                   )}
-                  <td>{u.label}</td>
+                  <td>{u.label} <CategoryTag category={u.category} /></td>
                   <td>{name(u.target_asset_id)}</td>
-                  <td>{EFFECTS[result?.network.assets.find((a) => a.asset_id === u.target_asset_id)?.kind ?? 'drain']}</td>
+                  <td>{u.effect_note}</td>
                   <td title={u.cost_basis}>{money(u.cost_inr)} <ProvenanceBadge value={u.cost_provenance} />{costRange(u) && <small className="cost-range">{costRange(u)}</small>}</td>
                 </tr>
               ))}
@@ -104,12 +105,4 @@ export default function Adaptation({ area, form, errors, busy, result, onChange,
       )}
     </>
   )
-}
-
-const EFFECTS: Record<string, string> = {
-  drain: 'No capacity limit and no failure (optimistic)',
-  road: 'Not blocked by drain overflow (does not clear fallen trees)',
-  power: 'Does not fail from heat or wind',
-  facility: 'Hardened',
-  entry: 'Hardened',
 }

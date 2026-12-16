@@ -769,7 +769,8 @@
   "An upgraded drain is treated as having unlimited capacity, which is optimistic.",
   "Upgrade costs are estimates, not quotes: drains use Rs 10.7 crore per km (range 3.9 to 11.3) from published Bengaluru figures, and the substation cost is assumed.",
   "Automatic selection minimises service loss, then cost.",
-  "Repair times are assumed, and crew availability is not modelled."
+  "Repair times are assumed, and crew availability is not modelled.",
+  "Nature-based measures cut a set share of one catchment's runoff or add storage there. The effects and their costs are assumed, and site space is not checked."
  ],
  "baseline": {
   "frames": [
@@ -1628,7 +1629,7 @@
    "unit": "crew-hours"
   }
  ],
- "dataset_version": "koramangala-80ft-real-0.2",
+ "dataset_version": "koramangala-80ft-real-0.3",
  "dependencies": [
   {
    "assumption": "Flow direction is assumed, not surveyed.",
@@ -2251,78 +2252,204 @@
     ]
    }
   ],
+  "effect_scenarios": [
+   {
+    "key": "low",
+    "label": "Weaker nature-based effects",
+    "plan_changed": false,
+    "service_loss_after": 8.0,
+    "spent_inr": 23500000,
+    "upgrade_ids": [
+     "UPG-R05"
+    ]
+   },
+   {
+    "key": "high",
+    "label": "Stronger nature-based effects",
+    "plan_changed": true,
+    "service_loss_after": 0.0,
+    "spent_inr": 37700000,
+    "upgrade_ids": [
+     "UPG-N02",
+     "UPG-N03",
+     "UPG-R03"
+    ]
+   }
+  ],
   "options": [
    {
+    "category": "grey",
     "cost_basis": "166 m of drain at Rs 10.7 crore per km (range 3.9 to 11.3), from published Bengaluru drain figures. Not a quote; reach length is measured between assumed points.",
     "cost_high_inr": 18800000,
     "cost_inr": 17800000,
     "cost_low_inr": 6500000,
     "cost_provenance": "ESTIMATED_ATTRIBUTE",
+    "effect_note": "No capacity limit and no failure (optimistic)",
     "label": "Enlarge stormwater drain D1",
+    "measure_type": "drain",
     "reason": "Not in the optimiser's plan",
     "selected": false,
     "target_asset_id": "dr_sw1",
     "upgrade_id": "UPG-R01"
    },
    {
+    "category": "grey",
     "cost_basis": "160 m of drain at Rs 10.7 crore per km (range 3.9 to 11.3), from published Bengaluru drain figures. Not a quote; reach length is measured between assumed points.",
     "cost_high_inr": 18100000,
     "cost_inr": 17100000,
     "cost_low_inr": 6200000,
     "cost_provenance": "ESTIMATED_ATTRIBUTE",
+    "effect_note": "No capacity limit and no failure (optimistic)",
     "label": "Enlarge stormwater drain D2",
+    "measure_type": "drain",
     "reason": "Not in the optimiser's plan",
     "selected": false,
     "target_asset_id": "dr_sw2",
     "upgrade_id": "UPG-R02"
    },
    {
+    "category": "grey",
     "cost_basis": "166 m of drain at Rs 10.7 crore per km (range 3.9 to 11.3), from published Bengaluru drain figures. Not a quote; reach length is measured between assumed points.",
     "cost_high_inr": 18700000,
     "cost_inr": 17700000,
     "cost_low_inr": 6500000,
     "cost_provenance": "ESTIMATED_ATTRIBUTE",
+    "effect_note": "No capacity limit and no failure (optimistic)",
     "label": "Enlarge stormwater drain D3",
+    "measure_type": "drain",
     "reason": "Not in the optimiser's plan",
     "selected": false,
     "target_asset_id": "dr_sw3",
     "upgrade_id": "UPG-R03"
    },
    {
+    "category": "grey",
     "cost_basis": "166 m of drain at Rs 10.7 crore per km (range 3.9 to 11.3), from published Bengaluru drain figures. Not a quote; reach length is measured between assumed points.",
     "cost_high_inr": 18800000,
     "cost_inr": 17800000,
     "cost_low_inr": 6500000,
     "cost_provenance": "ESTIMATED_ATTRIBUTE",
+    "effect_note": "No capacity limit and no failure (optimistic)",
     "label": "Enlarge stormwater drain D4",
+    "measure_type": "drain",
     "reason": "Not in the optimiser's plan",
     "selected": false,
     "target_asset_id": "dr_sw4",
     "upgrade_id": "UPG-R04"
    },
    {
+    "category": "grey",
     "cost_basis": "220 m of drain at Rs 10.7 crore per km (range 3.9 to 11.3), from published Bengaluru drain figures. Not a quote; reach length is measured between assumed points.",
     "cost_high_inr": 24800000,
     "cost_inr": 23500000,
     "cost_low_inr": 8600000,
     "cost_provenance": "ESTIMATED_ATTRIBUTE",
+    "effect_note": "No capacity limit and no failure (optimistic)",
     "label": "Enlarge stormwater drain D6",
+    "measure_type": "drain",
     "reason": "In the plan with the least service loss",
     "selected": true,
     "target_asset_id": "dr_sw6",
     "upgrade_id": "UPG-R05"
    },
    {
+    "category": "grey",
     "cost_basis": "Assumed, with a range of half to double. No source was verified.",
     "cost_high_inr": 6400000,
     "cost_inr": 3200000,
     "cost_low_inr": 1600000,
     "cost_provenance": "USER_ASSUMPTION",
+    "effect_note": "Does not fail from heat or wind",
     "label": "Harden the substation (Substation)",
+    "measure_type": "power",
     "reason": "Not in the optimiser's plan",
     "selected": false,
     "target_asset_id": "pw_substation",
     "upgrade_id": "UPG-R06"
+   },
+   {
+    "category": "nature_based",
+    "cost_basis": "Assumed cost, half to double. No source was verified.",
+    "cost_high_inr": 6000000,
+    "cost_inr": 3000000,
+    "cost_low_inr": 1500000,
+    "cost_provenance": "USER_ASSUMPTION",
+    "effect_note": "Keeps 20% of this catchment's runoff out of the drain (range 10% to 35%) and adds 30 m3 of storage (range 15 to 60). Assumed; site space is not checked.",
+    "label": "Bioswale in the drain D1 catchment",
+    "measure_type": "bioswale",
+    "reason": "Not in the optimiser's plan",
+    "selected": false,
+    "target_asset_id": "dr_sw1",
+    "upgrade_id": "UPG-N01"
+   },
+   {
+    "category": "nature_based",
+    "cost_basis": "Assumed cost, half to double. No source was verified.",
+    "cost_high_inr": 16000000,
+    "cost_inr": 8000000,
+    "cost_low_inr": 4000000,
+    "cost_provenance": "USER_ASSUMPTION",
+    "effect_note": "Keeps 25% of this catchment's runoff out of the drain (range 10% to 40%). Assumed; site space is not checked.",
+    "label": "Permeable paving in the drain D2 catchment",
+    "measure_type": "permeable_paving",
+    "reason": "Not in the optimiser's plan",
+    "selected": false,
+    "target_asset_id": "dr_sw2",
+    "upgrade_id": "UPG-N02"
+   },
+   {
+    "category": "nature_based",
+    "cost_basis": "Assumed cost, half to double. No source was verified.",
+    "cost_high_inr": 24000000,
+    "cost_inr": 12000000,
+    "cost_low_inr": 6000000,
+    "cost_provenance": "USER_ASSUMPTION",
+    "effect_note": "Keeps 5% of this catchment's runoff out of the drain (range 0% to 10%) and adds 150 m3 of storage (range 80 to 250). Assumed; site space is not checked.",
+    "label": "Retention buffer at drain D6",
+    "measure_type": "retention",
+    "reason": "Not in the optimiser's plan",
+    "selected": false,
+    "target_asset_id": "dr_sw6",
+    "upgrade_id": "UPG-N03"
+   }
+  ],
+  "portfolios": [
+   {
+    "available": true,
+    "benefit": 6.0,
+    "benefit_per_lakh_inr": 0.0255,
+    "cost_inr": 23500000,
+    "key": "grey_only",
+    "label": "Grey only",
+    "overflow_volume_m3": 461.0,
+    "service_loss_after": 8.0,
+    "upgrade_ids": [
+     "UPG-R05"
+    ]
+   },
+   {
+    "available": true,
+    "benefit": 0.0,
+    "benefit_per_lakh_inr": 0,
+    "cost_inr": 0,
+    "key": "nature_only",
+    "label": "Nature-based only",
+    "overflow_volume_m3": 517.0,
+    "service_loss_after": 14.0,
+    "upgrade_ids": []
+   },
+   {
+    "available": true,
+    "benefit": 6.0,
+    "benefit_per_lakh_inr": 0.0255,
+    "cost_inr": 23500000,
+    "key": "mixed",
+    "label": "Mixed",
+    "overflow_volume_m3": 461.0,
+    "service_loss_after": 8.0,
+    "upgrade_ids": [
+     "UPG-R05"
+    ]
    }
   ],
   "remaining_inr": 26500000.0,
@@ -2339,7 +2466,7 @@
   "The model has not been validated against observations.",
   "Outputs are not calibrated flood depths, surveyed municipal data, verified costs or live warnings."
  ],
- "model_version": "cascade_engine-972cd3cc",
+ "model_version": "cascade_engine-3b9ca97c",
  "network": {
   "assets": [
    {
@@ -3094,9 +3221,9 @@
    "source_class": "USER_ASSUMPTION"
   }
  },
- "run_id": "run_fa53016506cf",
- "scenario_id": "scenario_6eb80590915d",
- "schema_version": "1.2.0",
+ "run_id": "run_2974824ef5c3",
+ "scenario_id": "scenario_08c597ea201a",
+ "schema_version": "1.3.0",
  "status": "COMPLETED",
  "strategies": [
   {
@@ -3113,29 +3240,33 @@
   },
   {
    "benefit": 2.0,
-   "benefit_per_lakh_inr": 0.0053,
-   "cost_inr": 38000000.0,
+   "benefit_per_lakh_inr": 0.0041,
+   "cost_inr": 49000000.0,
    "key": "highest_risk_first",
    "label": "Highest direct risk first",
    "service_loss_after": 12.0,
    "service_loss_baseline": 14.0,
    "upgrade_ids": [
+    "UPG-N01",
+    "UPG-N02",
     "UPG-R02",
     "UPG-R03",
     "UPG-R06"
    ]
   },
   {
-   "benefit": 2.0,
-   "benefit_per_lakh_inr": 0.0053,
-   "cost_inr": 38000000.0,
+   "benefit": 0.0,
+   "benefit_per_lakh_inr": 0.0,
+   "cost_inr": 43300000.0,
    "key": "cheapest_first",
    "label": "Cheapest first",
-   "service_loss_after": 12.0,
+   "service_loss_after": 14.0,
    "service_loss_baseline": 14.0,
    "upgrade_ids": [
+    "UPG-N01",
+    "UPG-N02",
+    "UPG-N03",
     "UPG-R02",
-    "UPG-R03",
     "UPG-R06"
    ]
   }

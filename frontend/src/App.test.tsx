@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import example from '../../contracts/simulate-mock-response.json'
 import App from './App'
 import { LIMITS } from './components/Limitations'
+import Portfolios from './components/Portfolios'
 import { reportHtml } from './modules/Report'
 import type { Area, SimulateResponse } from './types'
 
@@ -225,11 +226,11 @@ describe('5 · adaptation', () => {
     await open(/Adaptation/)
     const candidates = screen.getByRole('table', { name: 'Candidate interventions' })
     expect(candidates.textContent).toContain('range ₹')
-    const check = screen.getByRole('list', { name: 'Does the plan change with cost?' })
+    const check = screen.getByRole('list', { name: 'Does the plan change with the assumptions?' })
     for (const scenario of example.intervention.cost_scenarios) {
       expect(check.textContent).toContain(scenario.label)
     }
-    expect(check.querySelectorAll('li')).toHaveLength(2)
+    expect(check.querySelectorAll('li')).toHaveLength(2 + example.intervention.effect_scenarios.length)
   })
 
   it('posts the budget and chosen upgrades, and blocks a choice over budget', async () => {
@@ -246,6 +247,33 @@ describe('5 · adaptation', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Compare strategies' }))
     await ready()
     expect(posted().at(-1)).toMatchObject({ budget_inr: 2000000, upgrade_ids: ['UPG-001'] })
+  })
+})
+
+describe('nature-based portfolios', () => {
+  const base = example as unknown as SimulateResponse
+  const [first, ...rest] = base.intervention.options
+  const withNature: SimulateResponse = {
+    ...base,
+    intervention: {
+      ...base.intervention,
+      options: [{ ...first, category: 'nature_based' }, ...rest],
+      portfolios: base.intervention.portfolios.map((p) =>
+        p.key === 'nature_only' ? { ...p, upgrade_ids: [] } : p),
+    },
+  }
+
+  it('compares grey, nature-based and mixed plans and says when one restores nothing', () => {
+    render(<Portfolios result={withNature} />)
+    const table = screen.getByRole('region', { name: 'Grey and nature-based portfolios' })
+    expect(table.querySelectorAll('tbody tr')).toHaveLength(3)
+    expect(table.textContent).toContain('Benefit per ₹1 lakh')
+    expect(table.textContent).toContain('no plan of this kind restores a service')
+  })
+
+  it('is left out when a dataset has no nature-based measure', () => {
+    const { container } = render(<Portfolios result={base} />)
+    expect(container.innerHTML).toBe('')
   })
 })
 
