@@ -17,7 +17,7 @@ No runtime network access is needed. Two things use it if available: the street 
 2. **Dashboard** (module 1). Press "Start guided demo" for the storm, the cascade stage by stage, then the fix. The rain and budget sliders re-run the model; clicking an upgrade in the ranked table zooms the map to it. Point at the banner and the provenance badges.
 3. **Run the storm** (module 2, preset "Storm (rain and wind)", 25 mm and 80 km/h).
 4. **Replay t0 to t3** (module 3). These are model stages, not clock time: baseline, direct stress (drains fill, debris), cascade (roads blocked by the proxy rule), service impact (facilities lost).
-5. **Name the bottleneck.** In the ranked choke points, the substation is first.
+5. **Name the bottleneck.** In the ranked choke points, the substation is listed first, tied with two road points at the same score.
 6. **Set a budget and compare strategies** (module 5, default INR 5 crore). Costs are screening estimates with a range, not quotes. Say that the drain rate is a published city-wide figure applied to the mapped reach length, and that the substation cost is assumed.
 7. **Show the upgraded scenario** side by side in module 3. Say plainly that the optimiser minimises service loss, not overflow: an upgraded drain passes water downstream, so some plans raise total overflow.
 8. **Copilot** (module 4, only with a key). Ask "Which facilities lose road access?" and open the tool call it made. Without a key the panel says it is unavailable and nothing else changes.
@@ -34,7 +34,7 @@ Budget INR 5,00,00,000 (5 crore) throughout; dataset "80 Feet Road (mapped locat
 | Storm (25 mm, 80 km/h) | 30 → 20 | 4 → 3 | 5 → 5 | 481.5 → 481.5 | 3,200,000 | UPG-R06 (substation) |
 | Hot still day (46 °C, AQI 250) | 30 → 0 | 4 → 0 | 0 → 0 | 0 → 0 | 3,200,000 | UPG-R06 (substation) |
 
-Talking point for heavy rain: fixing the highest risk first spends INR 3.8 crore and leaves service loss at 12; trying every affordable combination spends INR 2.35 crore and reaches 8.
+Talking point for heavy rain: fixing the highest risk first spends INR 4.9 crore and leaves service loss at 12, and buying the cheapest first spends INR 4.33 crore and leaves it at 14; trying every affordable combination spends INR 2.35 crore and reaches 8.
 
 Second talking point, cost uncertainty: at the low cost estimates the best heavy-rain plan changes to drains D2, D3 and D4 (INR 1.92 crore, service loss 6). At the high estimates the plan does not change. The storm and hot-day plans are the same at low, base and high costs.
 
