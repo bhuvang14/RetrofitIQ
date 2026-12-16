@@ -1,0 +1,134 @@
+{
+  "contracts/adaptation.schema.json": {
+    "mtime": 1797393165.6598186,
+    "seen": 1797396716.496338,
+    "ast_hash": "d41d8cd98f00b204e9800998ecf8427e",
+    "semantic_hash": "d41d8cd98f00b204e9800998ecf8427e"
+  },
+  "contracts/hazard.schema.json": {
+    "mtime": 1797393165.6598186,
+    "seen": 1797396716.4963434,
+    "ast_hash": "d41d8cd98f00b204e9800998ecf8427e",
+    "semantic_hash": "d41d8cd98f00b204e9800998ecf8427e"
+  },
+  "contracts/mock-response.json": {
+    "mtime": 1797393165.6608198,
+    "seen": 1797396716.4963458,
+    "ast_hash": "d41d8cd98f00b204e9800998ecf8427e",
+    "semantic_hash": "d41d8cd98f00b204e9800998ecf8427e"
+  },
+  "contracts/network.schema.json": {
+    "mtime": 1797393165.6618197,
+    "seen": 1797396716.4963472,
+    "ast_hash": "d41d8cd98f00b204e9800998ecf8427e",
+    "semantic_hash": "d41d8cd98f00b204e9800998ecf8427e"
+  },
+  "opencode.json": {
+    "mtime": 1797395725.497717,
+    "seen": 1797396716.4963484,
+    "ast_hash": "0249a4f521816e2989e1109ba5a1b362",
+    "semantic_hash": "0249a4f521816e2989e1109ba5a1b362"
+  },
+  "simulation-engine/conftest.py": {
+    "mtime": 1797394434.905582,
+    "seen": 1797396716.4963493,
+    "ast_hash": "580452dbcc7975b8c075337686343b49",
+    "semantic_hash": "580452dbcc7975b8c075337686343b49"
+  },
+  "simulation-engine/src/__init__.py": {
+    "mtime": 1797394434.9085813,
+    "seen": 1797396716.4963505,
+    "ast_hash": "acb0eb6671dc5936a52a21fe2109af3e",
+    "semantic_hash": "acb0eb6671dc5936a52a21fe2109af3e"
+  },
+  "simulation-engine/src/cascade_engine.py": {
+    "mtime": 1797394434.9085813,
+    "seen": 1797396716.4963515,
+    "ast_hash": "2dd05dadd039e8646ca7127c6fd49273",
+    "semantic_hash": "2dd05dadd039e8646ca7127c6fd49273"
+  },
+  "simulation-engine/src/config.py": {
+    "mtime": 1797394434.910017,
+    "seen": 1797396716.4963524,
+    "ast_hash": "c763cf40ee446ace549c19e1a1b1a73e",
+    "semantic_hash": "c763cf40ee446ace549c19e1a1b1a73e"
+  },
+  "simulation-engine/src/hazard_model.py": {
+    "mtime": 1797394434.9109662,
+    "seen": 1797396716.4963534,
+    "ast_hash": "10cc71aa0f8c572365737014077fdc71",
+    "semantic_hash": "10cc71aa0f8c572365737014077fdc71"
+  },
+  "simulation-engine/tests/__init__.py": {
+    "mtime": 1797394434.912388,
+    "seen": 1797396716.4963543,
+    "ast_hash": "fcbbdbc2d50607ef7abac5098ab77adb",
+    "semantic_hash": "fcbbdbc2d50607ef7abac5098ab77adb"
+  },
+  "simulation-engine/tests/network_fixture.py": {
+    "mtime": 1797394434.912388,
+    "seen": 1797396716.4963553,
+    "ast_hash": "6499cc8fe64b08cb8c50c3d331395f2e",
+    "semantic_hash": "6499cc8fe64b08cb8c50c3d331395f2e"
+  },
+  "simulation-engine/tests/test_cascade_engine.py": {
+    "mtime": 1797394434.915247,
+    "seen": 1797396716.4963562,
+    "ast_hash": "764a0081256947dd63391fbaf082ba69",
+    "semantic_hash": "764a0081256947dd63391fbaf082ba69"
+  },
+  "simulation-engine/tests/test_hazard_model.py": {
+    "mtime": 1797394434.9171784,
+    "seen": 1797396716.4963574,
+    "ast_hash": "560e9d75ec53dd301a2a4ceec9333c9b",
+    "semantic_hash": "560e9d75ec53dd301a2a4ceec9333c9b"
+  },
+  "simulation-engine/tests/test_mass_balance.py": {
+    "mtime": 1797394434.9171784,
+    "seen": 1797396716.4963582,
+    "ast_hash": "4fa9e78e557fca162871e14d19e263ab",
+    "semantic_hash": "4fa9e78e557fca162871e14d19e263ab"
+  },
+  "simulation-engine/tests/test_repeatability.py": {
+    "mtime": 1797394434.9181798,
+    "seen": 1797396716.496359,
+    "ast_hash": "bfe2d68b2cbced7275891d71bca43ac0",
+    "semantic_hash": "bfe2d68b2cbced7275891d71bca43ac0"
+  },
+  "AGENTS.md": {
+    "mtime": 1797395407.803406,
+    "seen": 1797396716.4963603,
+    "ast_hash": "985c2e1d3d6b1b9d10b6521b4361a295",
+    "semantic_hash": "985c2e1d3d6b1b9d10b6521b4361a295"
+  },
+  "README.md": {
+    "mtime": 1797393165.6585176,
+    "seen": 1797396716.496361,
+    "ast_hash": "d41d8cd98f00b204e9800998ecf8427e",
+    "semantic_hash": "d41d8cd98f00b204e9800998ecf8427e"
+  },
+  "frontend/README.md": {
+    "mtime": 1797393165.662821,
+    "seen": 1797396716.496362,
+    "ast_hash": "d41d8cd98f00b204e9800998ecf8427e",
+    "semantic_hash": "d41d8cd98f00b204e9800998ecf8427e"
+  },
+  "simulation-engine/README.md": {
+    "mtime": 1797393165.6658216,
+    "seen": 1797396716.496363,
+    "ast_hash": "d41d8cd98f00b204e9800998ecf8427e",
+    "semantic_hash": "d41d8cd98f00b204e9800998ecf8427e"
+  },
+  "simulation-engine/data/DATA_PROVENANCE.md": {
+    "mtime": 1797393165.6668222,
+    "seen": 1797396716.4963639,
+    "ast_hash": "d41d8cd98f00b204e9800998ecf8427e",
+    "semantic_hash": "d41d8cd98f00b204e9800998ecf8427e"
+  },
+  "simulation-engine/requirements.txt": {
+    "mtime": 1797394434.9075809,
+    "seen": 1797396716.4963648,
+    "ast_hash": "7f3bef420053e34841d7bb147f5bac0a",
+    "semantic_hash": "7f3bef420053e34841d7bb147f5bac0a"
+  }
+}

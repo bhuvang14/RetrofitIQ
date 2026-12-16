@@ -1,0 +1,22 @@
+{
+  "$schema": "https://opencode.ai",
+  "provider": {
+    "aicredits": {
+      "npm": "@ai-sdk/openai-compatible",
+      "name": "AICredits",
+      "options": {
+        "baseURL": "https://api.aicredits.in/v1",
+        "apiKey": "{env:AICREDITS_API_KEY}"
+      },
+      "models": {
+        "deepseek/deepseek-v4.1-flash": { "name": "DeepSeek V4.1 Flash" },
+        "deepseek/deepseek-v4": { "name": "DeepSeek V4" },
+        "deepseek/deepseek-chat": { "name": "DeepSeek V3" },
+        "anthropic/claude-sonnet-5.5": { "name": "Claude Sonnet 5.5" },
+        "openai/gpt-6-luna": { "name": "GPT-6 Luna" },
+        "google/gemini-3.8-flash": { "name": "Gemini 3.8 Flash" }
+      }
+    }
+  }
+}
+
