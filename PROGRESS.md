@@ -1,9 +1,9 @@
 # RetrofitIQ finishing work — progress
 
-Branch: `feat/finalize-integration` (not to be merged into `main` without the integration owner).
+Branch: `feat/hackathon-finish`, not pushed or merged.
 
 ## Next step
-None. Merged to `main`. The interface now offers only `koramangala_80ft_real` (mapped locations, assumed engineering values), built by `geospatial/build_corridor.py`; the synthetic networks are test fixtures.
+Human follow-ups in `docs/TODO-human.md`; then push and merge `feat/hackathon-finish`. The interface now offers only `koramangala_80ft_real` (mapped locations, assumed engineering values), built by `geospatial/build_corridor.py`; the synthetic networks are test fixtures.
 
 ## Checklist
 - [x] 1. Baseline test run; skipped engine tests reviewed
@@ -84,12 +84,13 @@ None. Merged to `main`. The interface now offers only `koramangala_80ft_real` (m
 - [x] 12. Scaling notes: adding a ward or hazard, and calibration data needed (`docs/architecture.md`)
 - [x] 13. Deployment configuration and `docs/DEPLOY.md`; production build checked locally, not deployed
 - [x] 14. README rewritten; screenshots are a placeholder and no licence is chosen
-- [ ] 15. and 16. Not started
+- [x] 15. Demo script re-checked, including with external network blocked; pitch notes (`docs/PITCH-NOTES.md`)
+- [x] 16. Human follow-ups (`docs/TODO-human.md`)
 
 ## Latest test results
 | Suite | Result |
 |---|---|
-| Backend | 134 passed |
-| Engine + geospatial | 344 passed, 0 skipped |
-| Frontend | 21 passed, build OK |
+| Backend | 154 passed |
+| Engine + geospatial | 395 passed |
+| Frontend | 39 passed, build OK |
 | Browser end-to-end (live backend) | 2 passed |

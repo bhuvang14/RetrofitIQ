@@ -4,7 +4,7 @@
 
 **Integration owner: TBD, to be filled by project lead**
 
-## Current state (2026-12-16)
+## Current state (2026-12-17)
 
 A screening-level prototype with six modules is built, tested and merged into `main` (pull request #5). Detail: `PROGRESS.md`; demo: `docs/DEMO.md`.
 
@@ -23,6 +23,7 @@ A screening-level prototype with six modules is built, tested and merged into `m
 - [x] Scaling notes for new wards, hazards and calibration data (`feat/hackathon-finish`, not merged).
 - [x] Deployment configuration and guide; not deployed (`feat/hackathon-finish`, not merged).
 - [x] README rewritten to match what is built (`feat/hackathon-finish`, not merged).
+- [x] Demo script re-checked, pitch notes and human follow-ups (`feat/hackathon-finish`, not merged).
 - [x] Six-module interface, limitations panel, report export.
 - [x] Copilot with an allow-listed tool set (tested with a mocked client only).
 - [x] Setup script, CI workflow, offline demo fallback.
@@ -31,14 +32,15 @@ A screening-level prototype with six modules is built, tested and merged into `m
 - [ ] Copilot tried against the live model service.
 - [ ] Model validation against observations. Not done; no observed data is used.
 - [ ] Full demo rehearsal.
+- [ ] Everything else that needs a person: `docs/TODO-human.md`.
 
 ## Test results
 
 | Suite | Result |
 |---|---|
-| Backend | 134 passed |
-| Engine and geospatial | 344 passed, 0 skipped |
-| Frontend | 21 passed, build OK |
+| Backend | 154 passed |
+| Engine and geospatial | 395 passed |
+| Frontend | 39 passed, build OK |
 | Browser end-to-end (live backend, local only, not in CI) | 2 passed |
 
 ## Resolved blockers
