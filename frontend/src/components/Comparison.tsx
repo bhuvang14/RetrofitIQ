@@ -32,6 +32,10 @@ export default function Comparison({ result }: { result: SimulateResponse }) {
       </section>
       <section className="card">
         <h2>Before and after</h2>
+        <p className="hint">
+          Upgrades are chosen to reduce service loss, not overflow. A protected drain passes more water
+          on, so total overflow can rise downstream.
+        </p>
         <table>
           <thead>
             <tr><th>Measure</th><th>Before</th><th>After</th><th>Change</th><th>Source</th></tr>

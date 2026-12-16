@@ -51,6 +51,12 @@ export interface Preset {
   aqi: number | null
 }
 
+export interface Catalogue {
+  areas: Area[]
+  presets: Preset[]
+  defaults: Defaults
+}
+
 export interface Defaults {
   thresholds: Thresholds
   repair_hours: { drain: number; road: number; power: number }

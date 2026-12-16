@@ -3,7 +3,7 @@
 Branch: `feat/finalize-integration` (not to be merged into `main` without the integration owner).
 
 ## Next step
-Phase 4, task 15: app shell with six-module navigation in `frontend/src` (contract 1.1 is in place).
+Phase 5, task 23: allow-listed copilot endpoint in `backend/app/copilot.py`, then the Module 4 panel.
 
 ## Checklist
 - [x] 1. Baseline test run; skipped engine tests reviewed
@@ -20,9 +20,9 @@ Phase 4, task 15: app shell with six-module navigation in `frontend/src` (contra
 - [x] 12. Air quality (engine and API; UI with task 17)
 - [x] 13. Compound presets (engine and API; UI with task 17)
 - [x] 14. Repair hours, facility weights, ambulance route, +20% rain, sensitivity (endpoint and script)
-- [ ] 15-20. App shell and modules 1, 2, 3, 5, 6
-- [ ] 21. Limitations panel
-- [ ] 22. Frontend tests and end-to-end smoke test
+- [x] 15-20. App shell and modules 1, 2, 3, 5, 6 (module 4 is task 24)
+- [x] 21. Limitations panel
+- [x] 22. Frontend tests per module and a live browser walk (`npm run e2e`)
 - [ ] 23-24. Copilot
 - [ ] 25-30. Docs, STATUS, scripts, demo, CI, graph
 
@@ -48,6 +48,9 @@ Phase 4, task 15: app shell with six-module navigation in `frontend/src` (contra
   out-of-range value is rejected instead), and the engine-failure test patches the new import.
 - On Windows run the frontend tests from a path with an upper-case drive letter, or Vitest
   loads itself twice.
+- The default scenario runs once on load, so every module shows one shared result.
+- The plan view uses the synthetic coordinates and no map tiles, so it works offline.
+- Overflow can rise with upgrades (protected drains pass water on); the UI says so.
 - The five skipped engine tests had expectations that no longer matched the test fixture
   (head drain widened, hospital spur moved to D2). They were corrected from the model rules and
   re-enabled. No tests are skipped now.
@@ -66,5 +69,5 @@ Phase 4, task 15: app shell with six-module navigation in `frontend/src` (contra
 |---|---|
 | Backend | 101 passed |
 | Engine + geospatial | 344 passed, 0 skipped |
-| Frontend | 13 passed, build OK |
-| Browser end-to-end (from before this branch) | 2 passed |
+| Frontend | 18 passed, build OK |
+| Browser end-to-end (live backend) | 2 passed |

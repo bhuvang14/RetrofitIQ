@@ -1117,7 +1117,7 @@
           "rd_5th_block": {
             "state": "blocked",
             "reasons": [
-              "overflow from dr_5th_block"
+              "overflow from 5th Block drain"
             ]
           },
           "rd_80ft_4thblk": {
@@ -1127,7 +1127,7 @@
           "rd_stp": {
             "state": "blocked",
             "reasons": [
-              "overflow from dr_stp_inlet"
+              "overflow from STP inlet drain"
             ]
           },
           "dr_koramangala_head": {
@@ -1199,7 +1199,7 @@
           "rd_clinic_spur": {
             "state": "blocked",
             "reasons": [
-              "overflow from dr_5th_block"
+              "overflow from 5th Block drain"
             ]
           },
           "f_clinic": {
@@ -1258,7 +1258,7 @@
           "rd_5th_block": {
             "state": "blocked",
             "reasons": [
-              "overflow from dr_5th_block"
+              "overflow from 5th Block drain"
             ]
           },
           "rd_80ft_4thblk": {
@@ -1268,7 +1268,7 @@
           "rd_stp": {
             "state": "blocked",
             "reasons": [
-              "overflow from dr_stp_inlet"
+              "overflow from STP inlet drain"
             ]
           },
           "dr_koramangala_head": {
@@ -1340,7 +1340,7 @@
           "rd_clinic_spur": {
             "state": "blocked",
             "reasons": [
-              "overflow from dr_5th_block"
+              "overflow from 5th Block drain"
             ]
           },
           "f_clinic": {
@@ -1744,13 +1744,13 @@
           "rd_80ft_4thblk": {
             "state": "blocked",
             "reasons": [
-              "overflow from dr_80ft_4thblk"
+              "overflow from 80 Feet Road drain"
             ]
           },
           "rd_stp": {
             "state": "blocked",
             "reasons": [
-              "overflow from dr_stp_inlet"
+              "overflow from STP inlet drain"
             ]
           },
           "dr_koramangala_head": {
@@ -1830,7 +1830,7 @@
           "rd_school_spur": {
             "state": "blocked",
             "reasons": [
-              "overflow from dr_80ft_4thblk"
+              "overflow from 80 Feet Road drain"
             ]
           },
           "f_school": {
@@ -1883,13 +1883,13 @@
           "rd_80ft_4thblk": {
             "state": "blocked",
             "reasons": [
-              "overflow from dr_80ft_4thblk"
+              "overflow from 80 Feet Road drain"
             ]
           },
           "rd_stp": {
             "state": "blocked",
             "reasons": [
-              "overflow from dr_stp_inlet"
+              "overflow from STP inlet drain"
             ]
           },
           "dr_koramangala_head": {
@@ -1969,7 +1969,7 @@
           "rd_school_spur": {
             "state": "blocked",
             "reasons": [
-              "overflow from dr_80ft_4thblk"
+              "overflow from 80 Feet Road drain"
             ]
           },
           "f_school": {
@@ -2254,14 +2254,14 @@
         "asset_id": "rd_5th_block",
         "state": "blocked",
         "reasons": [
-          "overflow from dr_5th_block"
+          "overflow from 5th Block drain"
         ]
       },
       {
         "asset_id": "rd_stp",
         "state": "blocked",
         "reasons": [
-          "overflow from dr_stp_inlet"
+          "overflow from STP inlet drain"
         ]
       },
       {
@@ -2296,7 +2296,7 @@
         "asset_id": "rd_clinic_spur",
         "state": "blocked",
         "reasons": [
-          "overflow from dr_5th_block"
+          "overflow from 5th Block drain"
         ]
       },
       {
@@ -2326,14 +2326,14 @@
         "asset_id": "rd_80ft_4thblk",
         "state": "blocked",
         "reasons": [
-          "overflow from dr_80ft_4thblk"
+          "overflow from 80 Feet Road drain"
         ]
       },
       {
         "asset_id": "rd_stp",
         "state": "blocked",
         "reasons": [
-          "overflow from dr_stp_inlet"
+          "overflow from STP inlet drain"
         ]
       },
       {
@@ -2368,7 +2368,7 @@
         "asset_id": "rd_school_spur",
         "state": "blocked",
         "reasons": [
-          "overflow from dr_80ft_4thblk"
+          "overflow from 80 Feet Road drain"
         ]
       },
       {

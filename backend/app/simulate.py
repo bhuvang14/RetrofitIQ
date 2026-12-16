@@ -56,7 +56,7 @@ class ScenarioError(ValueError):
         self.message = message
 
 
-def _frames(result, asset_ids, road_drains) -> list:
+def _frames(result, asset_ids, road_drains, label_of) -> list:
     """Reshape the engine's step results into one full asset snapshot per step."""
     modelled, wind = result.cascade, result.wind
     direct = modelled.steps["t1_direct_stress"]
@@ -100,7 +100,7 @@ def _frames(result, asset_ids, road_drains) -> list:
     for road in cascade["blocked_roads"]:
         reasons = ["fallen tree (wind)"] if road in wind.obstructed_roads else []
         if modelled.drain_overflow_m3.get(road_drains.get(road)):
-            reasons.append(f"overflow from {road_drains[road]}")
+            reasons.append(f"overflow from {label_of(road_drains[road])}")
         state[road] = {"state": "blocked", "reasons": reasons}
     for reason in ("unreachable", "unpowered", "over_capacity"):
         for name in cascade[f"{reason}_facilities"]:
@@ -220,7 +220,8 @@ def run_simulation(request: dict) -> dict:
     recovered = {side: report.recovery(context, run) for side, run in runs.items()}
     metrics = {side: _metrics(run, recovered[side]) for side, run in runs.items()}
     asset_ids = list(dataset.layout)
-    frames = {side: _frames(run, asset_ids, network.road_drain_links) for side, run in runs.items()}
+    frames = {side: _frames(run, asset_ids, network.road_drain_links, dataset.label_of)
+              for side, run in runs.items()}
     links = report.dependencies(context, network)
 
     def affected(side):

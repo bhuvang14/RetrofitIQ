@@ -53,3 +53,30 @@ section.card { overflow-x: auto; }
 .inputs .upgrades input { width: auto; }
 .inputs .upgrades label.option { margin-left: 20px; }
 select { padding: 6px 8px; }
+
+.banner { background: #3b2f00; color: #fff; padding: 6px 16px; font-size: .85rem; font-weight: 600; text-align: center; position: sticky; top: 0; z-index: 2; }
+nav.modules { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; }
+nav.modules a { padding: 7px 12px; border: 1px solid #d8dee4; border-radius: 6px; background: #fff; color: #17212b; text-decoration: none; font-size: .9rem; }
+nav.modules a[aria-current='page'] { background: #1f6feb; border-color: #1f6feb; color: #fff; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; margin-bottom: 12px; }
+.tile { background: #fff; border: 1px solid #d8dee4; border-radius: 8px; padding: 10px 14px; }
+.tile strong { display: block; font-size: 1.6rem; }
+.tile span { font-size: .8rem; color: #57606a; }
+.form-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; }
+.form-grid label { display: flex; flex-direction: column; gap: 4px; font-size: .85rem; }
+.form-grid input, .form-grid select { padding: 6px 8px; min-width: 0; }
+.form-grid input[aria-invalid='true'] { border: 2px solid #cf222e; }
+.check { display: flex; gap: 6px; align-items: center; font-size: .9rem; }
+.actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 10px; }
+.map svg { width: 100%; height: auto; max-height: 620px; background: #eef2f5; border-radius: 6px; }
+.map text { font-size: 11px; fill: #17212b; }
+.scroll { overflow-x: auto; }
+tr.fired td { background: #fff3cd; }
+.limitations { border: 1px solid #9a6700; background: #fff8e1; border-radius: 8px; padding: 8px 14px; margin-bottom: 12px; font-size: .9rem; }
+.limitations summary { cursor: pointer; font-weight: 600; }
+@media print {
+  .banner { position: static; }
+  nav.modules, .actions, .no-print, button { display: none !important; }
+  body { background: #fff; }
+  .card { break-inside: avoid; }
+}

@@ -1,4 +1,4 @@
-import type { Area, SimulateRequest, SimulateResponse } from '../types'
+import type { Catalogue, SensitivityResponse, SimulateRequest, SimulateResponse } from '../types'
 
 // Only for UI development without a backend. The real workflow never uses saved data.
 export const USE_MOCK = import.meta.env.VITE_USE_MOCK === 'true'
@@ -8,18 +8,28 @@ async function savedExample(): Promise<SimulateResponse> {
   return file.default as unknown as SimulateResponse
 }
 
-async function mockAreas(): Promise<Area[]> {
+async function mockCatalogue(): Promise<Catalogue> {
   const example = await savedExample()
-  return [{
-    area_id: example.request.area_id,
-    label: 'Saved example',
-    description: 'UI development data. Nothing is simulated.',
-    dataset_version: example.dataset_version,
-    provenance: 'SYNTHETIC_ASSET',
-    default_rain_depth_mm: example.request.rainfall.rain_depth_mm,
-    default_budget_inr: example.request.budget_inr,
-    upgrades: example.intervention.options,
-  }]
+  return {
+    areas: [{
+      area_id: example.request.area_id,
+      label: 'Saved example',
+      description: 'UI development data. Nothing is simulated.',
+      dataset_version: example.dataset_version,
+      provenance: 'SYNTHETIC_ASSET',
+      default_rain_depth_mm: example.request.rainfall.rain_depth_mm,
+      default_budget_inr: example.request.budget_inr,
+      upgrades: example.intervention.options,
+    }],
+    presets: [],
+    defaults: {
+      thresholds: {
+        road_overflow_m3: 30, heat_stress_c: 35, heat_failure_c: 45,
+        wind_gust_limit_kmh: 60, debris_capacity_reduction: 0.3,
+      },
+      repair_hours: { drain: 12, road: 4, power: 8 },
+    },
+  }
 }
 
 const TIMEOUT_MS = 30_000
@@ -39,7 +49,10 @@ function looksComplete(body: any): body is SimulateResponse {
     body.baseline?.frames?.length === 4 &&
     body.after?.frames?.length === 4 &&
     Array.isArray(body.intervention?.options) &&
-    Array.isArray(body.comparison)
+    Array.isArray(body.comparison) &&
+    Array.isArray(body.strategies) &&
+    Array.isArray(body.dependencies) &&
+    body.accessibility?.baseline != null
   )
 }
 
@@ -65,23 +78,34 @@ async function call(url: string, init?: RequestInit): Promise<any> {
   return body
 }
 
-export async function getAreas(): Promise<Area[]> {
-  if (USE_MOCK) return mockAreas()
+export async function getCatalogue(): Promise<Catalogue> {
+  if (USE_MOCK) return mockCatalogue()
   const body = await call('/api/v1/areas')
-  if (!Array.isArray(body?.areas) || body.areas.length === 0) {
+  if (!Array.isArray(body?.areas) || body.areas.length === 0 || !body.defaults) {
     throw new SimulateError('The backend returned no datasets.')
   }
-  return body.areas
+  return body
 }
+
+const post = (body: unknown): RequestInit => ({
+  method: 'POST',
+  headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify(body),
+})
 
 export async function simulate(request: SimulateRequest): Promise<SimulateResponse> {
   if (USE_MOCK) return savedExample()
-  const body = await call('/api/simulate', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(request),
-  })
+  const body = await call('/api/simulate', post(request))
   if (!looksComplete(body)) {
+    throw new SimulateError('The backend response does not match the expected format.')
+  }
+  return body
+}
+
+export async function sensitivity(request: SimulateRequest): Promise<SensitivityResponse> {
+  if (USE_MOCK) throw new SimulateError('Sensitivity needs the backend; it is not available in mock mode.')
+  const body = await call('/api/sensitivity', post(request))
+  if (!Array.isArray(body?.variations)) {
     throw new SimulateError('The backend response does not match the expected format.')
   }
   return body
