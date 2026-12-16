@@ -81,6 +81,7 @@
       "id": "dr_forum_mall",
       "layer": "drainage",
       "attributes": {
+        "debris_exposed": true,
         "capacity_m3s": 0.06,
         "storage_m3": 80.0,
         "area_ha": 1.0,
@@ -93,6 +94,7 @@
         "lon": 77.6242
       },
       "provenance": {
+        "debris_exposed": "USER_ASSUMPTION",
         "capacity_m3s": "USER_ASSUMPTION",
         "storage_m3": "USER_ASSUMPTION",
         "area_ha": "USER_ASSUMPTION",
@@ -109,6 +111,7 @@
       "id": "dr_5th_block",
       "layer": "drainage",
       "attributes": {
+        "debris_exposed": true,
         "capacity_m3s": 0.07,
         "storage_m3": 90.0,
         "area_ha": 0.9,
@@ -121,6 +124,7 @@
         "lon": 77.624
       },
       "provenance": {
+        "debris_exposed": "USER_ASSUMPTION",
         "capacity_m3s": "USER_ASSUMPTION",
         "storage_m3": "USER_ASSUMPTION",
         "area_ha": "USER_ASSUMPTION",
@@ -165,6 +169,7 @@
       "id": "dr_stp_inlet",
       "layer": "drainage",
       "attributes": {
+        "debris_exposed": true,
         "capacity_m3s": 0.05,
         "storage_m3": 40.0,
         "area_ha": 0.6,
@@ -177,6 +182,7 @@
         "lon": 77.6235
       },
       "provenance": {
+        "debris_exposed": "USER_ASSUMPTION",
         "capacity_m3s": "USER_ASSUMPTION",
         "storage_m3": "USER_ASSUMPTION",
         "area_ha": "USER_ASSUMPTION",
@@ -317,12 +323,14 @@
       "id": "rd_water_spur",
       "layer": "road",
       "attributes": {
+        "tree_exposed": true,
         "drain": "dr_sona_jn",
         "upgrade": null,
         "lat": 12.9382,
         "lon": 77.6258
       },
       "provenance": {
+        "tree_exposed": "USER_ASSUMPTION",
         "drain": "USER_ASSUMPTION",
         "upgrade": "SYNTHETIC_ASSET",
         "lat": "SYNTHETIC_ASSET",
@@ -349,12 +357,14 @@
       "id": "rd_clinic_spur",
       "layer": "road",
       "attributes": {
+        "tree_exposed": true,
         "drain": "dr_5th_block",
         "upgrade": "UPG-008",
         "lat": 12.9358,
         "lon": 77.6254
       },
       "provenance": {
+        "tree_exposed": "USER_ASSUMPTION",
         "drain": "USER_ASSUMPTION",
         "upgrade": "SYNTHETIC_ASSET",
         "lat": "SYNTHETIC_ASSET",
@@ -365,12 +375,14 @@
       "id": "rd_school_spur",
       "layer": "road",
       "attributes": {
+        "tree_exposed": true,
         "drain": "dr_80ft_4thblk",
         "upgrade": "UPG-009",
         "lat": 12.9346,
         "lon": 77.6252
       },
       "provenance": {
+        "tree_exposed": "USER_ASSUMPTION",
         "drain": "USER_ASSUMPTION",
         "upgrade": "SYNTHETIC_ASSET",
         "lat": "SYNTHETIC_ASSET",
@@ -397,6 +409,7 @@
       "id": "pw_koramangala_sub",
       "layer": "power",
       "attributes": {
+        "heat_sensitive": true,
         "capacity_mw": 8.0,
         "load_mw": 4.0,
         "upgrade": "UPG-005",
@@ -404,6 +417,7 @@
         "lon": null
       },
       "provenance": {
+        "heat_sensitive": "USER_ASSUMPTION",
         "capacity_mw": "USER_ASSUMPTION",
         "load_mw": "USER_ASSUMPTION",
         "upgrade": "SYNTHETIC_ASSET",
@@ -415,6 +429,7 @@
       "id": "pw_stp_sub",
       "layer": "power",
       "attributes": {
+        "heat_sensitive": true, "overhead_line_exposed": true,
         "capacity_mw": 5.0,
         "load_mw": 2.0,
         "upgrade": "UPG-006",
@@ -422,6 +437,7 @@
         "lon": null
       },
       "provenance": {
+        "heat_sensitive": "USER_ASSUMPTION", "overhead_line_exposed": "USER_ASSUMPTION",
         "capacity_mw": "USER_ASSUMPTION",
         "load_mw": "USER_ASSUMPTION",
         "upgrade": "SYNTHETIC_ASSET",

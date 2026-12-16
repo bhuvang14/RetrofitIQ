@@ -69,8 +69,13 @@ class Heat:
     """
 
     temperature_c: float
+    #: optional thresholds for this event; the config assumptions when omitted
+    stress_temperature_c: Optional[float] = None
+    failure_temperature_c: Optional[float] = None
 
     def __post_init__(self) -> None:
+        if self.stress_temperature_c is not None or self.failure_temperature_c is not None:
+            config.validate_heat_config(*self.thresholds())
         if self.temperature_c is None:
             raise ValueError("temperature_c is required")
         if isinstance(self.temperature_c, bool) or not isinstance(self.temperature_c, (int, float)):
@@ -80,11 +85,19 @@ class Heat:
                 f"temperature_c must be a finite number of degrees Celsius, got {self.temperature_c!r}"
             )
 
+    def thresholds(self) -> tuple:
+        """(stress, failure) temperatures that apply to this event."""
+        stress = self.stress_temperature_c
+        failure = self.failure_temperature_c
+        return (config.HEAT_STRESS_TEMPERATURE_C if stress is None else float(stress),
+                config.HEAT_FAILURE_TEMPERATURE_C if failure is None else float(failure))
+
     def as_dict(self) -> Dict[str, Any]:
+        stress, failure = self.thresholds()
         return {
             "temperature_c": float(self.temperature_c),
-            "stress_temperature_c": config.HEAT_STRESS_TEMPERATURE_C,
-            "failure_temperature_c": config.HEAT_FAILURE_TEMPERATURE_C,
+            "stress_temperature_c": stress,
+            "failure_temperature_c": failure,
         }
 
 
@@ -162,7 +175,7 @@ class HeatResult:
 # ---------------------------------------------------------------------------
 
 
-def _effective_temperature(temperature_c: float) -> float:
+def _effective_temperature(temperature_c: float, thresholds: Optional[tuple] = None) -> float:
     """Snap a temperature onto a threshold when it is within ``_EPS`` of one.
 
     :func:`heat_state` and :func:`heat_capacity_factor` must never disagree
@@ -181,13 +194,13 @@ def _effective_temperature(temperature_c: float) -> float:
     temperature = float(temperature_c)
     if math.isnan(temperature):
         raise ValueError("temperature_c must not be NaN")
-    for threshold in (config.HEAT_FAILURE_TEMPERATURE_C, config.HEAT_STRESS_TEMPERATURE_C):
+    for threshold in thresholds or (config.HEAT_FAILURE_TEMPERATURE_C, config.HEAT_STRESS_TEMPERATURE_C):
         if abs(temperature - threshold) < _EPS:
             return float(threshold)
     return temperature
 
 
-def heat_state(temperature_c: float) -> str:
+def heat_state(temperature_c: float, thresholds: Optional[tuple] = None) -> str:
     """Map an ambient temperature onto one of the three deterministic states.
 
     At or above the failure temperature the asset has failed; at or above the
@@ -196,15 +209,16 @@ def heat_state(temperature_c: float) -> str:
     within :data:`_EPS` of a bound snaps onto it so this function and
     :func:`heat_capacity_factor` always classify the same reading the same way.
     """
-    temperature = _effective_temperature(temperature_c)
-    if temperature >= config.HEAT_FAILURE_TEMPERATURE_C:
+    stress_c, failure_c = thresholds or (config.HEAT_STRESS_TEMPERATURE_C, config.HEAT_FAILURE_TEMPERATURE_C)
+    temperature = _effective_temperature(temperature_c, (stress_c, failure_c))
+    if temperature >= failure_c:
         return STATE_FAILED
-    if temperature >= config.HEAT_STRESS_TEMPERATURE_C:
+    if temperature >= stress_c:
         return STATE_STRESSED
     return STATE_NORMAL
 
 
-def heat_capacity_factor(temperature_c: float) -> float:
+def heat_capacity_factor(temperature_c: float, thresholds: Optional[tuple] = None) -> float:
     """Fraction of nominal capacity available at ``temperature_c``.
 
     The derating is piecewise linear and monotonic:
@@ -223,12 +237,11 @@ def heat_capacity_factor(temperature_c: float) -> float:
 
     The result is clamped to ``[0.0, 1.0]`` so it can never amplify capacity.
     """
-    stress_c = config.HEAT_STRESS_TEMPERATURE_C
-    failure_c = config.HEAT_FAILURE_TEMPERATURE_C
+    stress_c, failure_c = thresholds or (config.HEAT_STRESS_TEMPERATURE_C, config.HEAT_FAILURE_TEMPERATURE_C)
     stress_factor = config.HEAT_STRESS_CAPACITY_FACTOR
     failure_factor = config.HEAT_FAILURE_CAPACITY_FACTOR
 
-    temperature = _effective_temperature(temperature_c)
+    temperature = _effective_temperature(temperature_c, (stress_c, failure_c))
     if temperature >= failure_c:
         return _clamp_factor(failure_factor)
     if temperature <= stress_c:
@@ -416,9 +429,9 @@ def evaluate_heat(graph: Any, heat: Heat, upgrades: Any = ()) -> HeatResult:
             continue
 
         temperature = asset_temperature_c(data, ambient)
-        factor = heat_capacity_factor(temperature)
+        factor = heat_capacity_factor(temperature, heat.thresholds())
         available = None if nominal is None else nominal * factor
-        state = heat_state(temperature)
+        state = heat_state(temperature, heat.thresholds())
 
         result.assets[name] = HeatAssetResult(
             name=name,

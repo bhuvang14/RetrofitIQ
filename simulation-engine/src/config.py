@@ -252,3 +252,57 @@ assert_heat_config()
 # assumed: cascade score of an asset is the service loss observed when that
 # asset alone is failed (prompt definition).  No extra weighting factor is
 # applied; the value is reported in service-loss units.
+
+# ---------------------------------------------------------------------------
+# Wind (threshold rule; no failure probabilities)
+# ---------------------------------------------------------------------------
+
+# USER_ASSUMPTION: gust, km/h, above which exposed trees and overhead lines fail.
+WIND_GUST_LIMIT_KMH = 60.0
+
+# USER_ASSUMPTION: share of capacity lost by a debris-exposed drain once the
+# gust limit is exceeded.
+WIND_DEBRIS_CAPACITY_REDUCTION = 0.30
+
+# USER_ASSUMPTION: node attributes marking what a gust can reach.
+TREE_EXPOSED_ATTRIBUTE = "tree_exposed"              # roads: a fallen tree obstructs
+OVERHEAD_LINE_ATTRIBUTE = "overhead_line_exposed"    # power: the line comes down
+DEBRIS_EXPOSED_ATTRIBUTE = "debris_exposed"          # drains: debris reduces capacity
+
+# ---------------------------------------------------------------------------
+# Air quality (people and service pressure only; never physical asset states)
+# ---------------------------------------------------------------------------
+
+# Band names and upper limits: Central Pollution Control Board (CPCB) National
+# Air Quality Index, 0-500.
+AQI_SOURCE = "Central Pollution Control Board (India), National Air Quality Index"
+AQI_BANDS = (
+    (50, "Good"),
+    (100, "Satisfactory"),
+    (200, "Moderate"),
+    (300, "Poor"),
+    (400, "Very Poor"),
+    (500, "Severe"),
+)
+
+# USER_ASSUMPTION: indicative multipliers on clinic demand and on the time
+# outdoor repairs take.  These are not part of the CPCB index.
+AQI_CLINIC_DEMAND_FACTOR: Dict[str, float] = {
+    "Good": 1.0, "Satisfactory": 1.0, "Moderate": 1.05,
+    "Poor": 1.15, "Very Poor": 1.30, "Severe": 1.50,
+}
+AQI_REPAIR_TIME_FACTOR: Dict[str, float] = {
+    "Good": 1.0, "Satisfactory": 1.0, "Moderate": 1.0,
+    "Poor": 1.10, "Very Poor": 1.25, "Severe": 1.50,
+}
+
+# ---------------------------------------------------------------------------
+# Recovery and stress tests
+# ---------------------------------------------------------------------------
+
+# USER_ASSUMPTION: hours to repair or clear one affected asset.
+REPAIR_HOURS: Dict[str, float] = {"drain": 12.0, "road": 4.0, "power": 8.0}
+
+# USER_ASSUMPTION: rainfall multiplier of the future-climate stress test.  It is
+# a what-if, not a climate projection.
+CLIMATE_STRESS_RAIN_FACTOR = 1.20
