@@ -1,16 +1,19 @@
 {
   "2": "networkx",
   "17": "City3D.tsx",
-  "19": "App",
-  "23": "network_from_graph",
+  "19": "App.test.tsx",
+  "23": "App.tsx",
   "25": "datasets.py",
   "33": "simulate.py",
   "34": "types.ts",
+  "35": "copilot.py",
   "36": "loader.py",
   "37": "hazard_model.py",
   "38": "json",
-  "44": "App.tsx",
+  "44": "Dashboard.tsx",
   "45": "AdaptationOverview.tsx",
   "47": "heat_states_from_graph",
-  "112": "validate_heat_config"
+  "112": "validate_heat_config",
+  "117": "test_hazard_model.py",
+  "118": "Map"
 }
