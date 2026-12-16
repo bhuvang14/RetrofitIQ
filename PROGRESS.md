@@ -83,7 +83,8 @@ None. Merged to `main`. The interface now offers only `koramangala_80ft_real` (m
 - [x] 11. Qualitative check against public flood reports: too coarse to confirm or refute (`docs/validation.md`)
 - [x] 12. Scaling notes: adding a ward or hazard, and calibration data needed (`docs/architecture.md`)
 - [x] 13. Deployment configuration and `docs/DEPLOY.md`; production build checked locally, not deployed
-- [ ] 14. to 16. Not started
+- [x] 14. README rewritten; screenshots are a placeholder and no licence is chosen
+- [ ] 15. and 16. Not started
 
 ## Latest test results
 | Suite | Result |

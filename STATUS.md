@@ -22,6 +22,7 @@ A screening-level prototype with six modules is built, tested and merged into `m
 - [x] Qualitative check against public flood reports; inconclusive (`feat/hackathon-finish`, not merged).
 - [x] Scaling notes for new wards, hazards and calibration data (`feat/hackathon-finish`, not merged).
 - [x] Deployment configuration and guide; not deployed (`feat/hackathon-finish`, not merged).
+- [x] README rewritten to match what is built (`feat/hackathon-finish`, not merged).
 - [x] Six-module interface, limitations panel, report export.
 - [x] Copilot with an allow-listed tool set (tested with a mocked client only).
 - [x] Setup script, CI workflow, offline demo fallback.
