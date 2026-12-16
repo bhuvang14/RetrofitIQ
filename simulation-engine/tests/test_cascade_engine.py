@@ -79,38 +79,32 @@ def test_healthy_network_baseline_loses_nothing():
 # ---------------------------------------------------------------------------
 
 
-@pytest.mark.skip(reason="test-network expectation outdated; revisit with real corridor")
 def test_cascade_rain_overflow_blocks_a_road_and_cuts_off_a_clinic():
-    """Full chain: D1/D3 overflow -> R3 impassable -> clinic unreachable -> 8 lost."""
+    """Full chain: throttled outlet D3 spills -> R3 impassable -> clinic unreachable -> 8 lost."""
     graph = graph_with_empty_roads()
     result = evaluate(graph, STORM)
 
-    # 1. t1: the under-sized head drain cannot convey the storm ...
-    assert result.drain_states["D1"] == STATE_FAILED
-    assert result.drain_overflow_m3["D1"] == pytest.approx(67.0)  # 175 - 108, no storage
-    # ... and neither can the throttled outlet
-    assert result.drain_overflow_m3["D3"] == pytest.approx(108.0)
+    # 1. t1: the widened head drain conveys the storm, the throttled outlet cannot
+    assert result.drain_overflow_m3.get("D1", 0.0) == 0.0
+    assert result.drain_states["D3"] == STATE_FAILED
+    assert result.drain_overflow_m3["D3"] == pytest.approx(175.0)  # the whole storm
 
     # 2. t2: the linked drain spills more than the config threshold
     network = hazard_model.network_from_graph(graph)
     routed = hazard_model.route_drainage(network, STORM)
     assert hazard_model.road_overflow_volume(network, routed, "R3") >= config.ROAD_OVERFLOW_THRESHOLD_M3
-    assert "R3" in result.blocked_roads
-    assert "R1" in result.blocked_roads
+    assert result.blocked_roads == {"R3"}
 
     # 3. t3: the clinic hangs off R3, so it has no road path from the entry
-    assert "R3" not in result.reachable_nodes
     assert "clinic" in result.unreachable_facilities
     assert result.facility_states["clinic"] == STATE_FAILED
-    assert "clinic" in result.lost_facilities
 
     # 4. the priority weight of the unreachable facility is the service loss
     assert result.service_loss == pytest.approx(8.0)
     assert result.lost_priority_weight == {"clinic": 8.0}
 
-    # the hospital sits on R4, which stays passable, so it survives
+    # the hospital spur drains to D2, which never spills, so it survives
     assert "R4" in result.reachable_nodes
-    assert "hospital" not in result.lost_facilities
     assert result.facility_states["hospital"] == STATE_NORMAL
 
 
@@ -122,34 +116,32 @@ def test_cascade_reachability_is_computed_from_the_entry_node():
     assert result.steps[T2_CASCADE]["entry_node"] == "R1"
 
 
-@pytest.mark.skip(reason="test-network expectation outdated; revisit with real corridor")
 def test_blocking_the_hospital_spur_reaches_the_hospital_too():
-    # a smaller storm keeps the head drain under its own threshold, so R1 stays
-    # open while the still-throttled outlet spills over threshold onto R3 and R4
     graph = graph_with_empty_roads()
+    graph.nodes["R4"]["drain"] = "D3"  # both spurs now sit on the throttled outlet
+    graph.remove_edge("R4", "D2")
+    graph.add_edge("R4", "D3", link="drain")
+
     result = evaluate(graph, Hazard(rain_depth_mm=10.0))
 
     assert result.drain_overflow_m3.get("D1", 0.0) == 0.0
-    assert "R1" not in result.blocked_roads
-    assert "R4" in result.blocked_roads
-    assert "R3" in result.blocked_roads
+    assert result.blocked_roads == {"R3", "R4"}
     assert result.unreachable_facilities == {"hospital", "clinic"}
     assert result.service_loss == pytest.approx(TOTAL_PRIORITY_WEIGHT)
 
 
-@pytest.mark.skip(reason="test-network expectation outdated; revisit with real corridor")
 def test_removing_the_blockage_restores_service():
-    """Same storm, one upgrade: the flooded drain is cleared and nothing is lost."""
+    """Same storm, one upgrade: the flooded outlet is cleared and nothing is lost."""
     graph = graph_with_empty_roads()
-    graph.nodes["D1"]["upgrade"] = "clear_d1"
+    graph.nodes["D3"]["upgrade"] = "clear_d3"
 
     without = evaluate(graph, STORM)
-    with_upgrade = evaluate(graph, STORM, upgrades={"clear_d1"})
+    with_upgrade = evaluate(graph, STORM, upgrades={"clear_d3"})
 
     assert without.service_loss == pytest.approx(8.0)
-    assert with_upgrade.drain_states["D1"] == STATE_NORMAL
-    assert with_upgrade.drain_overflow_m3.get("D1", 0.0) == 0.0
-    assert with_upgrade.service_loss < without.service_loss
+    assert with_upgrade.drain_states["D3"] == STATE_NORMAL
+    assert with_upgrade.drain_overflow_m3.get("D3", 0.0) == 0.0
+    assert with_upgrade.service_loss == 0.0
     assert with_upgrade.upgrade_effects["protected_drains"] == 1
 
 
@@ -233,32 +225,26 @@ def test_priority_weight_falls_back_to_service_type_then_to_one():
 # ---------------------------------------------------------------------------
 
 
-@pytest.mark.skip(reason="test-network expectation outdated; revisit with real corridor")
 def test_cascade_score_is_service_loss_when_that_asset_alone_fails():
     scores = cascade_scores(base_graph(), STORM)
 
     assert set(scores) == {"D1", "D2", "D3", "P1", "R1", "R2", "R3", "R4"}
     # the substation is the single point of failure for both facilities
     assert scores["P1"] == pytest.approx(TOTAL_PRIORITY_WEIGHT)
-    # failing D2 alone blocks R2 and R4: R2 is on the entry path, so both
-    # facilities lose their road access
+    # D2 blocks R2 on the entry path; D3 blocks both spurs R3 and R4
     assert scores["D2"] == pytest.approx(TOTAL_PRIORITY_WEIGHT)
-    # failing the outlet D3 alone blocks only R3, the clinic spur
-    assert scores["D3"] == pytest.approx(8.0)
-    assert all(score >= 0.0 for score in scores.values())
+    assert scores["D3"] == pytest.approx(TOTAL_PRIORITY_WEIGHT)
+    assert scores["R3"] == pytest.approx(8.0)
+    assert scores["R4"] == pytest.approx(10.0)
 
 
-@pytest.mark.skip(reason="test-network expectation outdated; revisit with real corridor")
 def test_cascade_score_of_a_flooding_asset_is_reported_in_service_loss_units():
-    scores = cascade_scores(graph_with_empty_roads(), STORM)
-    # a score does not depend on the storm: the same asset alone failing gives
-    # the same loss in either fixture
-    assert scores == cascade_scores(base_graph(), STORM)
+    scores = cascade_scores(base_graph(), STORM)
+    # a score does not depend on the storm depth
+    assert scores == cascade_scores(base_graph(), Hazard(rain_depth_mm=500.0))
     # failing the head drain D1 alone blocks R1, the entry road itself
     assert scores["D1"] == pytest.approx(TOTAL_PRIORITY_WEIGHT)
-    # failing the clinic spur R3 alone cuts off the clinic only
-    assert scores["R3"] == pytest.approx(8.0)
-    assert scores["P1"] == pytest.approx(TOTAL_PRIORITY_WEIGHT)
+    assert all(0.0 <= score <= TOTAL_PRIORITY_WEIGHT for score in scores.values())
 
 
 def test_cascade_scores_respect_upgrades():

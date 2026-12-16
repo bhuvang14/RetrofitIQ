@@ -1,0 +1,46 @@
+# RetrofitIQ finishing work — progress
+
+Branch: `feat/finalize-integration` (not to be merged into `main` without the integration owner).
+
+## Next step
+Phase 1, task 4: add geospatial tests in `simulation-engine/tests/geospatial/`.
+
+## Checklist
+- [x] 1. Baseline test run; skipped engine tests reviewed
+- [x] 2. Saved simulate mock matches the backend (already passing at start)
+- [x] 3. Frontend install, test, build (already passing at start)
+- [ ] 4. Geospatial tests
+- [ ] 5. Provenance reconciliation
+- [ ] 6. Optimiser tests and fixes
+- [ ] 7. Real optimiser in backend (integration already present; strategies comparison still to add)
+- [ ] 8. Backend runs on the geospatial corridor
+- [ ] 9. Rain + heat tests (engine and API)
+- [ ] 10. Contract v1.1
+- [ ] 11. Wind
+- [ ] 12. Air quality
+- [ ] 13. Compound presets
+- [ ] 14. Repair hours, weights, ambulance route, +20% rain, sensitivity
+- [ ] 15-20. App shell and modules 1, 2, 3, 5, 6
+- [ ] 21. Limitations panel
+- [ ] 22. Frontend tests and end-to-end smoke test
+- [ ] 23-24. Copilot
+- [ ] 25-30. Docs, STATUS, scripts, demo, CI, graph
+
+## Decisions and assumptions
+- The branch starts from `feature/next-step`, not from `main`: the brief's description predates the
+  frontend-backend integration and real optimiser, which are only on that branch.
+- `git pull --rebase` would rewrite pushed commits and need a force push, which is not allowed.
+  If `origin/main` moves, it is merged into this branch instead.
+- Checkpoints stage everything except `graphify-out/`, `CLAUDE.md` and `.claude/` (local tooling);
+  the graph is committed separately in task 30.
+- The five skipped engine tests had expectations that no longer matched the test fixture
+  (head drain widened, hospital spur moved to D2). They were corrected from the model rules and
+  re-enabled. No tests are skipped now.
+
+## Latest test results
+| Suite | Result |
+|---|---|
+| Backend | 62 passed |
+| Engine | 269 passed, 0 skipped |
+| Frontend | 13 passed, build OK |
+| Browser end-to-end (from before this branch) | 2 passed |
