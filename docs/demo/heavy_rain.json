@@ -1627,6 +1627,15 @@
    "label": "Assumed repair effort",
    "provenance": "MODELLED_OUTPUT",
    "unit": "crew-hours"
+  },
+  {
+   "after": 150,
+   "baseline": 650,
+   "delta": -500,
+   "key": "people_affected",
+   "label": "People relying on lost facilities (assumed)",
+   "provenance": "MODELLED_OUTPUT",
+   "unit": "people"
   }
  ],
  "dataset_version": "koramangala-80ft-real-0.3",
@@ -2113,6 +2122,56 @@
    "stored_m3": 416.0
   }
  },
+ "equity": {
+  "available": true,
+  "enabled": false,
+  "facilities": [
+   {
+    "asset_id": "f_chinmaya_school",
+    "equity_weight": 6.857,
+    "label": "Chinmaya Vidyalaya, Koramangala",
+    "people_high": 1000,
+    "people_low": 250,
+    "people_served": 500,
+    "provenance": "USER_ASSUMPTION",
+    "weight": 6.0
+   },
+   {
+    "asset_id": "f_everest_school",
+    "equity_weight": 6.857,
+    "label": "Everest High School",
+    "people_high": 1000,
+    "people_low": 250,
+    "people_served": 500,
+    "provenance": "USER_ASSUMPTION",
+    "weight": 6.0
+   },
+   {
+    "asset_id": "f_hcg_hospital",
+    "equity_weight": 13.714,
+    "label": "HCG, Koramangala",
+    "people_high": 1200,
+    "people_low": 300,
+    "people_served": 600,
+    "provenance": "USER_ASSUMPTION",
+    "weight": 10.0
+   },
+   {
+    "asset_id": "f_poly_clinic",
+    "equity_weight": 2.743,
+    "label": "Koramangala Poly Clinic",
+    "people_high": 300,
+    "people_low": 75,
+    "people_served": 150,
+    "provenance": "USER_ASSUMPTION",
+    "weight": 8.0
+   }
+  ],
+  "plan_changed": false,
+  "plan_other_weighting": [
+   "UPG-R05"
+  ]
+ },
  "indicators": {
   "air_quality": null
  },
@@ -2167,6 +2226,12 @@
   },
   {
    "name": "climate_stress_test",
+   "provenance": "USER_ASSUMPTION",
+   "unit": null,
+   "value": false
+  },
+  {
+   "name": "equity_weighting",
    "provenance": "USER_ASSUMPTION",
    "unit": null,
    "value": false
@@ -2450,6 +2515,80 @@
     "upgrade_ids": [
      "UPG-R05"
     ]
+   }
+  ],
+  "ranking": [
+   {
+    "benefit": 6.0,
+    "benefit_per_lakh_inr": 0.0255,
+    "overflow_reduced_m3": 56.0,
+    "rank": 1,
+    "rank_other_weighting": 1,
+    "upgrade_id": "UPG-R05"
+   },
+   {
+    "benefit": 0.0,
+    "benefit_per_lakh_inr": 0.0,
+    "overflow_reduced_m3": 80.4,
+    "rank": 2,
+    "rank_other_weighting": 2,
+    "upgrade_id": "UPG-N01"
+   },
+   {
+    "benefit": 0.0,
+    "benefit_per_lakh_inr": 0.0,
+    "overflow_reduced_m3": 156.3,
+    "rank": 3,
+    "rank_other_weighting": 3,
+    "upgrade_id": "UPG-N03"
+   },
+   {
+    "benefit": 0.0,
+    "benefit_per_lakh_inr": 0.0,
+    "overflow_reduced_m3": 42.0,
+    "rank": 4,
+    "rank_other_weighting": 4,
+    "upgrade_id": "UPG-N02"
+   },
+   {
+    "benefit": 0.0,
+    "benefit_per_lakh_inr": 0.0,
+    "overflow_reduced_m3": 0.0,
+    "rank": 5,
+    "rank_other_weighting": 5,
+    "upgrade_id": "UPG-R06"
+   },
+   {
+    "benefit": 0.0,
+    "benefit_per_lakh_inr": 0.0,
+    "overflow_reduced_m3": -50.0,
+    "rank": 6,
+    "rank_other_weighting": 6,
+    "upgrade_id": "UPG-R01"
+   },
+   {
+    "benefit": 0.0,
+    "benefit_per_lakh_inr": 0.0,
+    "overflow_reduced_m3": -60.0,
+    "rank": 7,
+    "rank_other_weighting": 7,
+    "upgrade_id": "UPG-R02"
+   },
+   {
+    "benefit": 0.0,
+    "benefit_per_lakh_inr": 0.0,
+    "overflow_reduced_m3": -80.0,
+    "rank": 8,
+    "rank_other_weighting": 8,
+    "upgrade_id": "UPG-R03"
+   },
+   {
+    "benefit": 0.0,
+    "benefit_per_lakh_inr": 0.0,
+    "overflow_reduced_m3": -86.0,
+    "rank": 9,
+    "rank_other_weighting": 9,
+    "upgrade_id": "UPG-R04"
    }
   ],
   "remaining_inr": 26500000.0,
@@ -2847,6 +2986,12 @@
     "asset_id": "f_hcg_hospital",
     "attributes": [
      {
+      "name": "people relying on it",
+      "provenance": "USER_ASSUMPTION",
+      "unit": "people",
+      "value": 600
+     },
+     {
       "name": "priority weight",
       "provenance": "ESTIMATED_ATTRIBUTE",
       "unit": null,
@@ -2865,6 +3010,12 @@
    {
     "asset_id": "f_poly_clinic",
     "attributes": [
+     {
+      "name": "people relying on it",
+      "provenance": "USER_ASSUMPTION",
+      "unit": "people",
+      "value": 150
+     },
      {
       "name": "priority weight",
       "provenance": "ESTIMATED_ATTRIBUTE",
@@ -2885,6 +3036,12 @@
     "asset_id": "f_chinmaya_school",
     "attributes": [
      {
+      "name": "people relying on it",
+      "provenance": "USER_ASSUMPTION",
+      "unit": "people",
+      "value": 500
+     },
+     {
       "name": "priority weight",
       "provenance": "ESTIMATED_ATTRIBUTE",
       "unit": null,
@@ -2903,6 +3060,12 @@
    {
     "asset_id": "f_everest_school",
     "attributes": [
+     {
+      "name": "people relying on it",
+      "provenance": "USER_ASSUMPTION",
+      "unit": "people",
+      "value": 500
+     },
      {
       "name": "priority weight",
       "provenance": "ESTIMATED_ATTRIBUTE",
@@ -3223,7 +3386,7 @@
  },
  "run_id": "run_2974824ef5c3",
  "scenario_id": "scenario_08c597ea201a",
- "schema_version": "1.3.0",
+ "schema_version": "1.4.0",
  "status": "COMPLETED",
  "strategies": [
   {

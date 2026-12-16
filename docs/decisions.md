@@ -79,3 +79,11 @@ A bioswale, permeable paving and a retention buffer are upgrades that act on one
 - The model stores only water above a drain's capacity, so storage upstream of a drain that never fills has no effect.
 - API options add `category`, `measure_type`, `effect_note`; the result adds `intervention.portfolios` and `intervention.effect_scenarios`; `schema_version` is 1.3.0; dataset version `koramangala-80ft-real-0.3`.
 - Effects and costs are assumptions with ranges. At base values no nature-only plan restores a service on this corridor.
+
+## ADR-012 - Equity weighting (contract 1.5)
+
+Status: Proposed (needs the integration owner's approval).
+
+`equity_weighting` scales each facility's priority weight by its assumed people over the average facility's people, so the unit stays priority points and the service type still counts. The result reports people relying on lost facilities, the weights, the plan under the other setting, and every upgrade ranked alone. `schema_version` is 1.4.0.
+
+People figures are assumptions. On the real corridor the weighting changes the loss figures but not the best plan in the three demo scenarios.

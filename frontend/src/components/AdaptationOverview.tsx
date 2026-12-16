@@ -60,9 +60,10 @@ interface Props {
   result: SimulateResponse
   busy: boolean
   onUpgrades: (ids: string[] | null) => void
+  onEquity: (on: boolean) => void
 }
 
-export default function AdaptationOverview({ result, busy, onUpgrades }: Props) {
+export default function AdaptationOverview({ result, busy, onUpgrades, onEquity }: Props) {
   const [wanted, setWanted] = useState(false)
   const points = useSweep(result, wanted)
   const { options, budget_inr, spent_inr } = result.intervention
@@ -84,6 +85,13 @@ export default function AdaptationOverview({ result, busy, onUpgrades }: Props) 
           </label>
         ))}
         <p>{money(spent_inr)} of {money(budget_inr)} used (estimated costs)</p>
+        {result.equity.available && (
+          <label className="check">
+            <input type="checkbox" checked={result.equity.enabled} disabled={busy}
+              onChange={(e) => onEquity(e.target.checked)} />
+            Weight by people affected (assumed numbers)
+          </label>
+        )}
         <button type="button" disabled={busy} onClick={() => onUpgrades(null)}>Use the best plan</button>
       </div>
       <div>

@@ -80,7 +80,10 @@ Use consistent JSON errors with `error_code`, safe human-readable `message`, opt
 
 ## Contract version
 
-The implemented contract is **1.4**. Changes since 1.1 are recorded in `docs/decisions.md`.
+The implemented contract is **1.5**. Changes since 1.1 are recorded in `docs/decisions.md`.
+
+- Equity (1.5): the simulate request accepts `equity_weighting`. The result adds `equity`,
+  `intervention.ranking` and the `people_affected` comparison metric; `schema_version` is `1.4.0`.
 
 - Nature-based measures (1.4): upgrade options add `category` (`grey` or `nature_based`), `measure_type` and
   `effect_note`. The simulate result adds `intervention.portfolios` (best grey-only, nature-only and mixed plans)

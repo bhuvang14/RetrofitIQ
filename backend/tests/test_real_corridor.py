@@ -120,3 +120,36 @@ def test_a_chosen_nature_measure_reduces_runoff_and_can_join_a_drain_upgrade():
     assert response.status_code == 200
     runoff = next(m for m in response.json()["comparison"] if m["key"] == "runoff_volume_m3")
     assert runoff["after"] < runoff["baseline"]
+
+
+def test_equity_weighting_scales_by_assumed_people_and_keeps_the_unit():
+    plain = TestClient(app).post("/api/simulate", json=body()).json()
+    weighted = TestClient(app).post("/api/simulate", json={**body(), "equity_weighting": True}).json()
+    assert not plain["equity"]["enabled"] and weighted["equity"]["enabled"]
+    assert plain["equity"]["facilities"] == weighted["equity"]["facilities"]
+    assert plain["scenario_id"] != weighted["scenario_id"]
+
+    facilities = weighted["equity"]["facilities"]
+    mean = sum(f["people_served"] for f in facilities) / len(facilities)
+    for facility in facilities:
+        assert facility["provenance"] == "USER_ASSUMPTION"
+        assert facility["people_low"] <= facility["people_served"] <= facility["people_high"]
+        assert facility["equity_weight"] == pytest.approx(
+            facility["weight"] * facility["people_served"] / mean, abs=0.001)
+
+    people = {f["asset_id"]: f for f in facilities}
+    for result, key in ((plain, "weight"), (weighted, "equity_weight")):
+        lost = [f["asset_id"] for f in result["accessibility"]["baseline"]["facilities"] if f["lost"]]
+        metrics = {m["key"]: m for m in result["comparison"]}
+        assert metrics["service_loss"]["baseline"] == pytest.approx(sum(people[n][key] for n in lost))
+        assert metrics["people_affected"]["baseline"] == sum(people[n]["people_served"] for n in lost)
+
+
+def test_every_upgrade_is_ranked_under_both_weightings():
+    result = TestClient(app).post("/api/simulate", json=body()).json()
+    ranking = result["intervention"]["ranking"]
+    count = len(result["intervention"]["options"])
+    assert [row["rank"] for row in ranking] == list(range(1, count + 1))
+    assert sorted(row["rank_other_weighting"] for row in ranking) == list(range(1, count + 1))
+    per_lakh = [row["benefit_per_lakh_inr"] for row in ranking]
+    assert per_lakh == sorted(per_lakh, reverse=True)

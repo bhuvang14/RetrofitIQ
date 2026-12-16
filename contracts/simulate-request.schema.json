@@ -103,6 +103,13 @@
       ],
       "description": "Multiply rain depth by 1.2 as a what-if. Default false."
     },
+    "equity_weighting": {
+      "type": [
+        "boolean",
+        "null"
+      ],
+      "description": "Weight each facility by the people assumed to rely on it. Default false."
+    },
     "thresholds": {
       "type": "object",
       "additionalProperties": false,

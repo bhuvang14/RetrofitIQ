@@ -10,15 +10,16 @@ A screening-level prototype with six modules is built, tested and merged into `m
 
 - [x] Deterministic engine: rainfall, drainage, road proxy, facility access, heat, wind rules, air-quality indicators, adaptation optimiser.
 - [x] Geospatial loader and synthetic corridor with per-value provenance.
-- [x] API contract 1.4 with one canonical scenario result.
+- [x] API contract 1.5 with one canonical scenario result.
 - [x] Copilot rate limit, optional demo token, output caps; configurable CORS (`feat/hackathon-finish`, not merged).
 - [x] Upgrade costs with low/base/high ranges and sources; plan re-checked at low and high costs (`feat/hackathon-finish`, not merged).
 - [x] Three nature-based measures with assumed effects; grey, nature-only and mixed comparison (`feat/hackathon-finish`, not merged).
+- [x] Equity weighting by assumed people, and a ranked retrofit table (`feat/hackathon-finish`, not merged).
 - [x] Six-module interface, limitations panel, report export.
 - [x] Copilot with an allow-listed tool set (tested with a mocked client only).
 - [x] Setup script, CI workflow, offline demo fallback.
 - [x] Merged to `main`.
-- [ ] Integration owner approves contracts 1.1 to 1.4 and the `upgrade_ids` request field.
+- [ ] Integration owner approves contracts 1.1 to 1.5 and the `upgrade_ids` request field.
 - [ ] Copilot tried against the live model service.
 - [ ] Model validation against observations. Not done; no observed data is used.
 - [ ] Full demo rehearsal.

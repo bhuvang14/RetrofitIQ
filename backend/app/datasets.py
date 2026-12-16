@@ -163,6 +163,9 @@ def _attributes(graph, node, kind) -> list:
     found = [{"name": name, "value": data[key], "unit": unit, "provenance": labels.get(key, ASSUMED)}
              for key, name, unit in fields if key in data]
     if kind == "facility":
+        if data.get("people_served"):
+            found.append({"name": "people relying on it", "value": data["people_served"],
+                          "unit": "people", "provenance": labels.get("people_served", ASSUMED)})
         found.append({"name": "priority weight", "value": cascade_engine.facility_priority(graph, node),
                       "unit": None, "provenance": labels.get("priority_weight", ASSUMED)})
     return found

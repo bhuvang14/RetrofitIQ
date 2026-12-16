@@ -117,7 +117,8 @@ export default function App() {
     if (!form || !area || !catalogue) return
     const preset = catalogue.presets.find((p) => p.preset === key)
     const next = {
-      ...(preset ? applyPreset(form, preset) : { ...initialForm(area, catalogue), budget_inr: form.budget_inr }),
+      ...(preset ? applyPreset(form, preset)
+        : { ...initialForm(area, catalogue), budget_inr: form.budget_inr, equity: form.equity }),
       manual: false, chosen: [],
     }
     setForm(next)
@@ -127,6 +128,13 @@ export default function App() {
   const pickUpgrades = (ids: string[] | null) => {
     if (!form || !area || !catalogue) return
     const next = { ...form, manual: ids !== null, chosen: ids ?? [] }
+    setForm(next)
+    void run(next, area, catalogue)
+  }
+
+  const pickEquity = (equity: boolean) => {
+    if (!form || !area || !catalogue) return
+    const next = { ...form, equity }
     setForm(next)
     void run(next, area, catalogue)
   }
@@ -153,7 +161,7 @@ export default function App() {
     if (id === 'adaptation' && form && area) {
       return (
         <>
-          {onScreen && <AdaptationOverview result={onScreen} busy={busy} onUpgrades={pickUpgrades} />}
+          {onScreen && <AdaptationOverview result={onScreen} busy={busy} onUpgrades={pickUpgrades} onEquity={pickEquity} />}
           <Adaptation area={area} form={form} errors={errors} busy={busy} result={result} onChange={change} onRun={submit} />
         </>
       )

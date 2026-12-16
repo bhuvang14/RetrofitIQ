@@ -3,6 +3,7 @@ import type { SimulateResponse } from '../types'
 import CategoryTag from './CategoryTag'
 import CostCheck from './CostCheck'
 import Portfolios from './Portfolios'
+import RetrofitRanking from './RetrofitRanking'
 import ProvenanceBadge from './ProvenanceBadge'
 
 export default function Comparison({ result }: { result: SimulateResponse }) {
@@ -39,6 +40,7 @@ export default function Comparison({ result }: { result: SimulateResponse }) {
         </table>
         <CostCheck result={result} />
       </section>
+      <RetrofitRanking result={result} />
       <Portfolios result={result} />
       <section className="card">
         <h2>Before and after</h2>

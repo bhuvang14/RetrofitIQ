@@ -145,6 +145,8 @@ class Tools:
             "cost_scenarios": result["intervention"]["cost_scenarios"],
             "effect_scenarios": result["intervention"]["effect_scenarios"],
             "portfolios": result["intervention"]["portfolios"],
+            "ranking": result["intervention"]["ranking"],
+            "equity": result["equity"],
             "cost_note": "Costs are screening estimates, not quotes. Each option's cost_basis "
                          "says where its figure comes from.",
         }

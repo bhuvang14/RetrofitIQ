@@ -75,3 +75,13 @@ No published Bengaluru or Indian figure for the cost or the hydrological effect 
 | Bioswale | drain D1 catchment | 10% / 20% / 35% | 15 / 30 / 60 | 15 / 30 / 60 |
 | Permeable paving | drain D2 catchment | 10% / 25% / 40% | none | 40 / 80 / 160 |
 | Retention buffer | drain D6 | 0% / 5% / 10% | 80 / 150 / 250 | 60 / 120 / 240 |
+
+## People relying on each facility (assumed, no source)
+
+Used only for equity weighting and the "people affected" figure. `USER_ASSUMPTION`, set by service type: not enrolment, patient or census data. No Census or WorldPop figure is used.
+
+| Service | Low | Base | High |
+|---|---|---|---|
+| Hospital | 300 | 600 | 1,200 |
+| Clinic | 75 | 150 | 300 |
+| School | 250 | 500 | 1,000 |

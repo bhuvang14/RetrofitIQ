@@ -24,6 +24,8 @@ export interface SimulateRequest {
   aqi?: number | null
   preset?: PresetKey | 'custom'
   climate_stress_test?: boolean
+  /** Weight each facility by the people assumed to rely on it. */
+  equity_weighting?: boolean
   thresholds?: Partial<Thresholds>
   drainage?: { capacity_factor?: number; storage_factor?: number }
   repair_hours?: { drain?: number; road?: number; power?: number }
@@ -127,6 +129,32 @@ export interface UpgradeOption {
   effect_note: string
   selected: boolean
   reason: string
+}
+
+export interface RankedUpgrade {
+  upgrade_id: string
+  rank: number
+  rank_other_weighting: number
+  benefit: number
+  benefit_per_lakh_inr: number
+  overflow_reduced_m3: number
+}
+
+export interface Equity {
+  available: boolean
+  enabled: boolean
+  facilities: {
+    asset_id: string
+    label: string
+    people_served: number
+    people_low: number
+    people_high: number
+    weight: number
+    equity_weight: number
+    provenance: Provenance
+  }[]
+  plan_other_weighting: string[]
+  plan_changed: boolean
 }
 
 export interface Portfolio {
@@ -281,6 +309,7 @@ export interface SimulateResponse {
     cost_scenarios: CostScenario[]
     effect_scenarios: CostScenario[]
     portfolios: Portfolio[]
+    ranking: RankedUpgrade[]
   }
   after: { upgrade_ids: string[]; frames: Frame[] }
   comparison: Metric[]
@@ -295,6 +324,7 @@ export interface SimulateResponse {
   accessibility: Sides<Accessibility>
   recovery: Sides<Recovery>
   choke_points: ChokePoint[]
+  equity: Equity
   indicators: {
     air_quality: {
       aqi: number

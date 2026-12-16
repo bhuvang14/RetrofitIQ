@@ -11,14 +11,14 @@ import hashlib
 import json
 
 from . import report
-from .context import build_context
+from .context import build_context, people_served
 from .datasets import ASSUMED
-from .engine import MODEL_VERSION, config
+from .engine import MODEL_VERSION, cascade_engine, config
 from .optimiser import Selection, select_upgrades
 from .presets import THRESHOLD_UNITS
 from .report import finite
 
-SCHEMA_VERSION = "1.3.0"
+SCHEMA_VERSION = "1.4.0"
 
 STEP_LABELS = {
     "t0_baseline": "t0 · Baseline",
@@ -34,6 +34,7 @@ METRIC_LABELS = {
     "overflow_volume_m3": ("Drain overflow", "m3"),
     "runoff_volume_m3": ("Runoff volume", "m3"),
     "repair_crew_hours": ("Assumed repair effort", "crew-hours"),
+    "people_affected": ("People relying on lost facilities (assumed)", "people"),
 }
 
 LIMITATIONS = [
@@ -114,7 +115,7 @@ def _frames(result, asset_ids, road_drains, label_of) -> list:
     return frames
 
 
-def _metrics(result, recovered) -> dict:
+def _metrics(result, recovered, people) -> dict:
     cascade = result.cascade
     return {
         "service_loss": cascade.service_loss,
@@ -123,6 +124,7 @@ def _metrics(result, recovered) -> dict:
         "overflow_volume_m3": round(sum(cascade.drain_overflow_m3.values()), 3),
         "runoff_volume_m3": round(cascade.steps["t1_direct_stress"]["runoff_volume_m3"], 3),
         "repair_crew_hours": recovered["crew_hours"],
+        "people_affected": sum(people.get(name, 0) for name in cascade.lost_facilities),
     }
 
 
@@ -148,6 +150,7 @@ def _inputs(request, context) -> list:
         item("wind_speed_kmh", request.get("wind_speed_kmh"), "km/h"),
         item("aqi", request.get("aqi"), "index 0-500"),
         item("climate_stress_test", bool(request.get("climate_stress_test")), None),
+        item("equity_weighting", bool(request.get("equity_weighting")), None),
         item("budget_inr", request["budget_inr"], "INR"),
     ]
     found += [item(key, value, THRESHOLD_UNITS[key]) for key, value in context.thresholds.items()]
@@ -169,6 +172,9 @@ def _assumptions(request, context) -> list:
         "Automatic selection minimises service loss, then cost.",
         "Repair times are assumed, and crew availability is not modelled.",
     ]
+    if request.get("equity_weighting"):
+        found.append("Equity weighting is on: each priority weight is scaled by the assumed number "
+                     "of people relying on that facility. These are not enrolment, patient or census figures.")
     if context.dataset.nature:
         found.append(context.dataset.notes["nature"])
     if request.get("temperature_c") is not None:
@@ -285,6 +291,60 @@ def _portfolios(context, budget) -> list:
     return found
 
 
+def _ranking(context, other) -> list:
+    """Each upgrade on its own, best value first, with its place under the other weighting."""
+    dataset = context.dataset
+
+    def overflow(plan):
+        return sum(context.run(plan).cascade.drain_overflow_m3.values())
+
+    water = overflow(set())
+    reduced = {uid: water - overflow({uid}) for uid, _target, _name, _cost in dataset.upgrades}
+
+    def rank(scored):
+        rows = []
+        baseline = scored.evaluator(set())
+        for uid, _target, _name, cost in dataset.upgrades:
+            benefit = baseline - scored.evaluator({uid})
+            rows.append((uid, benefit, benefit / cost * 100_000 if cost else 0.0, cost))
+        # ties in service terms are settled by water kept off the street per rupee
+        rows.sort(key=lambda r: (-r[2], -reduced[r[0]] / r[3] if r[3] else 0.0, r[3], r[0]))
+        return rows
+
+    other_place = {row[0]: place for place, row in enumerate(rank(other), 1)}
+    return [
+        {"upgrade_id": uid, "rank": place, "rank_other_weighting": other_place[uid],
+         "benefit": round(benefit, 3), "benefit_per_lakh_inr": round(per_lakh, 4),
+         "overflow_reduced_m3": round(reduced[uid], 3)}
+        for place, (uid, benefit, per_lakh, _cost) in enumerate(rank(context), 1)
+    ]
+
+
+def _equity(request, context, other, budget, base_plan) -> dict:
+    """Who is assumed to rely on each facility, and whether weighting them changes the plan."""
+    graph = context.graph
+    people = people_served(graph)
+    enabled = bool(request.get("equity_weighting"))
+    other_plan = select_upgrades(other.graph, other.scenario.rain, context.dataset.upgrades, budget,
+                                 other.evaluator).upgrade_ids
+    weighted, plain = (graph, other.graph) if enabled else (other.graph, graph)
+    return {
+        "available": bool(people),
+        "enabled": enabled,
+        "facilities": [
+            {"asset_id": node, "label": context.dataset.label_of(node), "people_served": count,
+             "people_low": graph.nodes[node].get("people_served_low", count),
+             "people_high": graph.nodes[node].get("people_served_high", count),
+             "weight": cascade_engine.facility_priority(plain, node),
+             "equity_weight": cascade_engine.facility_priority(weighted, node),
+             "provenance": ASSUMED}
+            for node, count in sorted(people.items())
+        ],
+        "plan_other_weighting": sorted(other_plan),
+        "plan_changed": other_plan != base_plan,
+    }
+
+
 def run_simulation(request: dict) -> dict:
     """``request`` is an already validated simulate request."""
     context = build_context(request)
@@ -299,7 +359,9 @@ def run_simulation(request: dict) -> dict:
 
     runs = {"baseline": context.run(set()), "after": context.run(selected)}
     recovered = {side: report.recovery(context, run) for side, run in runs.items()}
-    metrics = {side: _metrics(run, recovered[side]) for side, run in runs.items()}
+    people = people_served(context.graph)
+    metrics = {side: _metrics(run, recovered[side], people) for side, run in runs.items()}
+    other = build_context({**request, "equity_weighting": not request.get("equity_weighting")})
     asset_ids = list(dataset.layout)
     frames = {side: _frames(run, asset_ids, network.road_drain_links, dataset.label_of)
               for side, run in runs.items()}
@@ -339,6 +401,7 @@ def run_simulation(request: dict) -> dict:
             "effect_scenarios": _effect_scenarios(request, context, budget,
                                                   set(selection.strategies[0]["upgrade_ids"])),
             "portfolios": _portfolios(context, budget),
+            "ranking": _ranking(context, other),
         },
         "after": {"upgrade_ids": sorted(selected), "frames": frames["after"]},
         "comparison": [
@@ -359,6 +422,7 @@ def run_simulation(request: dict) -> dict:
         "recovery": recovered,
         "choke_points": report.choke_points(context),
         "indicators": {"air_quality": runs["baseline"].air_quality},
+        "equity": _equity(request, context, other, budget, set(selection.strategies[0]["upgrade_ids"])),
         "assumptions": _assumptions(request, context),
         "limitations": list(dataset.limitations) or LIMITATIONS,
         "validation_status": "NOT_VALIDATED",

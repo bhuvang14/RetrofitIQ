@@ -277,6 +277,22 @@ describe('nature-based portfolios', () => {
   })
 })
 
+describe('retrofit ranking and equity weighting', () => {
+  it('ranks every upgrade', async () => {
+    await open(/Adaptation/)
+    const ranked = screen.getByRole('region', { name: 'Ranked retrofits' })
+    expect(ranked.querySelectorAll('tbody tr')).toHaveLength(example.intervention.ranking.length)
+    expect(ranked.textContent).toContain('Benefit per ₹1 lakh')
+  })
+
+  it('asks the backend to weight by people when the box is ticked', async () => {
+    onSimulate = async () => reply({ ...example, equity: { ...example.equity, available: true } })
+    await open(/Adaptation/)
+    fireEvent.click(screen.getByLabelText(/Weight by people affected/))
+    await vi.waitFor(() => expect(posted().at(-1)).toMatchObject({ equity_weighting: true }))
+  })
+})
+
 describe('6 · impact report', () => {
   it('reports access, water, recovery, route, assumptions and sensitivity', async () => {
     await open(/Impact report/)

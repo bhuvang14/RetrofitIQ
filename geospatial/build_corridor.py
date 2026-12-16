@@ -42,6 +42,9 @@ FACILITIES = {
     "Everest High School": "f_everest_school",
 }
 SERVICE = {"hospital": ("hospital", 10.0), "clinic": ("clinic", 8.0), "school": ("school", 6.0)}
+#: people relying on one facility on a working day, low / base / high, by service type.
+#: Assumed for equity weighting: not enrolment, patient or census data.
+PEOPLE_SERVED = {"hospital": (300, 600, 1200), "clinic": (75, 150, 300), "school": (250, 500, 1000)}
 NOT_FOR_VEHICLES = {"footway", "path", "steps", "cycleway", "pedestrian", "construction", "corridor"}
 ROAD_DRAIN_REACH_M = 200.0
 SUBSTATION = "pw_substation"
@@ -350,6 +353,9 @@ def build(osm_path: Path, drain_folder: Path):
         nodes.append(node(
             facility, "critical_service", name=(name, REAL), service_type=(service, REAL),
             priority_weight=(weight, ESTIMATED), road=(road_id[end], ASSUMED),
+            people_served_low=(PEOPLE_SERVED[service][0], ASSUMED),
+            people_served=(PEOPLE_SERVED[service][1], ASSUMED),
+            people_served_high=(PEOPLE_SERVED[service][2], ASSUMED),
             drain=(drain_id, ASSUMED), power=(SUBSTATION, ASSUMED),
             lat=(round(point[0], 6), REAL), lon=(round(point[1], 6), REAL)))
         edges.append(edge(road_id[end], facility, kind=("access", ASSUMED)))

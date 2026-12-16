@@ -55,6 +55,8 @@ class SimulateRequest(_Strict):
     aqi: Optional[float] = Field(default=None, ge=0, le=500)
     preset: Optional[Preset] = None
     climate_stress_test: Optional[bool] = None
+    #: weight each facility by the people assumed to rely on it
+    equity_weighting: Optional[bool] = None
     thresholds: Optional[Thresholds] = None
     drainage: Optional[Drainage] = None
     repair_hours: Optional[RepairHours] = None

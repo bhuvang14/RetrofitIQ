@@ -40,6 +40,8 @@ Second talking point, cost uncertainty: at the low cost estimates the best heavy
 
 Third talking point, nature-based measures (module 5, "Grey, nature-based or mixed"): at base assumptions no nature-only plan restores a service, and the best plan is grey. If the measures work as well as the high assumption, the best heavy-rain plan becomes permeable paving, the retention buffer and drain D3 (INR 3.77 crore, service loss 0). Say that this depends entirely on assumed effects that need a site study.
 
+Equity (module 5, "Weight by people affected"): the people numbers are assumed by service type. Turning it on changes the loss figures (heavy rain 14 → 8 becomes 9.6 → 2.7) but not the best plan in any of the three scenarios. Say so. People relying on lost facilities: heavy rain 650 → 150, storm 1,750 → 1,150, hot still day 1,750 → 0.
+
 ## Offline fallback
 
 If the live stack fails, open [`docs/demo/index.html`](demo/index.html) in any browser. It is self-contained and shows the recorded results of the three scenarios, with inputs, provenance caveats and limitations. The raw results are the `.json` files beside it. Say that these are recordings, not a live run. A backend test fails if they no longer match the model.
