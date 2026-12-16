@@ -113,6 +113,7 @@ def test_power_upgrade_restores_both_facilities():
     upgrades = (Upgrade("harden_p1", 50.0, ("P1",)),)
     best = optimise_upgrades(graph_with_power_failure(), STORM, upgrades, budget=50.0)
     assert best.upgrades == ("harden_p1",)
+    assert best.cost == pytest.approx(50.0)
     assert best.service_loss == pytest.approx(0.0)
 
 
@@ -149,14 +150,21 @@ def test_budget_sweep_respects_budget_and_picks_best_affordable(budget):
     if budget < 40.0:
         # No affordable upgrade lowers the loss, so the empty plan wins.
         assert plan.upgrades == ()
+        assert plan.cost == 0.0
         assert plan.service_loss == pytest.approx(8.0)
     else:
         assert plan.upgrades == ("clear_d3",)
+        assert plan.cost == pytest.approx(40.0)
         assert plan.service_loss == pytest.approx(0.0)
 
 
 def test_higher_cost_makes_the_fixing_upgrade_unaffordable():
-    upgrades = (Upgrade("clear_d3", 60.0, ("D3",)),)
+    # Effective upgrade is too costly; the cheaper ineffective upgrade must not
+    # replace it just to spend budget.
+    upgrades = (
+        Upgrade("clear_d1", 10.0, ("D1",)),
+        Upgrade("clear_d3", 60.0, ("D3",)),
+    )
     best = optimise_upgrades(graph_with_empty_roads(), STORM, upgrades, budget=40.0)
     assert best.upgrades == ()
     assert best.cost == 0.0
@@ -183,6 +191,7 @@ def test_multi_target_upgrade_tags_every_target():
     assert tagged.nodes["D3"]["upgrade"] == "fix_chain"
     best = optimise_upgrades(graph_with_empty_roads(), STORM, (upgrade,), budget=25.0)
     assert best.upgrades == ("fix_chain",)
+    assert best.cost == pytest.approx(25.0)
     assert best.service_loss == pytest.approx(0.0)
 
 
@@ -190,6 +199,7 @@ def test_protecting_the_road_also_restores_service():
     upgrades = (Upgrade("protect_r3", 25.0, ("R3",)),)
     best = optimise_upgrades(graph_with_empty_roads(), STORM, upgrades, budget=25.0)
     assert best.upgrades == ("protect_r3",)
+    assert best.cost == pytest.approx(25.0)
     assert best.service_loss == pytest.approx(0.0)
 
 

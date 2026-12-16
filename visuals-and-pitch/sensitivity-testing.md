@@ -1,34 +1,30 @@
 # Sensitivity testing notes
 
-All checks below use the fixture graphs in `simulation-engine/tests/`.
-No real corridor data or real prices are used.
+Tests in `simulation-engine/tests/test_optimiser.py` cover:
 
-## Cases covered in `tests/test_optimiser.py`
-
-| Case | What changes | Expected result on `graph_with_empty_roads` (loss 8 without action) |
-|------|--------------|----------------------------------------------------------------------|
-| Budget sweep | Budget 0, 9.99, 10, 29.99, 30, 39.99, 40, 100 | Below 40 no affordable upgrade cuts the loss, so the empty plan wins (cost 0, loss 8). At 40 or more, `clear_d3` wins (cost 40, loss 0). Cost never exceeds budget. |
-| Higher cost | `clear_d3` costs 60, budget 40 | Empty plan, loss 8. |
-| Lower cost | `clear_d3` costs 15, budget 15 | `clear_d3` wins over cheaper `clear_d1`, loss 0. |
-| No affordable upgrade | Budget 0 | Empty plan, cost 0, loss 8. |
-| Multi-target upgrade | `fix_chain` targets D1 and D3 for 25 | Both nodes are tagged; loss 0. |
-| Road protection | `protect_r3` targets R3 for 25 | Loss 0, because R3 stays open. |
-| Equal loss, lower cost | `protect_r3` 30 vs `clear_d3` 35 | `protect_r3` wins (loss 0, cost 30). |
-| Equal loss, equal cost | `clear_d3` 35 vs `protect_r3` 35 | `clear_d3` wins by name order. |
+- Budgets from 0 to 100: no plan exceeds the budget, and `clear_d3` is chosen
+  only when it fits (cost 40).
+- Cost changes: raising `clear_d3` to 60 makes it unaffordable; lowering it to
+  15 lets it beat the cheaper ineffective `clear_d1`.
+- No affordable upgrade: a budget of 0 returns the empty plan.
+- Different upgrades: a multi-target upgrade on D1 and D3, and a road
+  protection on R3, both restore service.
+- Equal service loss: the lower-cost plan wins, then the name order.
+- A power upgrade restores both facilities on the power-failure graph.
 
 ## Assumptions
 
 - Upgrade costs are abstract test numbers, not rupee estimates.
-- The storm is 25 mm over one hour, as in `network_fixture.py`.
-- An upgrade makes its target node protected from failure; it does not model
-  partial capacity changes.
+- The storm is 25 mm over one hour.
+- An upgrade protects its target node from failure. It does not model partial
+  capacity changes.
 - Direct risk uses `cascade_scores`, which is measured with no rain.
 
 ## Limitations
 
 - Exhaustive search tests up to `2^N` subsets. A large real `upgrades.json` will
   need a cap on candidates or a pruning rule.
-- The optimiser assumes one upgrade per target node.
-- Greedy rules make one pass and do not reconsider earlier choices.
-- The fixture shows how the rules behave. It does not prove real infrastructure
-  benefits or savings.
+- Each node may be targeted by only one upgrade.
+- Greedy rules make one pass and never remove an earlier choice.
+- Fixture results show rule behaviour only. They do not prove real
+  infrastructure benefits.
