@@ -619,7 +619,7 @@
   "Runoff coefficient used: 0.7.",
   "A road is treated as blocked when its linked drain overflows by at least 30 m3.",
   "An upgraded drain is treated as having unlimited capacity, which is optimistic.",
-  "Upgrade costs are illustrative and have no source.",
+  "Upgrade costs are estimates, not quotes: drains use Rs 10.7 crore per km (range 3.9 to 11.3) from published Bengaluru figures, and the substation cost is assumed.",
   "Automatic selection minimises service loss, then cost.",
   "Repair times are assumed, and crew availability is not modelled.",
   "Heat derates heat-sensitive substations between the assumed stress and failure temperatures.",
@@ -1318,7 +1318,7 @@
    "unit": "crew-hours"
   }
  ],
- "dataset_version": "koramangala-80ft-real-0.1",
+ "dataset_version": "koramangala-80ft-real-0.2",
  "dependencies": [
   {
    "assumption": "Flow direction is assumed, not surveyed.",
@@ -1873,7 +1873,7 @@
    "name": "budget_inr",
    "provenance": "USER_ASSUMPTION",
    "unit": "INR",
-   "value": 6000000.0
+   "value": 50000000.0
   },
   {
    "name": "road_overflow_m3",
@@ -1925,11 +1925,36 @@
   }
  ],
  "intervention": {
-  "budget_inr": 6000000.0,
+  "budget_inr": 50000000.0,
+  "cost_scenarios": [
+   {
+    "key": "low",
+    "label": "Low cost estimates",
+    "plan_changed": false,
+    "service_loss_after": 0.0,
+    "spent_inr": 1600000,
+    "upgrade_ids": [
+     "UPG-R06"
+    ]
+   },
+   {
+    "key": "high",
+    "label": "High cost estimates",
+    "plan_changed": false,
+    "service_loss_after": 0.0,
+    "spent_inr": 6400000,
+    "upgrade_ids": [
+     "UPG-R06"
+    ]
+   }
+  ],
   "options": [
    {
-    "cost_inr": 1800000,
-    "cost_provenance": "USER_ASSUMPTION",
+    "cost_basis": "166 m of drain at Rs 10.7 crore per km (range 3.9 to 11.3), from published Bengaluru drain figures. Not a quote; reach length is measured between assumed points.",
+    "cost_high_inr": 18800000,
+    "cost_inr": 17800000,
+    "cost_low_inr": 6500000,
+    "cost_provenance": "ESTIMATED_ATTRIBUTE",
     "label": "Enlarge stormwater drain D1",
     "reason": "Not in the optimiser's plan",
     "selected": false,
@@ -1937,8 +1962,11 @@
     "upgrade_id": "UPG-R01"
    },
    {
-    "cost_inr": 2500000,
-    "cost_provenance": "USER_ASSUMPTION",
+    "cost_basis": "160 m of drain at Rs 10.7 crore per km (range 3.9 to 11.3), from published Bengaluru drain figures. Not a quote; reach length is measured between assumed points.",
+    "cost_high_inr": 18100000,
+    "cost_inr": 17100000,
+    "cost_low_inr": 6200000,
+    "cost_provenance": "ESTIMATED_ATTRIBUTE",
     "label": "Enlarge stormwater drain D2",
     "reason": "Not in the optimiser's plan",
     "selected": false,
@@ -1946,8 +1974,11 @@
     "upgrade_id": "UPG-R02"
    },
    {
-    "cost_inr": 900000,
-    "cost_provenance": "USER_ASSUMPTION",
+    "cost_basis": "166 m of drain at Rs 10.7 crore per km (range 3.9 to 11.3), from published Bengaluru drain figures. Not a quote; reach length is measured between assumed points.",
+    "cost_high_inr": 18700000,
+    "cost_inr": 17700000,
+    "cost_low_inr": 6500000,
+    "cost_provenance": "ESTIMATED_ATTRIBUTE",
     "label": "Enlarge stormwater drain D3",
     "reason": "Not in the optimiser's plan",
     "selected": false,
@@ -1955,8 +1986,11 @@
     "upgrade_id": "UPG-R03"
    },
    {
-    "cost_inr": 1500000,
-    "cost_provenance": "USER_ASSUMPTION",
+    "cost_basis": "166 m of drain at Rs 10.7 crore per km (range 3.9 to 11.3), from published Bengaluru drain figures. Not a quote; reach length is measured between assumed points.",
+    "cost_high_inr": 18800000,
+    "cost_inr": 17800000,
+    "cost_low_inr": 6500000,
+    "cost_provenance": "ESTIMATED_ATTRIBUTE",
     "label": "Enlarge stormwater drain D4",
     "reason": "Not in the optimiser's plan",
     "selected": false,
@@ -1964,8 +1998,11 @@
     "upgrade_id": "UPG-R04"
    },
    {
-    "cost_inr": 4000000,
-    "cost_provenance": "USER_ASSUMPTION",
+    "cost_basis": "220 m of drain at Rs 10.7 crore per km (range 3.9 to 11.3), from published Bengaluru drain figures. Not a quote; reach length is measured between assumed points.",
+    "cost_high_inr": 24800000,
+    "cost_inr": 23500000,
+    "cost_low_inr": 8600000,
+    "cost_provenance": "ESTIMATED_ATTRIBUTE",
     "label": "Enlarge stormwater drain D6",
     "reason": "Not in the optimiser's plan",
     "selected": false,
@@ -1973,7 +2010,10 @@
     "upgrade_id": "UPG-R05"
    },
    {
+    "cost_basis": "Assumed, with a range of half to double. No source was verified.",
+    "cost_high_inr": 6400000,
     "cost_inr": 3200000,
+    "cost_low_inr": 1600000,
     "cost_provenance": "USER_ASSUMPTION",
     "label": "Harden the substation (Substation)",
     "reason": "In the plan with the least service loss",
@@ -1982,14 +2022,14 @@
     "upgrade_id": "UPG-R06"
    }
   ],
-  "remaining_inr": 2800000.0,
+  "remaining_inr": 46800000.0,
   "selection_method": "ADAPTATION_SIM_EXHAUSTIVE",
   "spent_inr": 3200000
  },
  "limitations": [
   "Only locations, street names and road connectivity come from mapped sources; they are not field-verified.",
   "Drain capacities and flow directions are assumed, not surveyed.",
-  "Costs in INR are illustrative and unverified.",
+  "Costs are screening estimates, not quotes: drain costs apply a published city-wide rate to the mapped reach length, and the substation cost is assumed.",
   "Road blocking uses a proxy rule, not flood depth or extent.",
   "Which facilities and drains each substation and road serves is assumed.",
   "Only one route to each facility is modelled, so real alternative routes are ignored.",
@@ -2653,7 +2693,7 @@
  "request": {
   "aqi": 250.0,
   "area_id": "koramangala_80ft_real",
-  "budget_inr": 6000000.0,
+  "budget_inr": 50000000.0,
   "preset": "hot_still_day",
   "rainfall": {
    "duration_hours": 1.0,
@@ -2663,9 +2703,9 @@
   "temperature_c": 46.0,
   "wind_speed_kmh": 5.0
  },
- "run_id": "run_ae357d2599de",
- "scenario_id": "scenario_e342315f1551",
- "schema_version": "1.1.0",
+ "run_id": "run_6f569e7e8527",
+ "scenario_id": "scenario_051ef3ededd3",
+ "schema_version": "1.2.0",
  "status": "COMPLETED",
  "strategies": [
   {
@@ -2682,30 +2722,30 @@
   },
   {
    "benefit": 30.0,
-   "benefit_per_lakh_inr": 0.5357,
-   "cost_inr": 5600000.0,
+   "benefit_per_lakh_inr": 0.0789,
+   "cost_inr": 38000000.0,
    "key": "highest_risk_first",
    "label": "Highest direct risk first",
    "service_loss_after": 0.0,
    "service_loss_baseline": 30.0,
    "upgrade_ids": [
+    "UPG-R02",
     "UPG-R03",
-    "UPG-R04",
     "UPG-R06"
    ]
   },
   {
-   "benefit": 0.0,
-   "benefit_per_lakh_inr": 0.0,
-   "cost_inr": 4200000.0,
+   "benefit": 30.0,
+   "benefit_per_lakh_inr": 0.0789,
+   "cost_inr": 38000000.0,
    "key": "cheapest_first",
    "label": "Cheapest first",
-   "service_loss_after": 30.0,
+   "service_loss_after": 0.0,
    "service_loss_baseline": 30.0,
    "upgrade_ids": [
-    "UPG-R01",
+    "UPG-R02",
     "UPG-R03",
-    "UPG-R04"
+    "UPG-R06"
    ]
   }
  ],

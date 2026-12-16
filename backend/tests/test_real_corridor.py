@@ -1,9 +1,11 @@
 """The corridor built from mapped sources: labelled honestly and usable."""
 
 import json
+import math
 from pathlib import Path
 
 import networkx as nx
+import pytest
 from fastapi.testclient import TestClient
 
 from app.datasets import DATASETS, REAL_FILE
@@ -18,7 +20,7 @@ def corridor():
 
 
 def body(depth=30):
-    return {"area_id": AREA, "budget_inr": 6000000,
+    return {"area_id": AREA, "budget_inr": 50_000_000,
             "rainfall": {"rain_depth_mm": depth, "duration_hours": 1,
                          "source_class": "USER_ASSUMPTION"}}
 
@@ -69,3 +71,28 @@ def test_it_is_the_only_dataset_the_interface_offers():
     areas = TestClient(app).get("/api/v1/areas").json()["areas"]
     assert [a["area_id"] for a in areas] == [AREA]
     assert next(iter(DATASETS)) == AREA
+
+
+def test_drain_costs_are_the_published_rate_times_the_mapped_reach():
+    areas = TestClient(app).get("/api/v1/areas").json()["areas"]
+    options = {o["upgrade_id"]: o for o in areas[0]["upgrades"]}
+    first = options["UPG-R01"]
+    at = {n["id"]: n["attributes"] for n in corridor()["nodes"]}
+    start, end = at["dr_sw1"], at["dr_sw2"]
+    length_km = math.hypot((start["lat"] - end["lat"]) * 110.9, (start["lon"] - end["lon"]) * 108.5)
+    for field, crore_per_km in (("cost_low_inr", 3.9), ("cost_inr", 10.7), ("cost_high_inr", 11.3)):
+        assert first[field] == pytest.approx(length_km * crore_per_km * 1e7, abs=50_000)
+    assert first["cost_provenance"] == "ESTIMATED_ATTRIBUTE"
+    assert options["UPG-R06"]["cost_provenance"] == "USER_ASSUMPTION"
+
+
+def test_the_plan_is_rechecked_at_low_and_high_costs():
+    result = TestClient(app).post("/api/simulate", json=body()).json()
+    intervention = result["intervention"]
+    chosen = sorted(result["after"]["upgrade_ids"])
+    low, high = intervention["cost_scenarios"]
+    assert (low["key"], high["key"]) == ("low", "high")
+    for case in (low, high):
+        costs = {o["upgrade_id"]: o[f"cost_{case['key']}_inr"] for o in intervention["options"]}
+        assert case["spent_inr"] == sum(costs[uid] for uid in case["upgrade_ids"]) <= 50_000_000
+        assert case["plan_changed"] == (case["upgrade_ids"] != chosen)

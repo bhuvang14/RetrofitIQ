@@ -11,7 +11,7 @@ from src import adaptation_sim as sim
 from src import cascade_engine, hazard_model
 
 GRAPH = loader.load_corridor()
-CATALOGUE = [sim.Upgrade(u["id"], u["cost_inr"], (u["node"],)) for u in loader.load_upgrades()["upgrades"]]
+CATALOGUE = [sim.Upgrade(u["id"], u["cost_base_inr"], (u["node"],)) for u in loader.load_upgrades()["upgrades"]]
 
 
 def storm(depth):

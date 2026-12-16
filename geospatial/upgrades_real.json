@@ -3,56 +3,85 @@
   "corridor": "80 Feet Road, Koramangala (mapped locations)",
   "data_file": "koramangala_80ft_real.json",
   "currency": "INR",
-  "cost_provenance": "USER_ASSUMPTION",
-  "cost_note": "Illustrative placeholders copied from the synthetic corridor.",
+  "cost_note": "Screening estimates, not quotes. Drain costs apply a published city-wide rate to the mapped reach length; the substation cost is assumed.",
+  "cost_sources": [
+    {
+      "used_for": "base: Rs 962 crore planned for about 90 km of concrete retaining walls",
+      "title": "Citizen Matters, 1 December 2021",
+      "url": "https://citizenmatters.in/cag-report-stormwater-drains-master-plan-encroachment/"
+    },
+    {
+      "used_for": "low: Rs 1,658 crore spent against 428 km remodelled; high: Rs 4,670 crore estimated for the remaining 414 km",
+      "title": "Newslaundry, 13 September 2022",
+      "url": "https://www.newslaundry.com/2023/12/15/2023/12/07/2022/09/13/bengaluru-floods-anatomy-of-a-drainage-system-gone-horribly-wrong"
+    }
+  ],
   "upgrades": [
     {
       "id": "UPG-R01",
       "node": "dr_sw1",
       "type": "drain",
       "description": "Enlarge stormwater drain D1",
-      "cost_inr": 1800000,
-      "cost_provenance": "USER_ASSUMPTION"
+      "cost_low_inr": 6500000,
+      "cost_base_inr": 17800000,
+      "cost_high_inr": 18800000,
+      "cost_provenance": "ESTIMATED_ATTRIBUTE",
+      "cost_basis": "166 m of drain at Rs 10.7 crore per km (range 3.9 to 11.3), from published Bengaluru drain figures. Not a quote; reach length is measured between assumed points."
     },
     {
       "id": "UPG-R02",
       "node": "dr_sw2",
       "type": "drain",
       "description": "Enlarge stormwater drain D2",
-      "cost_inr": 2500000,
-      "cost_provenance": "USER_ASSUMPTION"
+      "cost_low_inr": 6200000,
+      "cost_base_inr": 17100000,
+      "cost_high_inr": 18100000,
+      "cost_provenance": "ESTIMATED_ATTRIBUTE",
+      "cost_basis": "160 m of drain at Rs 10.7 crore per km (range 3.9 to 11.3), from published Bengaluru drain figures. Not a quote; reach length is measured between assumed points."
     },
     {
       "id": "UPG-R03",
       "node": "dr_sw3",
       "type": "drain",
       "description": "Enlarge stormwater drain D3",
-      "cost_inr": 900000,
-      "cost_provenance": "USER_ASSUMPTION"
+      "cost_low_inr": 6500000,
+      "cost_base_inr": 17700000,
+      "cost_high_inr": 18700000,
+      "cost_provenance": "ESTIMATED_ATTRIBUTE",
+      "cost_basis": "166 m of drain at Rs 10.7 crore per km (range 3.9 to 11.3), from published Bengaluru drain figures. Not a quote; reach length is measured between assumed points."
     },
     {
       "id": "UPG-R04",
       "node": "dr_sw4",
       "type": "drain",
       "description": "Enlarge stormwater drain D4",
-      "cost_inr": 1500000,
-      "cost_provenance": "USER_ASSUMPTION"
+      "cost_low_inr": 6500000,
+      "cost_base_inr": 17800000,
+      "cost_high_inr": 18800000,
+      "cost_provenance": "ESTIMATED_ATTRIBUTE",
+      "cost_basis": "166 m of drain at Rs 10.7 crore per km (range 3.9 to 11.3), from published Bengaluru drain figures. Not a quote; reach length is measured between assumed points."
     },
     {
       "id": "UPG-R05",
       "node": "dr_sw6",
       "type": "drain",
       "description": "Enlarge stormwater drain D6",
-      "cost_inr": 4000000,
-      "cost_provenance": "USER_ASSUMPTION"
+      "cost_low_inr": 8600000,
+      "cost_base_inr": 23500000,
+      "cost_high_inr": 24800000,
+      "cost_provenance": "ESTIMATED_ATTRIBUTE",
+      "cost_basis": "220 m of drain at Rs 10.7 crore per km (range 3.9 to 11.3), from published Bengaluru drain figures. Not a quote; reach length is measured between assumed points."
     },
     {
       "id": "UPG-R06",
       "node": "pw_substation",
       "type": "power",
       "description": "Harden the substation",
-      "cost_inr": 3200000,
-      "cost_provenance": "USER_ASSUMPTION"
+      "cost_low_inr": 1600000,
+      "cost_base_inr": 3200000,
+      "cost_high_inr": 6400000,
+      "cost_provenance": "USER_ASSUMPTION",
+      "cost_basis": "Assumed, with a range of half to double. No source was verified."
     }
   ]
 }

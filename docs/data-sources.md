@@ -51,3 +51,17 @@ Store `data/manifest.json` or `simulation-engine/data/manifest.json` with, at mi
 `area_id`, `source_id`, `layer_name`, `source_url`, `publisher`, `license`, `retrieved_at`, `source_vintage`, `original_crs`, `processing_steps`, `feature_count`, `provenance_class`, `synthetic_flag`, `limitations`, `sha256`.
 
 Pin downloaded data snapshots during the hackathon. Do not silently replace source files. Keep raw local-only/licence-restricted files out of public commits; commit small permitted fixtures and the manifest.
+
+## Upgrade cost figures (retrieved 2026-12-16)
+
+Screening estimates only. None is a quotation or a schedule-of-rates figure. Drain upgrades carry the class `ESTIMATED_ATTRIBUTE`; the substation and every synthetic-corridor cost carry `USER_ASSUMPTION`.
+
+| Figure used | Published statement | Source |
+|---|---|---|
+| Base, Rs 10.7 crore per km | Government plan for about 90 km of concrete retaining walls on stormwater drains at Rs 962 crore | [Citizen Matters, 1 December 2021](https://citizenmatters.in/cag-report-stormwater-drains-master-plan-encroachment/) |
+| Low, Rs 3.9 crore per km | BBMP had remodelled 428 km of its 842 km network, spending Rs 1,658 crore | [Newslaundry, 13 September 2022](https://www.newslaundry.com/2023/12/15/2023/12/07/2022/09/13/bengaluru-floods-anatomy-of-a-drainage-system-gone-horribly-wrong) |
+| High, Rs 11.3 crore per km | Rs 4,670 crore estimated to complete the remaining 414 km | Same article |
+
+Limits: these are city-wide averages covering different work, years and drain sizes, not costed for this corridor. They are not adjusted for inflation. The reach length is the straight-line distance between the assumed drain points (160 to 220 m).
+
+Not sourced, so assumed: substation hardening (Rs 32 lakh, range 16 to 64 lakh).

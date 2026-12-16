@@ -112,8 +112,5 @@ pre { overflow: auto; max-height: 20rem; font-size: .75rem; }
 
 /* layout corrections */
 .banner { margin: 0; padding: 8px 24px; }
-
-
-
-
-
+.cost-range { display: block; color: #57606a; font-size: .75rem; }
+.cost-check { margin: 8px 0; padding-left: 18px; font-size: .82rem; }

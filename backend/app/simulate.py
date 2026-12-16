@@ -18,7 +18,7 @@ from .optimiser import Selection, select_upgrades
 from .presets import THRESHOLD_UNITS
 from .report import finite
 
-SCHEMA_VERSION = "1.1.0"
+SCHEMA_VERSION = "1.2.0"
 
 STEP_LABELS = {
     "t0_baseline": "t0 · Baseline",
@@ -165,7 +165,7 @@ def _assumptions(request, context) -> list:
         "A road is treated as blocked when its linked drain overflows by at least "
         f"{context.thresholds['road_overflow_m3']:g} m3.",
         "An upgraded drain is treated as having unlimited capacity, which is optimistic.",
-        "Upgrade costs are illustrative and have no source.",
+        context.dataset.notes.get("costs", "Upgrade costs are illustrative and have no source."),
         "Automatic selection minimises service loss, then cost.",
         "Repair times are assumed, and crew availability is not modelled.",
     ]
@@ -204,6 +204,27 @@ def _select(context, request) -> Selection:
         return selection
     reasons = {uid: "Chosen by you" if uid in chosen else "Not chosen" for uid in costs}
     return Selection(set(chosen), "USER_SELECTED", reasons, selection.strategies)
+
+
+def _cost_scenarios(context, budget, base_plan) -> list:
+    """The optimiser's plan if every upgrade cost its low, or its high, estimate."""
+    dataset = context.dataset
+    found = []
+    for key, label in (("low", "Low cost estimates"), ("high", "High cost estimates")):
+        options = tuple(
+            (uid, target, name, dataset.cost_fields(uid, cost)[f"cost_{key}_inr"])
+            for uid, target, name, cost in dataset.upgrades)
+        plan = select_upgrades(context.graph, context.scenario.rain, options, budget,
+                               context.evaluator).upgrade_ids
+        found.append({
+            "key": key,
+            "label": label,
+            "upgrade_ids": sorted(plan),
+            "spent_inr": sum(cost for uid, _target, _name, cost in options if uid in plan),
+            "service_loss_after": context.evaluator(plan),
+            "plan_changed": plan != base_plan,
+        })
+    return found
 
 
 def run_simulation(request: dict) -> dict:
@@ -251,10 +272,12 @@ def run_simulation(request: dict) -> dict:
             "remaining_inr": budget - spent,
             "selection_method": selection.method,
             "options": [
-                {"upgrade_id": uid, "target_asset_id": target, "label": label, "cost_inr": cost,
-                 "cost_provenance": ASSUMED, "selected": uid in selected, "reason": selection.reasons[uid]}
+                {"upgrade_id": uid, "target_asset_id": target, "label": label,
+                 **dataset.cost_fields(uid, cost),
+                 "selected": uid in selected, "reason": selection.reasons[uid]}
                 for uid, target, label, cost in dataset.upgrades
             ],
+            "cost_scenarios": _cost_scenarios(context, budget, set(selection.strategies[0]["upgrade_ids"])),
         },
         "after": {"upgrade_ids": sorted(selected), "frames": frames["after"]},
         "comparison": [

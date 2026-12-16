@@ -63,11 +63,18 @@ None. Merged to `main`. The interface now offers only `koramangala_80ft_real` (m
 ## Provenance mapping
 | Class | Used for |
 |---|---|
-| `REAL_SOURCE_GEOMETRY` | nothing yet: no sourced geometry is in the repo |
-| `ESTIMATED_ATTRIBUTE` | facility priority weights (mirror engine defaults) |
+| `REAL_SOURCE_GEOMETRY` | mapped positions, street names and road connectivity on the real corridor |
+| `ESTIMATED_ATTRIBUTE` | facility priority weights (mirror engine defaults), real-corridor drain costs |
 | `SYNTHETIC_ASSET` | asset ids, layers, links, coordinates |
-| `USER_ASSUMPTION` | capacities, storage, areas, power loads, costs, thresholds, all scenario inputs |
+| `USER_ASSUMPTION` | capacities, storage, areas, power loads, substation and synthetic costs, thresholds, all scenario inputs |
 | `MODELLED_OUTPUT` | every engine result |
+
+## Hackathon finishing tasks (branch `feat/hackathon-finish`, not merged)
+- [x] 1. Machine-specific files untracked; tooling folders documented (`docs/tooling.md`)
+- [x] 2. Copilot rate limit, optional demo token, output caps (ADR-009)
+- [x] 3. CORS origins and API base address from environment variables
+- [x] 4. Sourced drain cost ranges; plan re-checked at low and high costs (ADR-010)
+- [ ] 5. to 16. Not started
 
 ## Latest test results
 | Suite | Result |

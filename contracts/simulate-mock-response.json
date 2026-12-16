@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.1.0",
+  "schema_version": "1.2.0",
   "run_id": "run_c39530cff92b",
   "scenario_id": "scenario_44995f39c097",
   "status": "COMPLETED",
@@ -1392,7 +1392,10 @@
         "target_asset_id": "dr_koramangala_head",
         "label": "Desilt and relay the undersized head drain (upstream end of the corridor)",
         "cost_inr": 1800000,
+        "cost_low_inr": 1260000,
+        "cost_high_inr": 2700000,
         "cost_provenance": "USER_ASSUMPTION",
+        "cost_basis": "Invented demo figure; the range of 30% below to 50% above is also assumed.",
         "selected": false,
         "reason": "Not in the optimiser's plan"
       },
@@ -1401,7 +1404,10 @@
         "target_asset_id": "dr_sona_jn",
         "label": "Widen the drain at the Sona junction to raise conveyance capacity",
         "cost_inr": 2500000,
+        "cost_low_inr": 1750000,
+        "cost_high_inr": 3750000,
         "cost_provenance": "USER_ASSUMPTION",
+        "cost_basis": "Invented demo figure; the range of 30% below to 50% above is also assumed.",
         "selected": false,
         "reason": "Not in the optimiser's plan"
       },
@@ -1410,7 +1416,10 @@
         "target_asset_id": "dr_forum_mall",
         "label": "Add redundant power and a backup pump at the pumped mid-corridor drain",
         "cost_inr": 900000,
+        "cost_low_inr": 630000,
+        "cost_high_inr": 1350000,
         "cost_provenance": "USER_ASSUMPTION",
+        "cost_basis": "Invented demo figure; the range of 30% below to 50% above is also assumed.",
         "selected": false,
         "reason": "Not in the optimiser's plan"
       },
@@ -1419,7 +1428,10 @@
         "target_asset_id": "dr_5th_block",
         "label": "Rehabilitate the 5th Block drain (lining, inlets) to reduce overflow",
         "cost_inr": 1500000,
+        "cost_low_inr": 1050000,
+        "cost_high_inr": 2250000,
         "cost_provenance": "USER_ASSUMPTION",
+        "cost_basis": "Invented demo figure; the range of 30% below to 50% above is also assumed.",
         "selected": true,
         "reason": "In the plan with the least service loss"
       },
@@ -1428,7 +1440,10 @@
         "target_asset_id": "pw_koramangala_sub",
         "label": "Upgrade the Koramangala substation that feeds the corridor pump and facilities",
         "cost_inr": 3200000,
+        "cost_low_inr": 2240000,
+        "cost_high_inr": 4800000,
         "cost_provenance": "USER_ASSUMPTION",
+        "cost_basis": "Invented demo figure; the range of 30% below to 50% above is also assumed.",
         "selected": false,
         "reason": "Not in the optimiser's plan"
       },
@@ -1437,7 +1452,10 @@
         "target_asset_id": "pw_stp_sub",
         "label": "Upgrade the STP substation feeding the school and water station",
         "cost_inr": 2100000,
+        "cost_low_inr": 1470000,
+        "cost_high_inr": 3150000,
         "cost_provenance": "USER_ASSUMPTION",
+        "cost_basis": "Invented demo figure; the range of 30% below to 50% above is also assumed.",
         "selected": false,
         "reason": "Not in the optimiser's plan"
       },
@@ -1446,7 +1464,10 @@
         "target_asset_id": "rd_hospital_spur",
         "label": "Raise and seal the hospital access spur so drain overflow cannot close it",
         "cost_inr": 1200000,
+        "cost_low_inr": 840000,
+        "cost_high_inr": 1800000,
         "cost_provenance": "USER_ASSUMPTION",
+        "cost_basis": "Invented demo figure; the range of 30% below to 50% above is also assumed.",
         "selected": false,
         "reason": "Not in the optimiser's plan"
       },
@@ -1455,7 +1476,10 @@
         "target_asset_id": "rd_clinic_spur",
         "label": "Raise and seal the clinic access spur",
         "cost_inr": 1100000,
+        "cost_low_inr": 770000,
+        "cost_high_inr": 1650000,
         "cost_provenance": "USER_ASSUMPTION",
+        "cost_basis": "Invented demo figure; the range of 30% below to 50% above is also assumed.",
         "selected": false,
         "reason": "Not in the optimiser's plan"
       },
@@ -1464,7 +1488,10 @@
         "target_asset_id": "rd_school_spur",
         "label": "Raise and seal the school access spur",
         "cost_inr": 950000,
+        "cost_low_inr": 665000,
+        "cost_high_inr": 1425000,
         "cost_provenance": "USER_ASSUMPTION",
+        "cost_basis": "Invented demo figure; the range of 30% below to 50% above is also assumed.",
         "selected": false,
         "reason": "Not in the optimiser's plan"
       },
@@ -1473,9 +1500,34 @@
         "target_asset_id": "dr_stp_inlet",
         "label": "Build a small inline storage basin at the STP inlet to absorb peak overflow",
         "cost_inr": 4000000,
+        "cost_low_inr": 2800000,
+        "cost_high_inr": 6000000,
         "cost_provenance": "USER_ASSUMPTION",
+        "cost_basis": "Invented demo figure; the range of 30% below to 50% above is also assumed.",
         "selected": false,
         "reason": "Not in the optimiser's plan"
+      }
+    ],
+    "cost_scenarios": [
+      {
+        "key": "low",
+        "label": "Low cost estimates",
+        "upgrade_ids": [
+          "UPG-004"
+        ],
+        "spent_inr": 1050000,
+        "service_loss_after": 11.0,
+        "plan_changed": false
+      },
+      {
+        "key": "high",
+        "label": "High cost estimates",
+        "upgrade_ids": [
+          "UPG-004"
+        ],
+        "spent_inr": 2250000,
+        "service_loss_after": 11.0,
+        "plan_changed": false
       }
     ]
   },

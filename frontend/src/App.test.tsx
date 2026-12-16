@@ -213,12 +213,23 @@ describe('3 · dependencies', () => {
 })
 
 describe('5 · adaptation', () => {
-  it('compares the three strategies and labels costs illustrative', async () => {
+  it('compares the three strategies and labels costs as estimates', async () => {
     await open(/Adaptation/)
     const table = screen.getByRole('region', { name: 'Strategy comparison' })
     expect(table.querySelectorAll('tbody tr')).toHaveLength(3)
-    expect(table.textContent).toContain('illustrative')
+    expect(table.textContent).toContain('estimate')
     expect(screen.getByRole('table', { name: 'Candidate interventions' }).querySelectorAll('tbody tr')).toHaveLength(10)
+  })
+
+  it('shows each cost with its range and whether the plan changes at low and high costs', async () => {
+    await open(/Adaptation/)
+    const candidates = screen.getByRole('table', { name: 'Candidate interventions' })
+    expect(candidates.textContent).toContain('range ₹')
+    const check = screen.getByRole('list', { name: 'Does the plan change with cost?' })
+    for (const scenario of example.intervention.cost_scenarios) {
+      expect(check.textContent).toContain(scenario.label)
+    }
+    expect(check.querySelectorAll('li')).toHaveLength(2)
   })
 
   it('posts the budget and chosen upgrades, and blocks a choice over budget', async () => {

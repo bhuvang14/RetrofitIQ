@@ -14,7 +14,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
 from . import copilot, guard
-from .datasets import ASSUMED, DATASETS
+from .datasets import DATASETS
 from .engine import MODEL_VERSION
 from .models import CopilotRequest, SimulateRequest
 from .presets import DEFAULT_REPAIR_HOURS, DEFAULT_THRESHOLDS, PRESETS
@@ -64,7 +64,7 @@ def areas():
             "default_budget_inr": d.default_budget_inr,
             "upgrades": [
                 {"upgrade_id": uid, "target_asset_id": target, "label": label,
-                 "cost_inr": cost, "cost_provenance": ASSUMED}
+                 **d.cost_fields(uid, cost)}
                 for uid, target, label, cost in d.upgrades
             ],
         }

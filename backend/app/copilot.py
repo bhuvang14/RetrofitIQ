@@ -142,7 +142,9 @@ class Tools:
             "strategies": [{**s, "upgrades": [labels[u] for u in s["upgrade_ids"]]}
                            for s in result["strategies"]],
             "comparison": result["comparison"],
-            "cost_note": "Costs are illustrative and unverified.",
+            "cost_scenarios": result["intervention"]["cost_scenarios"],
+            "cost_note": "Costs are screening estimates, not quotes. Each option's cost_basis "
+                         "says where its figure comes from.",
         }
 
     def explain_asset_bottleneck(self, asset_id):

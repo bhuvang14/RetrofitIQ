@@ -164,11 +164,18 @@ def validate_upgrades(catalogue: Dict[str, Any], corridor: Dict[str, Any]) -> No
             raise ProvenanceError(f"{upgrade_id}: unknown node {item.get('node')!r}")
         if node["attributes"].get("upgrade") != upgrade_id:
             raise ProvenanceError(f"{upgrade_id}: node {node['id']!r} does not name this upgrade")
-        cost = item.get("cost_inr")
-        if isinstance(cost, bool) or not isinstance(cost, (int, float)) or cost < 0:
-            raise ProvenanceError(f"{upgrade_id}: cost_inr must be a non-negative number")
+        costs = [item.get(key) for key in ("cost_low_inr", "cost_base_inr", "cost_high_inr")]
+        for cost in costs:
+            if isinstance(cost, bool) or not isinstance(cost, (int, float)) or cost < 0:
+                raise ProvenanceError(
+                    f"{upgrade_id}: cost_low_inr, cost_base_inr and cost_high_inr "
+                    "must be non-negative numbers")
+        if not costs[0] <= costs[1] <= costs[2]:
+            raise ProvenanceError(f"{upgrade_id}: costs must satisfy low <= base <= high")
         if item.get("cost_provenance") not in PROVENANCE_CLASSES:
             raise ProvenanceError(f"{upgrade_id}: cost has no provenance class")
+        if not str(item.get("cost_basis") or "").strip():
+            raise ProvenanceError(f"{upgrade_id}: cost_basis must say where the figure comes from")
 
 
 def load_upgrades(path: Optional[Path] = None, corridor_path: Optional[Path] = None) -> Dict[str, Any]:

@@ -67,8 +67,13 @@ def _section(name: str, result: dict) -> str:
                [[m["label"], m["baseline"], m["after"]] for m in result["comparison"]]),
         f"<p>Facilities lost before: {html.escape(lost['baseline'] or 'none')}. "
         f"After: {html.escape(lost['after'] or 'none')}.</p>",
-        "<h3>Selected upgrades (illustrative costs)</h3>",
-        _table(["Upgrade", "Cost INR"], [[o["label"], o["cost_inr"]] for o in chosen]),
+        "<h3>Selected upgrades (estimated costs, not quotes)</h3>",
+        _table(["Upgrade", "Cost INR", "Low", "High", "Source class", "Basis"],
+               [[o["label"], o["cost_inr"], o["cost_low_inr"], o["cost_high_inr"], o["cost_provenance"],
+                 o["cost_basis"]] for o in chosen]),
+        _table(["Cost case", "Service loss after", "Spent INR", "Plan changes?"],
+               [[c["label"], c["service_loss_after"], c["spent_inr"], "yes" if c["plan_changed"] else "no"]
+                for c in result["intervention"]["cost_scenarios"]]),
         "<h3>Strategies</h3>",
         _table(["Strategy", "Cost INR", "Service loss after"],
                [[s["label"], s["cost_inr"], s["service_loss_after"]] for s in result["strategies"]]),

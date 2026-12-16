@@ -3,7 +3,9 @@ import * as THREE from 'three'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import scene3d from '../scene/koramangala.json'
+import { costRange, money } from '../format'
 import type { Asset, Frame, SimulateResponse } from '../types'
+import CostCheck from './CostCheck'
 
 type Point = number[] // [metres east, metres south]
 
@@ -405,7 +407,6 @@ function problems(result: SimulateResponse, frame: Frame) {
   }).sort((a, b) => a.order - b.order)
 }
 
-const lakh = (rupees: number) => `₹${+(rupees / 100_000).toFixed(1)} lakh`
 
 interface Props {
   result: SimulateResponse
@@ -643,7 +644,7 @@ export default function City3D({ result, busy, onScenario, onUpgrades, plain }: 
           <div className="advice">
             <h3>Recommended plan</h3>
             <p>{bestNames.length ? bestNames.join(' + ') : 'No affordable upgrade reduces the loss.'}</p>
-            {bestNames.length > 0 && <p className="quiet">{lakh(best!.cost_inr)}. Found by testing every affordable combination.</p>}
+            {bestNames.length > 0 && <p className="quiet">{money(best!.cost_inr)}. Found by testing every affordable combination.</p>}
           </div>
 
           <h3>Upgrades</h3>
@@ -652,11 +653,12 @@ export default function City3D({ result, busy, onScenario, onUpgrades, plain }: 
               <input type="checkbox" checked={o.selected} onChange={() => flip(o.upgrade_id)}
                 disabled={busy || (!o.selected && spent_inr + o.cost_inr > budget_inr)} />
               <span>{o.label}</span>
-              <small>{lakh(o.cost_inr)}</small>
+              <small title={o.cost_basis}>{money(o.cost_inr)} {costRange(o) && `(${costRange(o)})`}</small>
             </label>
           ))}
           <meter min={0} max={budget_inr || 1} value={spent_inr} aria-label="Budget used" />
-          <p>{lakh(spent_inr)} of {lakh(budget_inr)} (assumed costs)</p>
+          <p>{money(spent_inr)} of {money(budget_inr)} (estimated costs)</p>
+          <CostCheck result={result} />
           {chosen && <button type="button" disabled={busy} onClick={() => onUpgrades(null)}>Use the best plan</button>}
 
           <h3>Today → with upgrades</h3>

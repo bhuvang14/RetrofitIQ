@@ -1,5 +1,6 @@
-import { inr, number } from '../format'
+import { costRange, money, number } from '../format'
 import type { SimulateResponse } from '../types'
+import CostCheck from './CostCheck'
 import ProvenanceBadge from './ProvenanceBadge'
 
 export default function Comparison({ result }: { result: SimulateResponse }) {
@@ -10,8 +11,8 @@ export default function Comparison({ result }: { result: SimulateResponse }) {
       <section className="card">
         <h2>Upgrades within budget</h2>
         <p>
-          Budget {inr(intervention.budget_inr)} · spent {inr(intervention.spent_inr)} · remaining{' '}
-          {inr(intervention.remaining_inr)}
+          Budget {money(intervention.budget_inr)} · spent {money(intervention.spent_inr)} · remaining{' '}
+          {money(intervention.remaining_inr)}
         </p>
         <p className="hint">Selection method: {intervention.selection_method}</p>
         {!intervention.options.some((o) => o.selected) && <p>No upgrade selected, so before and after match.</p>}
@@ -23,12 +24,17 @@ export default function Comparison({ result }: { result: SimulateResponse }) {
             {intervention.options.map((option) => (
               <tr key={option.upgrade_id}>
                 <td>{option.label}</td>
-                <td>{inr(option.cost_inr)} <ProvenanceBadge value={option.cost_provenance} /></td>
+                <td>
+                  {money(option.cost_inr)} <ProvenanceBadge value={option.cost_provenance} />
+                  {costRange(option) && <small className="cost-range">{costRange(option)}</small>}
+                  <small className="cost-range">{option.cost_basis}</small>
+                </td>
                 <td>{option.selected ? '✓ Selected' : 'Not selected'}: {option.reason}</td>
               </tr>
             ))}
           </tbody>
         </table>
+        <CostCheck result={result} />
       </section>
       <section className="card">
         <h2>Before and after</h2>

@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://example.invalid/retrofit-iq/contracts/simulate-response.schema.json",
-  "title": "POST /api/simulate response: the canonical scenario result (version 1.1)",
+  "title": "POST /api/simulate response: the canonical scenario result (version 1.2)",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -36,7 +36,7 @@
   ],
   "properties": {
     "schema_version": {
-      "const": "1.1.0"
+      "const": "1.2.0"
     },
     "run_id": {
       "type": "string"
@@ -95,7 +95,8 @@
         "spent_inr",
         "remaining_inr",
         "selection_method",
-        "options"
+        "options",
+        "cost_scenarios"
       ],
       "properties": {
         "budget_inr": {
@@ -118,6 +119,50 @@
           "type": "array",
           "items": {
             "$ref": "#/$defs/option"
+          }
+        },
+        "cost_scenarios": {
+          "type": "array",
+          "description": "The optimiser's plan re-run with every cost at its low, then high, estimate.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "key",
+              "label",
+              "upgrade_ids",
+              "spent_inr",
+              "service_loss_after",
+              "plan_changed"
+            ],
+            "properties": {
+              "key": {
+                "enum": [
+                  "low",
+                  "high"
+                ]
+              },
+              "label": {
+                "type": "string"
+              },
+              "upgrade_ids": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "spent_inr": {
+                "type": "number",
+                "minimum": 0
+              },
+              "service_loss_after": {
+                "type": "number",
+                "minimum": 0
+              },
+              "plan_changed": {
+                "type": "boolean"
+              }
+            }
           }
         }
       }
@@ -739,7 +784,10 @@
         "cost_inr",
         "cost_provenance",
         "selected",
-        "reason"
+        "reason",
+        "cost_low_inr",
+        "cost_high_inr",
+        "cost_basis"
       ],
       "properties": {
         "upgrade_id": {
@@ -762,6 +810,17 @@
           "type": "boolean"
         },
         "reason": {
+          "type": "string"
+        },
+        "cost_low_inr": {
+          "type": "number",
+          "minimum": 0
+        },
+        "cost_high_inr": {
+          "type": "number",
+          "minimum": 0
+        },
+        "cost_basis": {
           "type": "string"
         }
       }

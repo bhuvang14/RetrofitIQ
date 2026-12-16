@@ -18,23 +18,25 @@ No runtime network access is needed. The only outside call is the optional copil
 3. **Run the storm** (module 2, preset "Storm (rain and wind)", 25 mm and 80 km/h).
 4. **Replay t0 to t3** (module 3). These are model stages, not clock time: baseline, direct stress (drains fill, debris), cascade (roads blocked by the proxy rule), service impact (facilities lost).
 5. **Name the bottleneck.** In the ranked choke points, the substation is first.
-6. **Set a budget and compare strategies** (module 5, INR 6,000,000). Costs are illustrative.
-7. **Show the upgraded scenario** side by side in module 3. Say plainly that in heavy rain total drain overflow goes *up*: upgraded drains pass water downstream. Service loss still falls.
+6. **Set a budget and compare strategies** (module 5, default INR 5 crore). Costs are screening estimates with a range, not quotes. Say that the drain rate is a published city-wide figure applied to the mapped reach length, and that the substation cost is assumed.
+7. **Show the upgraded scenario** side by side in module 3. Say plainly that the optimiser minimises service loss, not overflow: an upgraded drain passes water downstream, so some plans raise total overflow.
 8. **Copilot** (module 4, only with a key). Ask "Which facilities lose road access?" and open the tool call it made. Without a key the panel says it is unavailable and nothing else changes.
 9. **Report** (module 6). Run the sensitivity check, download the HTML report.
 10. **Limitations and next steps.** Not validated; engineering values are assumed. Next: surveyed drainage and road data, calibration against observed flooding, verified costs.
 
 ## Three scripted scenarios
 
-Budget INR 6,000,000 throughout; dataset "80 Feet Road (mapped locations)".
+Budget INR 5,00,00,000 (5 crore) throughout; dataset "80 Feet Road (mapped locations)".
 
 | Scenario | Service loss | Facilities lost | Roads blocked (proxy) | Drain overflow (m3) | Spent (INR) | Selected |
 |---|---|---|---|---|---|---|
-| Heavy rain (30 mm) | 14 → 6 | 2 → 1 | 4 → 3 | 517 → 743 | 4,900,000 | UPG-R02, R03, R04 |
+| Heavy rain (30 mm) | 14 → 8 | 2 → 1 | 4 → 2 | 517 → 461 | 23,500,000 | UPG-R05 (drain D6) |
 | Storm (25 mm, 80 km/h) | 30 → 20 | 4 → 3 | 5 → 5 | 481.5 → 481.5 | 3,200,000 | UPG-R06 (substation) |
 | Hot still day (46 °C, AQI 250) | 30 → 0 | 4 → 0 | 0 → 0 | 0 → 0 | 3,200,000 | UPG-R06 (substation) |
 
-Talking point for heavy rain: fixing the highest risk first spends INR 5,600,000 and leaves service loss at 14; trying every affordable combination spends INR 4,900,000 and reaches 6.
+Talking point for heavy rain: fixing the highest risk first spends INR 3.8 crore and leaves service loss at 12; trying every affordable combination spends INR 2.35 crore and reaches 8.
+
+Second talking point, cost uncertainty: at the low cost estimates the best heavy-rain plan changes to drains D2, D3 and D4 (INR 1.92 crore, service loss 6). At the high estimates the plan does not change. The storm and hot-day plans are the same at low, base and high costs.
 
 ## Offline fallback
 

@@ -116,10 +116,23 @@ export interface UpgradeOption {
   upgrade_id: string
   target_asset_id: string
   label: string
+  /** base estimate; the optimiser runs on this */
   cost_inr: number
+  cost_low_inr: number
+  cost_high_inr: number
   cost_provenance: Provenance
+  cost_basis: string
   selected: boolean
   reason: string
+}
+
+export interface CostScenario {
+  key: 'low' | 'high'
+  label: string
+  upgrade_ids: string[]
+  spent_inr: number
+  service_loss_after: number
+  plan_changed: boolean
 }
 
 export interface Metric {
@@ -250,6 +263,7 @@ export interface SimulateResponse {
     remaining_inr: number
     selection_method: string
     options: UpgradeOption[]
+    cost_scenarios: CostScenario[]
   }
   after: { upgrade_ids: string[]; frames: Frame[] }
   comparison: Metric[]

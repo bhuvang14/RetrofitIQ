@@ -80,7 +80,12 @@ Use consistent JSON errors with `error_code`, safe human-readable `message`, opt
 
 ## Contract version
 
-The implemented contract is **1.2**. Changes since 1.1 are recorded in `docs/decisions.md`.
+The implemented contract is **1.3**. Changes since 1.1 are recorded in `docs/decisions.md`.
+
+- Upgrade costs (1.3): every upgrade option in `GET /api/v1/areas` and `POST /api/simulate` adds `cost_low_inr`,
+  `cost_high_inr` and `cost_basis`; `cost_inr` is the base estimate. The simulate result adds
+  `intervention.cost_scenarios` (the optimiser's plan at the low and high estimates) and its
+  `schema_version` is `1.2.0`.
 
 - Copilot: `GET /api/copilot/status` adds `token_required`. When a demo token is configured, `POST /api/copilot`
   needs the `X-Demo-Token` header and answers `401 DEMO_TOKEN_REQUIRED` without it. It answers

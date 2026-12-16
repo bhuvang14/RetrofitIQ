@@ -57,3 +57,14 @@ Record material decisions here. Do not silently change them. A proposed change s
 **Reason:** It is the only endpoint that spends money.  
 **Affected:** backend `guard.py`, `main.py`, `copilot.py`; copilot screen; `contracts/api.md`, `copilot-response.schema.json`. **Tests:** `backend/tests/test_guard.py`, the copilot access-code tests.  
 **Limits:** counts are kept in memory per process; a shared token is not user authentication.
+
+## ADR-010 - Upgrade costs carry a range and a basis (contract 1.3)
+
+Status: Proposed (needs the integration owner's approval).
+
+The placeholder costs were about ten times below published Bengaluru drain figures. Drain upgrades are now priced as a published city-wide rate times the mapped reach length (base Rs 10.7 crore/km, range 3.9 to 11.3; see `data-sources.md`). The substation stays an assumption.
+
+- The catalogue holds `cost_low_inr`, `cost_base_inr`, `cost_high_inr`, `cost_provenance` and `cost_basis`; the loader requires all of them.
+- API options keep `cost_inr` (the base) and add `cost_low_inr`, `cost_high_inr`, `cost_basis`. The result adds `intervention.cost_scenarios`; `schema_version` is 1.2.0.
+- The optimiser runs on base costs and is re-run at the low and high estimates to show whether the plan changes.
+- The real dataset's default budget is Rs 5 crore and its version is `koramangala-80ft-real-0.2`.
