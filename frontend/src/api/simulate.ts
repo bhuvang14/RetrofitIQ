@@ -114,15 +114,17 @@ export async function sensitivity(request: SimulateRequest): Promise<Sensitivity
 // a model answer can take several tool rounds
 const COPILOT_TIMEOUT_MS = 120_000
 
-export async function copilotStatus(): Promise<{ available: boolean; message: string }> {
+export async function copilotStatus(): Promise<{ available: boolean; message: string; token_required?: boolean }> {
   if (USE_MOCK) return { available: false, message: 'There is no backend in mock mode.' }
   const body = await call('/api/copilot/status')
   if (typeof body?.available !== 'boolean') throw new SimulateError('The copilot status is not readable.')
   return body
 }
 
-export async function askCopilot(question: string, scenario: SimulateRequest): Promise<CopilotReply> {
-  const body = await call('/api/copilot', post({ question, scenario }), COPILOT_TIMEOUT_MS)
+export async function askCopilot(question: string, scenario: SimulateRequest, token?: string): Promise<CopilotReply> {
+  const request = post({ question, scenario })
+  if (token) request.headers = { ...request.headers, 'X-Demo-Token': token }
+  const body = await call('/api/copilot', request, COPILOT_TIMEOUT_MS)
   if (!Array.isArray(body?.tool_calls)) {
     throw new SimulateError('The backend response does not match the expected format.')
   }

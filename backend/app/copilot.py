@@ -14,6 +14,7 @@ import re
 
 from pydantic import ValidationError
 
+from .guard import demo_token, positive_int
 from .models import SimulateRequest
 from .simulate import ScenarioError, run_simulation
 
@@ -23,6 +24,10 @@ KEY_VARIABLE = "ANTHROPIC_API_KEY"
 MODEL_VARIABLE = "RETROFITIQ_COPILOT_MODEL"
 DEFAULT_MODEL = "claude-opus-5-5"
 MAX_ROUNDS = 6
+#: output-token caps: per model call, and across all the calls made for one question
+TOKENS_VARIABLE = "RETROFITIQ_COPILOT_MAX_TOKENS"
+DEFAULT_MAX_TOKENS = 4000
+QUESTION_BUDGET = 3  # times the per-call cap
 
 SYSTEM = (
     "You explain results from RetrofitIQ, a screening-level prototype whose corridor data "
@@ -220,7 +225,8 @@ def make_client():
     """The real client, or ``CopilotUnavailable`` when it cannot be used."""
     key = os.environ.get(KEY_VARIABLE, "").strip()
     if not key:
-        raise CopilotUnavailable(f"{KEY_VARIABLE} is not set on the server.")
+        raise CopilotUnavailable(
+            f"{KEY_VARIABLE} is not set on the server, so the assistant is switched off.")
     try:
         import anthropic
     except ImportError:
@@ -229,11 +235,12 @@ def make_client():
 
 
 def status() -> dict:
+    needed = bool(demo_token())
     try:
         make_client()
     except CopilotUnavailable as exc:
-        return {"available": False, "message": str(exc)}
-    return {"available": True, "message": "The copilot is configured."}
+        return {"available": False, "message": str(exc), "token_required": needed}
+    return {"available": True, "message": "The copilot is configured.", "token_required": needed}
 
 
 def _reply(tools, state, message=None, answer=None, calls=(), unverified=()) -> dict:
@@ -260,11 +267,15 @@ def _converse(question: str, tools: Tools, client) -> dict:
     model = os.environ.get(MODEL_VARIABLE) or DEFAULT_MODEL
     messages = [{"role": "user", "content": question}]
     calls: list = []
+    per_call = positive_int(TOKENS_VARIABLE, DEFAULT_MAX_TOKENS)
+    remaining = per_call * QUESTION_BUDGET
 
     for _round in range(MAX_ROUNDS):
+        if remaining <= 0:
+            break
         response = client.beta.messages.create(
             model=model,
-            max_tokens=16000,
+            max_tokens=min(per_call, remaining),
             system=SYSTEM,
             tools=TOOLS,
             messages=messages,
@@ -272,6 +283,8 @@ def _converse(question: str, tools: Tools, client) -> dict:
             betas=["server-side-fallback-2026-07-01"],
             fallbacks="default",
         )
+        usage = getattr(response, "usage", None)
+        remaining -= getattr(usage, "output_tokens", 0) or 0
         if response.stop_reason == "refusal":
             return _reply(tools, "refused", "The model declined to answer this question.",
                           calls=calls)

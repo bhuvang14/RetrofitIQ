@@ -49,3 +49,11 @@ Record material decisions here. Do not silently change them. A proposed change s
 **Status:** Accepted.  
 **Decision:** The standard UI can run simulations without an LLM. Configure one runtime copilot provider, with a rule-based/direct UI fallback. Development coding agents are not runtime copilots.  
 **Reason:** Prevent provider outages or tool errors from disabling the main demo.
+
+## ADR-009 — Protect the copilot endpoint (contract 1.2)
+
+**Status:** Proposed; needs the integration owner.  
+**Decision:** `POST /api/copilot` has a per-caller rate limit, an optional shared demo token and output-token caps, all set by environment variables. With no token set the endpoint stays open for local development. `GET /api/copilot/status` adds `token_required`.  
+**Reason:** It is the only endpoint that spends money.  
+**Affected:** backend `guard.py`, `main.py`, `copilot.py`; copilot screen; `contracts/api.md`, `copilot-response.schema.json`. **Tests:** `backend/tests/test_guard.py`, the copilot access-code tests.  
+**Limits:** counts are kept in memory per process; a shared token is not user authentication.

@@ -12,7 +12,7 @@ from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
-from . import copilot
+from . import copilot, guard
 from .datasets import ASSUMED, DATASETS
 from .engine import MODEL_VERSION
 from .models import CopilotRequest, SimulateRequest
@@ -24,11 +24,11 @@ app = FastAPI(title="RetrofitIQ")
 log = logging.getLogger("retrofitiq")
 
 
-def _error(status: int, code: str, message: str, field_errors=None) -> JSONResponse:
+def _error(status: int, code: str, message: str, field_errors=None, headers=None) -> JSONResponse:
     body = {"error_code": code, "message": message, "request_id": str(uuid.uuid4())}
     if field_errors:
         body["field_errors"] = field_errors
-    return JSONResponse(body, status_code=status)
+    return JSONResponse(body, status_code=status, headers=headers)
 
 
 @app.exception_handler(RequestValidationError)
@@ -95,8 +95,14 @@ def copilot_status():
 
 
 @app.post("/api/copilot")
-def ask_copilot(body: CopilotRequest):
+def ask_copilot(body: CopilotRequest, request: Request):
     """An unavailable model service is a normal reply, not an HTTP error."""
+    wait = guard.copilot_limit.retry_after(request.client.host if request.client else "unknown")
+    if wait:  # before the token check, so guessing the token is limited too
+        return _error(429, "RATE_LIMITED", f"Too many questions. Try again in {wait} seconds.",
+                      headers={"Retry-After": str(wait)})
+    if not guard.token_accepted(request.headers.get(guard.TOKEN_HEADER)):
+        return _error(401, "DEMO_TOKEN_REQUIRED", "Enter the demo access code to use the assistant.")
     try:
         return copilot.ask(body.question, body.scenario.model_dump(exclude_none=True))
     except ScenarioError as exc:

@@ -41,6 +41,7 @@ const SENSITIVITY = {
 
 let onSimulate: () => Promise<Response>
 let available = true
+let tokenRequired = false
 const COPILOT = {
   status: 'ok', answer: 'The Head drain ranks first.', message: null, unverified_numbers: [],
   run_id: example.run_id, scenario_id: example.scenario_id, limitations: [],
@@ -54,10 +55,11 @@ beforeEach(() => {
   window.location.hash = ''
   onSimulate = async () => reply(example)
   available = true
+  tokenRequired = false
   fetchMock.mockReset().mockImplementation(async (url: string) =>
     url === '/api/v1/areas' ? reply(CATALOGUE)
       : url === '/api/sensitivity' ? reply(SENSITIVITY)
-        : url === '/api/copilot/status' ? reply({ available, message: available ? '' : 'No key.' })
+        : url === '/api/copilot/status' ? reply({ available, message: available ? '' : 'No key.', token_required: tokenRequired })
           : url === '/api/copilot' ? reply(COPILOT) : onSimulate())
   vi.stubGlobal('fetch', fetchMock)
 })
@@ -295,5 +297,25 @@ describe('mapped-location dataset', () => {
     const panel = screen.getByTestId('limitations')
     expect(panel.textContent).toContain('Only locations come from mapped sources.')
     expect(panel.textContent).not.toContain('corridor data is synthetic')
+  })
+})
+
+describe('copilot access code', () => {
+  it('asks for the code only when the server needs one, and sends it', async () => {
+    tokenRequired = true
+    await open(/Copilot/)
+    type(/Demo access code/, 'open-sesame')
+    const button = screen.getByRole('button', { name: 'Which assets are most vulnerable?' }) as HTMLButtonElement
+    await vi.waitFor(() => expect(button.disabled).toBe(false))
+    fireEvent.click(button)
+    await screen.findByTestId('copilot-answer')
+    const [, init] = fetchMock.mock.calls.find(([url]) => url === '/api/copilot')!
+    expect(init.headers['X-Demo-Token']).toBe('open-sesame')
+  })
+
+  it('shows no code box when the server does not need one', async () => {
+    await open(/Copilot/)
+    await screen.findByRole('button', { name: 'Ask' })
+    expect(screen.queryByLabelText(/Demo access code/)).toBeNull()
   })
 })

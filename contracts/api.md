@@ -78,6 +78,14 @@ Dependency analysis may be an internal service invoked by the simulation before 
 
 Use consistent JSON errors with `error_code`, safe human-readable `message`, optional `field_errors`, and `request_id`. Do not expose stack traces or secrets. Reject invalid units, NaN/infinity, unknown asset IDs and out-of-range values.
 
+## Contract version
+
+The implemented contract is **1.2**. Changes since 1.1 are recorded in `docs/decisions.md`.
+
+- Copilot: `GET /api/copilot/status` adds `token_required`. When a demo token is configured, `POST /api/copilot`
+  needs the `X-Demo-Token` header and answers `401 DEMO_TOKEN_REQUIRED` without it. It answers
+  `429 RATE_LIMITED` with `Retry-After` when one caller asks too often.
+
 ## Implemented so far
 
 `GET /health`, `GET /api/v1/areas` (`areas-response.schema.json`) and `POST /api/simulate` (`simulate.md`, proposed). The rest of this file is not built yet.
