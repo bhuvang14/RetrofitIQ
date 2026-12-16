@@ -1,9 +1,9 @@
 # RetrofitIQ finishing work — progress
 
-Branch: `feat/hackathon-finish`, not pushed or merged.
+Branch: `feat/hackathon-finish`, pull request #10, not merged.
 
 ## Next step
-Human follow-ups in `docs/TODO-human.md`; then push and merge `feat/hackathon-finish`. The interface now offers only `koramangala_80ft_real` (mapped locations, assumed engineering values), built by `geospatial/build_corridor.py`; the synthetic networks are test fixtures.
+Human follow-ups in `docs/TODO-human.md`; then merge pull request #10. The interface now offers only `koramangala_80ft_real` (mapped locations, assumed engineering values), built by `geospatial/build_corridor.py`; the synthetic networks are test fixtures.
 
 ## Checklist
 - [x] 1. Baseline test run; skipped engine tests reviewed

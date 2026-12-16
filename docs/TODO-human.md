@@ -6,7 +6,7 @@
 - [ ] Approve API contracts 1.1 to 1.6 and the `upgrade_ids` request field.
 - [ ] Approve or reject ADR-009 to ADR-013 in `docs/decisions.md` (still "Proposed").
 - [ ] Choose a licence and add `LICENSE`. There is none, so others have no permission to reuse the code. Keep the OpenStreetMap (ODbL) and OpenCity attribution whatever is chosen.
-- [ ] Review branch `feat/hackathon-finish`, then push and merge it.
+- [ ] Review and merge pull request #10.
 - [ ] Decide what to do with the earlier open pull request (#3).
 
 ## Needs credentials
