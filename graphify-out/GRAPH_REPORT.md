@@ -1,29 +1,29 @@
 # Graph Report - RetrofitIQ  (2026-12-17)
 
 ## Corpus Check
-- 155 files · ~114,924 words
+- 163 files · ~131,014 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 11 file(s) not represented in the graph (top: (none) 9, .example 1, .ini 1)
 
 ## Summary
-- 1975 nodes · 3990 edges · 143 communities (120 shown, 23 thin omitted)
-- Extraction: 98% EXTRACTED · 2% INFERRED · 0% AMBIGUOUS · INFERRED: 89 edges (avg confidence: 0.91)
+- 2050 nodes · 4164 edges · 140 communities (115 shown, 25 thin omitted)
+- Extraction: 98% EXTRACTED · 2% INFERRED · 0% AMBIGUOUS · INFERRED: 94 edges (avg confidence: 0.9)
 - Token cost: 27,243 input · 6,360 output
 
 ## Graph Freshness
-- Built from commit: `e9d55273`
+- Built from commit: `646ccdd6`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
 ## Community Hubs (Navigation)
 - pytest
 - test_copilot.py
-- loader.py
+- load_corridor
 - Cascade Engine Internals
 - Contracts & Frontend Deps
 - Heat Cascade Integration
 - Heat Model Evaluation
-- parametrize
+- networkx
 - adaptation_sim.py
 - evaluate_heat
 - package.json
@@ -39,7 +39,7 @@
 - Adaptation.tsx
 - AssetMap.tsx
 - with
-- simulate.ts
+- AdaptationOverview.tsx
 - Test Package Marker
 - datasets.py
 - Agent Workflow Doc
@@ -52,8 +52,8 @@
 - context.py
 - types.ts
 - models.py
-- route_drainage
-- DrainResult
+- Hazard
+- hazard_model.py
 - App.tsx
 - ambulance_route
 - ambulance_route
@@ -127,27 +127,25 @@
 - Architecture Decisions
 - Team Roles and File Ownership
 - Frontend Entry Point
-- networkx
+- corridor.py
 - RetrofitIQ README
 - Data Provenance Register
 - Simulation Engine Requirements
-- cascade_events
+- valley/manifest.json
 - Developer tooling in this repository
 - networkx
 - guard.py
 - test_scenarios_api.py
 - test_guard.py
-- Hazard
+- Map
 - equity
 - equity
 - equity
 - equity
 - RateLimit
-- contract.test.ts
-- scenario.spec.ts
-- dependencies
-- vitest
-- scripts
+- validate_heat_config
+- test_branching_drains.py
+- _ranking
 - services
 - heat_states_from_graph
 - Deploying RetrofitIQ
@@ -156,17 +154,16 @@
 - Pitch cheat-sheet
 - Validation status
 - vercel.json
-- Chart
 
 ## God Nodes (most connected - your core abstractions)
 1. `Heat` - 72 edges
-2. `evaluate()` - 59 edges
-3. `Hazard` - 53 edges
+2. `evaluate()` - 61 edges
+3. `Hazard` - 56 edges
 4. `base_graph()` - 49 edges
 5. `evaluate_heat()` - 46 edges
 6. `graph_with_heat_sensitive_power()` - 44 edges
-7. `route_drainage()` - 39 edges
-8. `Network` - 36 edges
+7. `route_drainage()` - 42 edges
+8. `Network` - 38 edges
 9. `evaluate_heat()` - 33 edges
 10. `run_simulation()` - 31 edges
 
@@ -175,12 +172,12 @@
   visuals-and-pitch/pitch/Team18_Abyss_preview.png → docs/DEMO.md
 - `load_network()` --calls--> `network_from_graph()`  [INFERRED]
   geospatial/loader.py → simulation-engine/src/hazard_model.py
-- `test_upgrade_catalogue_loads_and_matches_the_corridor()` --calls--> `load_upgrades()`  [EXTRACTED]
+- `test_the_loader_rejects_a_bad_effect()` --calls--> `_read_payload()`  [EXTRACTED]
+  simulation-engine/tests/test_nature_measures.py → geospatial/loader.py
+- `build_graph()` --calls--> `load_corridor()`  [EXTRACTED]
+  backend/app/datasets.py → geospatial/loader.py
+- `test_bad_or_missing_provenance_is_rejected()` --calls--> `load_corridor()`  [EXTRACTED]
   simulation-engine/tests/geospatial/test_loader.py → geospatial/loader.py
-- `_koramangala()` --calls--> `load_upgrades()`  [EXTRACTED]
-  backend/app/datasets.py → geospatial/loader.py
-- `_koramangala_real()` --calls--> `load_upgrades()`  [EXTRACTED]
-  backend/app/datasets.py → geospatial/loader.py
 
 ## Import Cycles
 - None detected.
@@ -189,39 +186,39 @@
 - **Core Documentation Stack** — agents, project_context, docs_architecture, docs_engineering_methodology, docs_decisions, docs_agent_workflow [INFERRED 1.00]
 - **RetrofitIQ End-to-End Flow** — frontend_src_main, docs_end_to_end__ref__backend_app_main, docs_end_to_end__ref__simulation_engine [INFERRED 1.00]
 
-## Communities (143 total, 23 thin omitted)
+## Communities (140 total, 25 thin omitted)
 
 ### Community 0 - "pytest"
-Cohesion: 0.08
-Nodes (43): _direct_service_loss(), evaluate(), facility_priority(), base_graph(), graph_with_a_blocked_road(), graph_with_empty_roads(), graph_with_power_failure(), test_baseline_outage_is_counted_without_any_storm() (+35 more)
+Cohesion: 0.09
+Nodes (41): cascade_scores(), evaluate(), base_graph(), graph_with_a_blocked_road(), graph_with_empty_roads(), graph_with_power_failure(), test_baseline_outage_is_counted_without_any_storm(), test_blocking_the_hospital_spur_reaches_the_hospital_too() (+33 more)
 
 ### Community 1 - "test_copilot.py"
 Cohesion: 0.23
 Nodes (14): ask(), FakeClient, say(), test_a_failing_service_degrades_without_leaking_details(), test_a_refusal_is_reported(), test_an_invented_number_withholds_the_answer(), test_only_the_five_tools_are_offered(), test_replies_match_the_contract() (+6 more)
 
-### Community 2 - "loader.py"
-Cohesion: 0.15
-Nodes (8): attach_measures(), load_network(), load_upgrades(), ProvenanceError, _read_payload(), validate(), _validate_effect(), validate_upgrades()
+### Community 2 - "load_corridor"
+Cohesion: 0.05
+Nodes (31): clean(), attach_measures(), load_corridor(), load_network(), load_upgrades(), ProvenanceError, _read_payload(), validate() (+23 more)
 
 ### Community 3 - "Cascade Engine Internals"
 Cohesion: 0.08
-Nodes (23): _baseline_risk(), cascade_scores(), _run(), CascadeResult, _center_of(), _default_entry(), _edge_segments(), _facility_drain() (+15 more)
+Nodes (26): _baseline_risk(), _run(), CascadeResult, _center_of(), _default_entry(), _direct_service_loss(), _edge_segments(), _facility_drain() (+18 more)
 
 ### Community 4 - "Contracts & Frontend Deps"
-Cohesion: 0.06
-Nodes (29): validate_heat_config(), _effective_temperature(), heat_capacity_factor(), heat_state(), test_capacity_factor_is_monotonic_and_hits_the_configured_bounds(), test_capacity_factor_never_increases_with_temperature(), test_capacity_is_reduced_by_the_derating_factor(), test_crossing_the_stress_threshold_marks_the_asset_stressed() (+21 more)
+Cohesion: 0.08
+Nodes (22): _effective_temperature(), heat_capacity_factor(), heat_state(), test_capacity_factor_is_monotonic_and_hits_the_configured_bounds(), test_capacity_factor_never_increases_with_temperature(), test_capacity_is_reduced_by_the_derating_factor(), test_crossing_the_stress_threshold_marks_the_asset_stressed(), test_extreme_temperatures_do_not_exceed_the_capacity_bounds() (+14 more)
 
 ### Community 5 - "Heat Cascade Integration"
-Cohesion: 0.08
-Nodes (29): assert_heat_config(), air_quality_indicators(), aqi_band(), evaluate_scenario(), _finite(), Scenario, ScenarioResult, wind_effects() (+21 more)
+Cohesion: 0.09
+Nodes (28): air_quality_indicators(), aqi_band(), evaluate_scenario(), _finite(), Scenario, ScenarioResult, wind_effects(), WindEffects (+20 more)
 
 ### Community 6 - "Heat Model Evaluation"
-Cohesion: 0.10
-Nodes (13): accessibility(), choke_points(), dependencies(), drainage(), events(), finite(), network_of(), recovery() (+5 more)
+Cohesion: 0.09
+Nodes (14): accessibility(), choke_points(), dependencies(), drainage(), events(), finite(), network_of(), recovery() (+6 more)
 
-### Community 7 - "parametrize"
-Cohesion: 0.12
-Nodes (14): is_heat_sensitive(), test_a_falsey_marker_never_enables_the_heat_rule(), test_a_missing_marker_is_not_heat_sensitive(), test_a_non_numeric_rainfall_depth_is_rejected(), test_an_unreadable_marker_is_not_treated_as_an_opt_in(), test_documented_false_spellings_disable_the_marker(), test_documented_true_spellings_enable_the_marker(), test_evaluate_heat_rejects_a_bad_network() (+6 more)
+### Community 7 - "networkx"
+Cohesion: 0.11
+Nodes (13): assemble(), build(), drain_graph(), main(), manifest(), Nearby, reaches(), read_osm() (+5 more)
 
 ### Community 8 - "adaptation_sim.py"
 Cohesion: 0.08
@@ -229,39 +226,39 @@ Nodes (36): apply_upgrades(), benefit_per_rupee(), best_plan(), cheapest_first()
 
 ### Community 9 - "evaluate_heat"
 Cohesion: 0.07
-Nodes (28): evaluate_heat(), graph_with_heat_sensitive_power(), test_a_negative_rainfall_depth_is_rejected(), test_a_non_finite_rainfall_depth_is_rejected(), test_a_true_marker_is_still_recognised_end_to_end(), test_a_valid_exposure_still_overrides_the_ambient_temperature(), test_an_asset_can_override_its_own_exposure(), test_an_undamaged_run_reports_no_derating_in_either_field() (+20 more)
+Nodes (32): evaluate_heat(), graph_with_heat_sensitive_power(), test_a_negative_rainfall_depth_is_rejected(), test_a_non_finite_rainfall_depth_is_rejected(), test_a_non_numeric_rainfall_depth_is_rejected(), test_a_true_marker_is_still_recognised_end_to_end(), test_a_valid_exposure_still_overrides_the_ambient_temperature(), test_an_asset_can_override_its_own_exposure() (+24 more)
 
 ### Community 10 - "package.json"
-Cohesion: 0.13
-Nodes (21): devDependencies, jsdom@^31.3.0, @testing-library/react@^16.3.3, @types/leaflet@^1.9.23, @types/react@^19.3.4, @types/react-dom@^19.3.0, @types/three@^0.187.0, typescript@^7.0.2 (+13 more)
+Cohesion: 0.05
+Nodes (41): BLANK_TILE, dependencies, leaflet@^1.9.4, react@^19.3.1, three@^0.187.0, devDependencies, ajv@^8.20.0, jsdom@^31.3.0 (+33 more)
 
 ### Community 11 - "properties"
 Cohesion: 0.05
 Nodes (39): additionalProperties, description, type, description, type, additionalProperties, properties, required (+31 more)
 
 ### Community 12 - "json"
-Cohesion: 0.10
-Nodes (21): along(), build(), nearest_drain(), cost_entry(), drain_cost(), drain_file(), drain_points(), junction_index() (+13 more)
+Cohesion: 0.12
+Nodes (19): along(), build(), nearest_drain(), cost_entry(), drain_cost(), drain_file(), drain_points(), junction_index() (+11 more)
 
 ### Community 13 - "FastAPI Backend Routes"
 Cohesion: 0.06
 Nodes (32): Before you start, Demo script, Recorded Demo Scenarios, Offline fallback, Storyline, Three scripted scenarios, FastAPI App, Simulation Engine (+24 more)
 
 ### Community 14 - "Backend API Tests"
-Cohesion: 0.11
-Nodes (18): evaluate_heat(), Heat, test_a_drain_without_a_capacity_attribute_reports_no_capacity(), test_a_malformed_capacity_on_an_unmarked_asset_is_never_read(), test_a_negative_capacity_is_rejected(), test_a_non_finite_capacity_is_rejected(), test_a_non_numeric_capacity_is_rejected(), test_a_simply_absent_capacity_stays_legal() (+10 more)
+Cohesion: 0.09
+Nodes (20): evaluate_heat(), Heat, test_a_drain_without_a_capacity_attribute_reports_no_capacity(), test_a_malformed_capacity_on_an_unmarked_asset_is_never_read(), test_a_negative_capacity_is_rejected(), test_a_non_finite_capacity_is_rejected(), test_a_non_numeric_capacity_is_rejected(), test_a_simply_absent_capacity_stays_legal() (+12 more)
 
 ### Community 15 - "test_engine_integration.py"
 Cohesion: 0.14
 Nodes (20): load(), metrics(), request(), run(), test_budget_changes_the_selection(), test_invalid_input_is_rejected(), test_nan_is_rejected(), test_rainfall_changes_the_result() (+12 more)
 
 ### Community 16 - "Frontend TS Config"
-Cohesion: 0.12
-Nodes (10): asset_temperature_c(), _clamp_factor(), _finite_float(), _flag_is_true(), HeatAssetResult, HeatResult, _is_graph_like(), _is_upgraded() (+2 more)
+Cohesion: 0.07
+Nodes (20): asset_temperature_c(), _clamp_factor(), _finite_float(), _flag_is_true(), HeatAssetResult, HeatResult, _is_graph_like(), is_heat_sensitive() (+12 more)
 
 ### Community 17 - "City3D.tsx"
 Cohesion: 0.07
-Nodes (41): between(), Building, BUILDINGS, centre(), chain(), City3D(), COLOUR, dispose() (+33 more)
+Nodes (40): between(), Building, BUILDINGS, centre(), chain(), City3D(), COLOUR, dispose() (+32 more)
 
 ### Community 18 - "Backend Request Models"
 Cohesion: 0.10
@@ -269,30 +266,30 @@ Nodes (9): areas(), ask_copilot(), copilot_status(), _error(), health(), invalid
 
 ### Community 19 - "App.test.tsx"
 Cohesion: 0.13
-Nodes (12): AREA, CATALOGUE, COPILOT, fetchMock, go(), open(), ready(), SENSITIVITY (+4 more)
+Nodes (13): AREA, CATALOGUE, COPILOT, fetchMock, go(), open(), ready(), SENSITIVITY (+5 more)
 
 ### Community 20 - "Adaptation.tsx"
-Cohesion: 0.19
-Nodes (22): AssetDetail(), describe(), CategoryTag(), Comparison(), CostCheck(), ImpactHero(), go(), show() (+14 more)
+Cohesion: 0.28
+Nodes (18): AssetDetail(), describe(), CategoryTag(), Comparison(), CostCheck(), Portfolios(), LABELS, ProvenanceBadge() (+10 more)
 
 ### Community 21 - "AssetMap.tsx"
-Cohesion: 0.11
-Nodes (27): Props, AssetList(), AssetMap(), Legend(), Props, useOnline(), Box, CorridorMap() (+19 more)
+Cohesion: 0.12
+Nodes (26): Props, AssetList(), AssetMap(), Legend(), Props, useOnline(), Box, CorridorMap() (+18 more)
 
 ### Community 22 - "with"
 Cohesion: 0.10
 Nodes (22): run, defaults, runs-on, steps, jobs, frontend, python, name (+14 more)
 
-### Community 23 - "simulate.ts"
-Cohesion: 0.15
-Nodes (24): API_BASE, askCopilot(), call(), copilotStatus(), getCatalogue(), looksComplete(), mockCatalogue(), post() (+16 more)
+### Community 23 - "AdaptationOverview.tsx"
+Cohesion: 0.26
+Nodes (10): AdaptationOverview(), Chart(), path(), x(), y(), lossOf(), Point, Props (+2 more)
 
 ### Community 24 - "Test Package Marker"
 Cohesion: 0.09
 Nodes (21): models, name, npm, options, name, name, name, name (+13 more)
 
 ### Community 25 - "datasets.py"
-Cohesion: 0.09
+Cohesion: 0.10
 Nodes (11): _attributes(), _cost_ranges(), CostRange, Dataset, _effect_note(), _fixture(), _koramangala(), _koramangala_real() (+3 more)
 
 ### Community 26 - "Agent Workflow Doc"
@@ -308,40 +305,44 @@ Cohesion: 0.10
 Nodes (19): active_hazards, assumptions, choke_points, comparison, dataset_version, dependencies, indicators, air_quality (+11 more)
 
 ### Community 29 - "simulate.py"
-Cohesion: 0.09
-Nodes (11): _source_hash(), select_upgrades(), Selection, _cost_scenarios(), _digest(), _effect_scenarios(), _equity(), _inputs() (+3 more)
+Cohesion: 0.12
+Nodes (9): _source_hash(), select_upgrades(), Selection, _cost_scenarios(), _digest(), _effect_scenarios(), _equity(), _portfolios() (+1 more)
 
 ### Community 30 - "copilot.py"
 Cohesion: 0.14
 Nodes (10): _converse(), CopilotUnavailable, _figures(), make_client(), _reply(), _schema(), _tool(), unverified_numbers() (+2 more)
 
 ### Community 31 - "record_demo.py"
-Cohesion: 0.16
+Cohesion: 0.13
 Nodes (7): write(), as_json(), page(), record(), request_for(), _section(), _table()
 
 ### Community 32 - "hot_still_day.json"
-Cohesion: 0.11
-Nodes (17): active_hazards, assumptions, choke_points, comparison, dataset_version, dependencies, inputs, limitations (+9 more)
+Cohesion: 0.10
+Nodes (20): active_hazards, assumptions, cascade_events, after, baseline, choke_points, comparison, dataset_version (+12 more)
 
 ### Community 33 - "context.py"
 Cohesion: 0.15
 Nodes (8): build_context(), Context, _given(), people_served(), _weight_by_people(), _plan(), run_sensitivity(), record()
 
 ### Community 34 - "types.ts"
-Cohesion: 0.09
-Nodes (31): Props, THRESHOLDS, applyPreset(), BOUNDS, FACILITY_TYPES, Form, text(), Accessibility (+23 more)
+Cohesion: 0.06
+Nodes (40): Props, Props, Props, Simulator(), field(), simple(), THRESHOLDS, applyPreset() (+32 more)
 
 ### Community 35 - "models.py"
 Cohesion: 0.16
 Nodes (8): CopilotRequest, Drainage, Rainfall, RepairHours, SimulateRequest, _Strict, Thresholds, main()
 
-### Community 36 - "route_drainage"
-Cohesion: 0.08
-Nodes (30): blocked_roads(), Drain, _effective_capacity(), failed_drains_from_graph(), failed_power_nodes(), HazardResult, _is_protected(), Network (+22 more)
+### Community 36 - "Hazard"
+Cohesion: 0.11
+Nodes (19): Drain, Hazard, peak_flow_m3s(), runoff_volume_m3(), test_capacity_limited_drain_reports_the_unrouted_remainder(), test_drain_passes_capacity_and_stores_the_rest(), test_explicit_intensity_overrides_depth_derived_intensity(), test_hazard_derives_intensity_from_depth_and_duration() (+11 more)
+
+### Community 37 - "hazard_model.py"
+Cohesion: 0.07
+Nodes (15): blocked_roads(), DrainResult, _effective_capacity(), failed_drains_from_graph(), failed_power_nodes(), HazardResult, _is_protected(), _measures_of() (+7 more)
 
 ### Community 38 - "App.tsx"
-Cohesion: 0.09
-Nodes (19): App(), adjust(), pickScenario(), picture(), renderModule(), City3D, fromHash(), ModuleId (+11 more)
+Cohesion: 0.08
+Nodes (40): react-dom@^19.3.1, API_BASE, askCopilot(), call(), copilotStatus(), getCatalogue(), looksComplete(), mockCatalogue() (+32 more)
 
 ### Community 39 - "ambulance_route"
 Cohesion: 0.19
@@ -361,15 +362,15 @@ Nodes (15): accessibility, after, baseline, ambulance_route, blocked_roads, faci
 
 ### Community 43 - "json"
 Cohesion: 0.24
-Nodes (6): build(), distance_to_line(), in_scene(), main(), mark_neighbours(), xz()
+Nodes (7): test_every_source_is_recorded_in_the_manifest(), build(), distance_to_line(), in_scene(), main(), mark_neighbours(), xz()
 
 ### Community 44 - "Dashboard.tsx"
 Cohesion: 0.11
-Nodes (27): Props, bannerText(), NO_3D, Safe3D, Props, City3D, Dashboard(), LEGEND (+19 more)
+Nodes (22): Props, ImpactHero(), go(), show(), Props, Slider(), SUMMARY, Props (+14 more)
 
 ### Community 45 - "test_real_corridor.py"
-Cohesion: 0.22
-Nodes (12): body(), corridor(), test_a_chosen_nature_measure_reduces_runoff_and_can_join_a_drain_upgrade(), test_drain_costs_are_the_published_rate_times_the_mapped_reach(), test_equity_weighting_scales_by_assumed_people_and_keeps_the_unit(), test_every_source_is_recorded_in_the_manifest(), test_every_upgrade_is_ranked_under_both_weightings(), test_grey_nature_and_mixed_portfolios_are_compared() (+4 more)
+Cohesion: 0.24
+Nodes (11): body(), corridor(), test_a_chosen_nature_measure_reduces_runoff_and_can_join_a_drain_upgrade(), test_drain_costs_are_the_published_rate_times_the_mapped_reach(), test_equity_weighting_scales_by_assumed_people_and_keeps_the_unit(), test_every_upgrade_is_ranked_under_both_weightings(), test_grey_nature_and_mixed_portfolios_are_compared(), test_only_positions_names_and_road_connectivity_are_marked_real() (+3 more)
 
 ### Community 46 - "compilerOptions"
 Cohesion: 0.15
@@ -408,8 +409,8 @@ Cohesion: 0.22
 Nodes (9): discharged_m3, drains, mass_balance_residual_m3, overflow_m3, peak_flow_m3s, runoff_volume_m3, stored_m3, drainage (+1 more)
 
 ### Community 55 - "after"
-Cohesion: 0.22
-Nodes (9): discharged_m3, drains, mass_balance_residual_m3, overflow_m3, peak_flow_m3s, runoff_volume_m3, stored_m3, drainage (+1 more)
+Cohesion: 0.25
+Nodes (8): discharged_m3, drains, mass_balance_residual_m3, overflow_m3, peak_flow_m3s, runoff_volume_m3, stored_m3, after
 
 ### Community 56 - "after"
 Cohesion: 0.22
@@ -440,8 +441,8 @@ Cohesion: 0.25
 Nodes (8): aqi, band, band_source, clinic_demand_factor, clinics, repair_time_factor, indicators, air_quality
 
 ### Community 63 - "baseline"
-Cohesion: 0.25
-Nodes (8): discharged_m3, drains, mass_balance_residual_m3, overflow_m3, peak_flow_m3s, runoff_volume_m3, stored_m3, baseline
+Cohesion: 0.22
+Nodes (9): discharged_m3, drains, mass_balance_residual_m3, overflow_m3, peak_flow_m3s, runoff_volume_m3, stored_m3, drainage (+1 more)
 
 ### Community 64 - "baseline"
 Cohesion: 0.25
@@ -552,8 +553,8 @@ Cohesion: 0.67
 Nodes (3): baseline, frames, upgrade_ids
 
 ### Community 93 - "network_from_graph"
-Cohesion: 0.11
-Nodes (13): network_from_graph(), test_adapter_accepts_a_road_link_declared_in_either_direction(), test_adapter_defaults_capacity_and_storage_when_absent(), test_adapter_reads_the_layers_and_the_chain(), test_catchment_inflow_equals_total_runoff_on_a_single_chained_system(), test_mass_balance_holds_for_every_drain(), test_mass_balance_holds_for_the_whole_catchment(), test_mass_balance_with_a_collapsed_drain() (+5 more)
+Cohesion: 0.12
+Nodes (15): network_from_graph(), route_drainage(), test_adapter_accepts_a_road_link_declared_in_either_direction(), test_adapter_defaults_capacity_and_storage_when_absent(), test_adapter_reads_the_layers_and_the_chain(), test_catchment_inflow_equals_total_runoff_on_a_single_chained_system(), test_mass_balance_holds_for_every_drain(), test_mass_balance_holds_for_the_whole_catchment() (+7 more)
 
 ### Community 94 - "affected_assets"
 Cohesion: 0.67
@@ -575,29 +576,21 @@ Nodes (3): cascade_events, after, baseline
 Cohesion: 0.67
 Nodes (3): Engineering Methodology, Geospatial Demo Data, Simulation Engine
 
-### Community 112 - "networkx"
-Cohesion: 0.16
-Nodes (14): build_graph(), load_corridor(), storm(), test_bad_or_missing_provenance_is_rejected(), test_bad_upgrade_catalogue_is_rejected(), test_end_to_end_run_is_deterministic_and_leaves_the_graph_alone(), test_every_value_has_a_provenance_class(), test_exact_size_and_layers() (+6 more)
-
-### Community 117 - "cascade_events"
-Cohesion: 0.67
-Nodes (3): cascade_events, after, baseline
+### Community 117 - "valley/manifest.json"
+Cohesion: 0.20
+Nodes (9): area_id, assumed_attributes_synthetic_flag, bbox_south_west_north_east, feature_counts, critical_service, drainage, power, road (+1 more)
 
 ### Community 119 - "networkx"
-Cohesion: 0.26
-Nodes (9): corridor(), route(), storm(), test_a_measure_that_is_switched_off_changes_nothing(), test_a_run_leaves_the_graph_alone(), test_each_measure_cuts_overflow_and_the_water_still_balances(), test_each_measure_reaches_the_cascade(), test_stronger_assumptions_never_give_more_overflow() (+1 more)
+Cohesion: 0.19
+Nodes (12): test_bad_or_missing_provenance_is_rejected(), test_bad_upgrade_catalogue_is_rejected(), write(), corridor(), route(), storm(), test_a_measure_that_is_switched_off_changes_nothing(), test_a_run_leaves_the_graph_alone() (+4 more)
 
 ### Community 120 - "guard.py"
-Cohesion: 0.15
+Cohesion: 0.22
 Nodes (5): status(), allowed_origins(), demo_token(), token_accepted(), test_origins_default_to_local_dev_and_can_be_configured()
 
 ### Community 121 - "test_scenarios_api.py"
 Cohesion: 0.19
 Nodes (20): load(), metric(), post(), request(), run(), test_active_hazards_follow_the_inputs(), test_air_quality_changes_indicators_only(), test_ambulance_route_before_and_after() (+12 more)
-
-### Community 123 - "Hazard"
-Cohesion: 0.25
-Nodes (6): _step_t0(), Hazard, test_explicit_intensity_overrides_depth_derived_intensity(), test_hazard_derives_intensity_from_depth_and_duration(), test_hazard_dict_exposes_resolved_values(), test_invalid_duration_is_rejected()
 
 ### Community 124 - "equity"
 Cohesion: 0.33
@@ -615,25 +608,13 @@ Nodes (6): equity, available, enabled, facilities, plan_changed, plan_other_weig
 Cohesion: 0.33
 Nodes (6): equity, available, enabled, facilities, plan_changed, plan_other_weighting
 
-### Community 129 - "contract.test.ts"
-Cohesion: 0.29
-Nodes (3): ajv@^8.20.0, ajv, ajv
+### Community 129 - "validate_heat_config"
+Cohesion: 0.25
+Nodes (6): assert_heat_config(), validate_heat_config(), test_invalid_heat_configurations_are_rejected(), test_the_configuration_validator_accepts_the_documented_defaults(), test_the_live_heat_configuration_satisfies_its_invariants(), test_the_validator_reads_the_live_constants_by_default()
 
-### Community 130 - "scenario.spec.ts"
-Cohesion: 0.29
-Nodes (3): BLANK_TILE, @playwright/test@^1.66.0, @playwright/test
-
-### Community 131 - "dependencies"
-Cohesion: 0.29
-Nodes (7): dependencies, leaflet@^1.9.4, react@^19.3.1, react-dom@^19.3.1, three@^0.187.0, react-dom, three
-
-### Community 132 - "vitest"
-Cohesion: 0.40
-Nodes (4): @vitejs/plugin-react@^6.3.1, vitest@^5.1.2, @vitejs/plugin-react, vitest
-
-### Community 133 - "scripts"
-Cohesion: 0.40
-Nodes (5): scripts, build, dev, e2e, test
+### Community 130 - "test_branching_drains.py"
+Cohesion: 0.43
+Nodes (5): topological_drain_order(), _drain(), _network(), test_both_branches_reach_the_junction(), test_loop_in_the_downstream_links_is_refused()
 
 ### Community 134 - "services"
 Cohesion: 0.17
@@ -667,29 +648,25 @@ Nodes (4): Comparison with the model, Not obtained, Public reports found, Valida
 Cohesion: 0.40
 Nodes (4): buildCommand, installCommand, outputDirectory, $schema
 
-### Community 142 - "Chart"
-Cohesion: 0.83
-Nodes (4): Chart(), path(), x(), y()
-
 ## Knowledge Gaps
 - **19 isolated node(s):** `Backend Requirements`, `Graphify Skill`, `API Contract — RetrofitIQ`, `Agent Workflow`, `Bengaluru Data Sources` (+14 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 919 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **23 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 950 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **25 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `Hazard` connect `Hazard` to `pytest`, `Cascade Engine Internals`, `route_drainage`, `Heat Cascade Integration`, `Contracts & Frontend Deps`, `parametrize`, `adaptation_sim.py`, `evaluate_heat`, `networkx`, `networkx`, `network_from_graph`?**
-  _High betweenness centrality (0.012) - this node is a cross-community bridge._
+- **Why does `evaluate()` connect `pytest` to `load_corridor`, `Cascade Engine Internals`, `Hazard`, `Heat Cascade Integration`, `Contracts & Frontend Deps`, `adaptation_sim.py`, `evaluate_heat`, `Backend API Tests`, `Frontend TS Config`, `networkx`?**
+  _High betweenness centrality (0.015) - this node is a cross-community bridge._
 - **Are the 4 inferred relationships involving `Heat` (e.g. with `evaluate()` and `evaluate_heat()`) actually correct?**
   _`Heat` has 4 INFERRED edges - model-reasoned connections that need verification._
 - **What connects `Backend Requirements`, `Graphify Skill`, `API Contract — RetrofitIQ` to the rest of the system?**
   _19 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `pytest` be split into smaller, more focused modules?**
-  _Cohesion score 0.0773892773892774 - nodes in this community are weakly interconnected._
-- **Why does `evaluate()` connect `pytest` to `Cascade Engine Internals`, `Contracts & Frontend Deps`, `Heat Cascade Integration`, `parametrize`, `adaptation_sim.py`, `evaluate_heat`, `Backend API Tests`, `networkx`, `networkx`, `Hazard`?**
-  _High betweenness centrality (0.012) - this node is a cross-community bridge._
+  _Cohesion score 0.08514013749338974 - nodes in this community are weakly interconnected._
+- **Why does `run_simulation()` connect `Heat Model Evaluation` to `context.py`, `_ranking`, `Tools`, `Backend Request Models`, `simulate.py`, `copilot.py`, `record_demo.py`?**
+  _High betweenness centrality (0.009) - this node is a cross-community bridge._
 - **Are the 3 inferred relationships involving `evaluate()` (e.g. with `Hazard` and `.as_dict()`) actually correct?**
   _`evaluate()` has 3 INFERRED edges - model-reasoned connections that need verification._
-- **Should `Cascade Engine Internals` be split into smaller, more focused modules?**
-  _Cohesion score 0.08048103607770583 - nodes in this community are weakly interconnected._
+- **Should `load_corridor` be split into smaller, more focused modules?**
+  _Cohesion score 0.052464947987336044 - nodes in this community are weakly interconnected._

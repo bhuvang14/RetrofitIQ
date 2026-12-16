@@ -58,9 +58,9 @@
     "semantic_hash": ""
   },
   "simulation-engine/src/hazard_model.py": {
-    "mtime": 1797460701.9428148,
-    "seen": 1797460989.7171533,
-    "ast_hash": "c36eb9ba2668bbe17da5f2337b957281",
+    "mtime": 1797462774.677978,
+    "seen": 1797464726.157485,
+    "ast_hash": "71851144648e0bc4d8a354934ded2a85",
     "semantic_hash": ""
   },
   "simulation-engine/tests/__init__.py": {
@@ -148,9 +148,9 @@
     "semantic_hash": ""
   },
   "geospatial/loader.py": {
-    "mtime": 1797460716.0944228,
-    "seen": 1797460989.7171361,
-    "ast_hash": "ef65035456dfac63714b8a1b65053ea9",
+    "mtime": 1797462937.3838649,
+    "seen": 1797464726.1574576,
+    "ast_hash": "9ae6462c7221f3ac6d863132679ef0b5",
     "semantic_hash": ""
   },
   "geospatial/upgrades.json": {
@@ -160,10 +160,10 @@
     "semantic_hash": ""
   },
   "geospatial/README.md": {
-    "mtime": 1797424184.3383763,
-    "seen": 1797458946.3935804,
-    "ast_hash": "ad51344cfa0a6f4e58a1b422d726388e",
-    "semantic_hash": "ad51344cfa0a6f4e58a1b422d726388e"
+    "mtime": 1797464721.0365672,
+    "seen": 1797464726.1575665,
+    "ast_hash": "3a8369a4f92b72858cd16bb5be8682c2",
+    "semantic_hash": ""
   },
   "backend/app/__init__.py": {
     "mtime": 1797418144.5925477,
@@ -234,15 +234,15 @@
     "ast_empty": true
   },
   "contracts/simulate-mock-request.json": {
-    "mtime": 1797461209.2848427,
-    "seen": 1797461297.919549,
+    "mtime": 1797462824.2177038,
+    "seen": 1797464726.1573567,
     "ast_hash": "effdfe6cdf6e39058561a362fddaa8c9",
     "semantic_hash": ""
   },
   "contracts/simulate-mock-response.json": {
-    "mtime": 1797461209.5608501,
-    "seen": 1797461297.9195504,
-    "ast_hash": "acc6a32e305d420c807ced1432fc655d",
+    "mtime": 1797462824.5072935,
+    "seen": 1797464726.1573591,
+    "ast_hash": "f4da328ad27473461963fdbc90cfb07f",
     "semantic_hash": ""
   },
   "contracts/simulate-request.schema.json": {
@@ -451,15 +451,15 @@
     "semantic_hash": ""
   },
   "docs/data-sources.md": {
-    "mtime": 1797461146.4024167,
-    "seen": 1797461151.4887073,
-    "ast_hash": "c1e27d2d791afcf8ba1ccc04f8b3012c",
+    "mtime": 1797464721.0355692,
+    "seen": 1797464726.1575508,
+    "ast_hash": "659ab060703a9bffe60227685a178a95",
     "semantic_hash": ""
   },
   "docs/decisions.md": {
-    "mtime": 1797461293.5540974,
-    "seen": 1797461297.919709,
-    "ast_hash": "71dc827c5cef79099904b3ffa540f4af",
+    "mtime": 1797464721.0345886,
+    "seen": 1797464726.1575525,
+    "ast_hash": "920297a35bb7cb3a861b431693bb3b25",
     "semantic_hash": ""
   },
   "docs/engineering-methodology.md": {
@@ -626,21 +626,21 @@
     "semantic_hash": ""
   },
   "docs/demo/heavy_rain.json": {
-    "mtime": 1797461212.0070667,
-    "seen": 1797461297.9195566,
-    "ast_hash": "1eb50d2311d435ad8ca0b834bae1c0c1",
+    "mtime": 1797462823.2734542,
+    "seen": 1797464726.1573663,
+    "ast_hash": "bb810c336ad7f0a479aee5041c4a6be3",
     "semantic_hash": ""
   },
   "docs/demo/hot_still_day.json": {
-    "mtime": 1797461212.0101943,
-    "seen": 1797461297.919558,
-    "ast_hash": "73644c24fb71e5265720a7759be651ec",
+    "mtime": 1797462823.2763405,
+    "seen": 1797464726.1573682,
+    "ast_hash": "83554008b490db5fe135035b22e01e33",
     "semantic_hash": ""
   },
   "docs/demo/storm.json": {
-    "mtime": 1797461212.0080745,
-    "seen": 1797461297.9195597,
-    "ast_hash": "bd30800b506f40c99863b3b2f8d4eaab",
+    "mtime": 1797462823.275342,
+    "seen": 1797464726.1573694,
+    "ast_hash": "268d1dbb4c2c6390d898edc7a9e9c8a4",
     "semantic_hash": ""
   },
   "frontend/src/components/CorridorMap.tsx": {
@@ -746,9 +746,9 @@
     "semantic_hash": ""
   },
   "PROGRESS.md": {
-    "mtime": 1797462339.2974274,
-    "seen": 1797462343.3949656,
-    "ast_hash": "596664635dcf4811bb4a7661696cbb70",
+    "mtime": 1797462586.4609401,
+    "seen": 1797464726.1575284,
+    "ast_hash": "738446846106792f5b217632112c185a",
     "semantic_hash": ""
   },
   "docs/DEMO.md": {
@@ -758,9 +758,9 @@
     "semantic_hash": ""
   },
   "docs/demo/index.html": {
-    "mtime": 1797461212.011074,
-    "seen": 1797461297.9197102,
-    "ast_hash": "2fcec148ea9c66329f742cf4bbc36517",
+    "mtime": 1797462823.2773473,
+    "seen": 1797464726.157554,
+    "ast_hash": "cdacc4fc222fd90309bf121bc42aac6e",
     "semantic_hash": ""
   },
   "backend/tests/test_real_corridor.py": {
@@ -962,15 +962,69 @@
     "semantic_hash": ""
   },
   "docs/TODO-human.md": {
-    "mtime": 1797462230.239686,
-    "seen": 1797462343.3949893,
-    "ast_hash": "3c13ab4faac3051a83184e230cac15b7",
+    "mtime": 1797462586.5602148,
+    "seen": 1797464726.1575463,
+    "ast_hash": "a461865ccd895f081b87bf4ba5e5e8f0",
     "semantic_hash": ""
   },
   "docs/validation.md": {
     "mtime": 1797461786.1281712,
     "seen": 1797462343.395012,
     "ast_hash": "12fa773d1630698ca9257c0d237cdb38",
+    "semantic_hash": ""
+  },
+  "geospatial/build_valley.py": {
+    "mtime": 1797464240.3011339,
+    "seen": 1797464726.1574538,
+    "ast_hash": "9b1da7899dfc6ae9202894338e5a3c58",
+    "semantic_hash": ""
+  },
+  "geospatial/time_valley.py": {
+    "mtime": 1797464149.680135,
+    "seen": 1797464726.1574593,
+    "ast_hash": "11596d61ea136a1ae3924752a3ea4776",
+    "semantic_hash": ""
+  },
+  "geospatial/valley/kc_drains.json": {
+    "mtime": 1797464706.3195274,
+    "seen": 1797464726.157464,
+    "ast_hash": "2cfc6c042510f6ca2c338f82b7d44910",
+    "semantic_hash": ""
+  },
+  "geospatial/valley/kc_roads.json": {
+    "mtime": 1797464706.3085449,
+    "seen": 1797464726.1574657,
+    "ast_hash": "2382f9cbd1b69357097c25ca2342c8e2",
+    "semantic_hash": ""
+  },
+  "geospatial/valley/kc_services.json": {
+    "mtime": 1797464706.3375316,
+    "seen": 1797464726.157467,
+    "ast_hash": "4ff7b76de371a19101088fedbe9bf98e",
+    "semantic_hash": ""
+  },
+  "geospatial/valley/manifest.json": {
+    "mtime": 1797464707.0068455,
+    "seen": 1797464726.1574683,
+    "ast_hash": "27ff14da586fd6ff817d7c9f7ff25584",
+    "semantic_hash": ""
+  },
+  "simulation-engine/tests/geospatial/test_valley.py": {
+    "mtime": 1797464240.3021352,
+    "seen": 1797464726.1574948,
+    "ast_hash": "aca1b4aaac3765bc03e05ad7e2ea87bb",
+    "semantic_hash": ""
+  },
+  "simulation-engine/tests/test_branching_drains.py": {
+    "mtime": 1797462764.6373684,
+    "seen": 1797464726.1574998,
+    "ast_hash": "065dc6defeb99b2268a7c2a7cef0de27",
+    "semantic_hash": ""
+  },
+  "geospatial/requirements-etl.txt": {
+    "mtime": 1797462937.489193,
+    "seen": 1797464726.1575677,
+    "ast_hash": "c27ba2d170450ab421c05f4eeb93959e",
     "semantic_hash": ""
   },
   "frontend/package-lock.json": {
