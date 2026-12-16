@@ -1,9 +1,9 @@
 {
   "schema_version": "1.0.0",
-  "run_id": "run_ec7d08f88b94",
+  "run_id": "run_ce6875554b5a",
   "scenario_id": "scenario_77ee6703e31c",
   "status": "COMPLETED",
-  "model_version": "cascade_engine-35a51e91",
+  "model_version": "cascade_engine-32d2c5a6",
   "dataset_version": "synthetic-corridor-0.1",
   "request": {
     "area_id": "synthetic_corridor_01",
@@ -315,7 +315,7 @@
     "frames": [
       {
         "step": "t0_baseline",
-        "label": "t0 · Before the storm",
+        "label": "t0 \u00b7 Before the storm",
         "provenance": "MODELLED_OUTPUT",
         "assets": {
           "entry": {
@@ -370,7 +370,7 @@
       },
       {
         "step": "t1_direct_stress",
-        "label": "t1 · Drains under load",
+        "label": "t1 \u00b7 Drains under load",
         "provenance": "MODELLED_OUTPUT",
         "assets": {
           "entry": {
@@ -435,7 +435,7 @@
       },
       {
         "step": "t2_cascade",
-        "label": "t2 · Roads and access",
+        "label": "t2 \u00b7 Roads and access",
         "provenance": "MODELLED_OUTPUT",
         "assets": {
           "entry": {
@@ -508,7 +508,7 @@
       },
       {
         "step": "t3_service_impact",
-        "label": "t3 · Services lost",
+        "label": "t3 \u00b7 Services lost",
         "provenance": "MODELLED_OUTPUT",
         "assets": {
           "entry": {
@@ -614,7 +614,7 @@
     "frames": [
       {
         "step": "t0_baseline",
-        "label": "t0 · Before the storm",
+        "label": "t0 \u00b7 Before the storm",
         "provenance": "MODELLED_OUTPUT",
         "assets": {
           "entry": {
@@ -669,7 +669,7 @@
       },
       {
         "step": "t1_direct_stress",
-        "label": "t1 · Drains under load",
+        "label": "t1 \u00b7 Drains under load",
         "provenance": "MODELLED_OUTPUT",
         "assets": {
           "entry": {
@@ -732,7 +732,7 @@
       },
       {
         "step": "t2_cascade",
-        "label": "t2 · Roads and access",
+        "label": "t2 \u00b7 Roads and access",
         "provenance": "MODELLED_OUTPUT",
         "assets": {
           "entry": {
@@ -799,7 +799,7 @@
       },
       {
         "step": "t3_service_impact",
-        "label": "t3 · Services lost",
+        "label": "t3 \u00b7 Services lost",
         "provenance": "MODELLED_OUTPUT",
         "assets": {
           "entry": {
