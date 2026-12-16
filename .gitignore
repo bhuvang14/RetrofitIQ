@@ -36,9 +36,14 @@ reports/generated/
 # Editors and operating systems
 .vscode/
 .idea/
+.obsidian/
 .DS_Store
 Thumbs.db
 Desktop.ini
+Untitled.md
+
+# Graphify rebuild backups (snapshots of the prior curated graph)
+graphify-out/[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]/
 
 # Large local-only source extracts. Keep small licensed fixtures and the data manifest tracked.
 data/local-only/

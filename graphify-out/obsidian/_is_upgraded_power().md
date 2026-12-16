@@ -1,0 +1,21 @@
+---
+source_file: "simulation-engine/src/cascade_engine.py"
+type: "code"
+community: "Cascade Engine Internals"
+location: "L344"
+tags:
+  - graphify/code
+  - graphify/EXTRACTED
+  - community/Cascade_Engine_Internals
+---
+
+# _is_upgraded_power()
+
+## Connections
+- [[Any_2]] - `references` [EXTRACTED]
+- [[Network]] - `uses` [INFERRED]
+- [[True when a power node is protected by an upgrade in ``upgrades``.]] - `rationale_for` [EXTRACTED]
+- [[_step_t1()]] - `calls` [EXTRACTED]
+- [[cascade_engine.py]] - `contains` [EXTRACTED]
+
+#graphify/code #graphify/EXTRACTED #community/Cascade_Engine_Internals

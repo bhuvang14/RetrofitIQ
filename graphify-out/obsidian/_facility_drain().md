@@ -1,0 +1,20 @@
+---
+source_file: "simulation-engine/src/cascade_engine.py"
+type: "code"
+community: "Cascade Engine Internals"
+location: "L211"
+tags:
+  - graphify/code
+  - graphify/EXTRACTED
+  - community/Cascade_Engine_Internals
+---
+
+# _facility_drain()
+
+## Connections
+- [[Any_2]] - `references` [EXTRACTED]
+- [[Network]] - `uses` [INFERRED]
+- [[_step_t2()]] - `calls` [EXTRACTED]
+- [[cascade_engine.py]] - `contains` [EXTRACTED]
+
+#graphify/code #graphify/EXTRACTED #community/Cascade_Engine_Internals
