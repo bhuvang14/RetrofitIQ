@@ -1,6 +1,12 @@
+# Initial engineering dependency candidates; pin exact tested versions when implementation begins.
+# Keep this list minimal and update it only with a reason and a passing environment check.
 fastapi
 uvicorn
 pydantic
 networkx
+numpy
+shapely
+pyproj
+geopandas
 pytest
 httpx

@@ -1,0 +1,56 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/retrofit-iq/contracts/hazard.schema.json",
+  "title": "RetrofitIQ Rainfall Hazard Event",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "hazard_type",
+    "blocks",
+    "source_class"
+  ],
+  "properties": {
+    "hazard_type": {
+      "const": "EXTREME_RAINFALL"
+    },
+    "blocks": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "intensity_mm_h",
+          "duration_min"
+        ],
+        "properties": {
+          "intensity_mm_h": {
+            "type": "number",
+            "minimum": 0
+          },
+          "duration_min": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          }
+        }
+      }
+    },
+    "source_class": {
+      "type": "string",
+      "enum": [
+        "REAL_OBSERVATION",
+        "USER_ASSUMPTION",
+        "SYNTHETIC_TEST_INPUT"
+      ]
+    },
+    "description": {
+      "type": "string"
+    },
+    "source_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  }
+}

@@ -1,0 +1,45 @@
+# Environment and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+secrets/
+
+# Python
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# JavaScript / frontend
+node_modules/
+dist/
+.vite/
+coverage/
+
+# Local data, outputs and scratch files
+.local/
+.tmp/
+outputs/
+reports/generated/
+*.log
+*.sqlite-wal
+*.sqlite-shm
+
+# Editors and operating systems
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Large local-only source extracts. Keep small licensed fixtures and the data manifest tracked.
+data/local-only/
+simulation-engine/data/local-only/

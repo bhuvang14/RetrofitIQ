@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/retrofit-iq/contracts/scenario.schema.json",
+  "title": "RetrofitIQ Scenario Request",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "area_id",
+    "event",
+    "model"
+  ],
+  "properties": {
+    "area_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "parent_scenario_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "event": {
+      "$ref": "hazard.schema.json"
+    },
+    "model": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "routing",
+        "time_step_seconds",
+        "road_impact_threshold_m3"
+      ],
+      "properties": {
+        "routing": {
+          "const": "DAG_BUCKET_BALANCE_V1"
+        },
+        "time_step_seconds": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "road_impact_threshold_m3": {
+          "type": "number",
+          "minimum": 0
+        },
+        "model_version": {
+          "type": "string"
+        }
+      }
+    },
+    "overrides": {
+      "type": "object",
+      "description": "Explicit, validated parameter overrides keyed by stable asset ID.",
+      "additionalProperties": {
+        "type": "object"
+      }
+    },
+    "description": {
+      "type": "string"
+    }
+  }
+}

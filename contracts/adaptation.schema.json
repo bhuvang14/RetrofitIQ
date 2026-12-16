@@ -1,0 +1,78 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/retrofit-iq/contracts/adaptation.schema.json",
+  "title": "RetrofitIQ Adaptation Intervention",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "intervention_id",
+    "type",
+    "target_asset_id",
+    "parameter_change",
+    "cost_class"
+  ],
+  "properties": {
+    "intervention_id": {
+      "type": "string"
+    },
+    "type": {
+      "type": "string",
+      "enum": [
+        "INCREASE_DRAIN_CAPACITY",
+        "ADD_NODE_STORAGE",
+        "REDUCE_RUNOFF_COEFFICIENT"
+      ]
+    },
+    "target_asset_id": {
+      "type": "string"
+    },
+    "parameter_change": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "capacity_m3_s": {
+          "type": "number",
+          "minimum": 0
+        },
+        "capacity_multiplier": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "storage_m3": {
+          "type": "number",
+          "minimum": 0
+        },
+        "runoff_coefficient": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        }
+      },
+      "minProperties": 1
+    },
+    "cost_class": {
+      "type": "string",
+      "enum": [
+        "SOURCE_BACKED_ESTIMATE",
+        "USER_ASSUMPTION",
+        "NOT_PROVIDED"
+      ]
+    },
+    "cost_inr": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "cost_source_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "notes": {
+      "type": "string"
+    }
+  }
+}

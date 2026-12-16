@@ -1,0 +1,79 @@
+# API Contract — RetrofitIQ
+
+All endpoints are served by the same FastAPI application under `/api/v1`. Responses are JSON. Define Pydantic request/response models from these contracts. The frontend and AI copilot must call the same domain services.
+
+## Minimum endpoints
+
+| Method | Path | Purpose |
+|---|---|---|
+| GET | `/health` | Liveness and build/model version |
+| GET | `/api/v1/areas` | List available study areas and provenance summary |
+| GET | `/api/v1/areas/{area_id}/map` | Return GeoJSON layers with stable IDs and provenance properties |
+| GET | `/api/v1/areas/{area_id}/summary` | Counts, data gaps and available capabilities |
+| GET | `/api/v1/areas/{area_id}/network` | Graph metadata, IDs, directions, assumptions and validation status |
+| POST | `/api/v1/scenarios` | Validate and create an immutable scenario |
+| POST | `/api/v1/scenarios/{scenario_id}/run` | Execute the deterministic simulator and return `run_id` + results |
+| GET | `/api/v1/runs/{run_id}` | Fetch a complete traceable result |
+| POST | `/api/v1/scenarios/compare` | Compare a baseline run with an intervention variant |
+| POST | `/api/v1/copilot/chat` | Invoke allow-listed AI tools and return result-grounded explanation |
+
+## Create scenario
+
+`POST /api/v1/scenarios`
+
+Request follows `scenario.schema.json`. Example:
+
+```json
+{
+  "area_id": "aoi_demo_01",
+  "event": {
+    "hazard_type": "EXTREME_RAINFALL",
+    "blocks": [
+      {"intensity_mm_h": 40, "duration_min": 15},
+      {"intensity_mm_h": 70, "duration_min": 15}
+    ],
+    "source_class": "USER_ASSUMPTION",
+    "description": "Illustrative test event; not an official forecast"
+  },
+  "model": {
+    "routing": "DAG_BUCKET_BALANCE_V1",
+    "time_step_seconds": 60,
+    "road_impact_threshold_m3": 20,
+    "model_version": "1.0.0"
+  },
+  "overrides": {}
+}
+```
+
+Response should include `scenario_id`, `status` and warnings. The example inputs are software-test placeholders, not local rainfall guidance.
+
+## Run scenario
+
+`POST /api/v1/scenarios/{scenario_id}/run`
+
+Response must follow `simulation-result.schema.json` and include:
+- `run_id`, `scenario_id`, `model_version`, `dataset_version`;
+- aggregate metrics and per-catchment/node/road outputs;
+- assumptions and warnings;
+- result hash or other reproducibility identifier where implemented.
+
+## Compare scenarios
+
+`POST /api/v1/scenarios/compare`
+
+Request must specify `baseline_run_id` and `variant_run_id`. Return both IDs, compared metrics, absolute deltas, relative deltas where baseline is non-zero, and assumptions. If a baseline metric is zero, return `not_applicable` for a relative percentage rather than dividing by zero.
+
+## Copilot
+
+`POST /api/v1/copilot/chat`
+
+Minimum allow-listed tools for P0/P1:
+- `get_area_summary(area_id)`
+- `run_climate_simulation(scenario_request)`
+- `compare_interventions(baseline_run_id, variant_run_id)`
+
+Dependency analysis may be an internal service invoked by the simulation before it becomes a separate public tool. Tool arguments must be validated. The response must identify run IDs and the fields supporting numerical claims. Never accept model-generated SQL, shell commands, Python code or arbitrary file paths.
+
+## Errors
+
+Use consistent JSON errors with `error_code`, safe human-readable `message`, optional `field_errors`, and `request_id`. Do not expose stack traces or secrets. Reject invalid units, NaN/infinity, unknown asset IDs and out-of-range values.
