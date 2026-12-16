@@ -8,7 +8,7 @@ See `../docs/end-to-end.md`.
 
 ## What is here
 
-Dataset and upgrade selection, rain and budget inputs with validation, loading and error states, a schematic network view, t0–t3 replay, per-step impact lists, before/after comparison and provenance labels. There is no map, heat input, copilot or report view.
+Six modules (dashboard, scenario simulator, dependency engine, copilot, adaptation, impact report) over one scenario result, with a limitations panel, provenance labels and an offline plan view of the corridor.
 
 ## Rules
 

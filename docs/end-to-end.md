@@ -30,6 +30,8 @@ None are required.
 
 | Variable | Used by | Default | Purpose |
 |---|---|---|---|
+| `ANTHROPIC_API_KEY` | backend | unset | Enables the copilot |
+| `RETROFITIQ_COPILOT_MODEL` | backend | `claude-opus-5-5` | Copilot model |
 | `BACKEND_URL` | Vite dev server | `http://127.0.0.1:8000` | Where `/api` is proxied |
 | `VITE_USE_MOCK` | frontend | unset | `true` shows a saved example, for UI work only |
 | `PYTHON` | `npm run e2e` | `backend/.venv` interpreter | Python that runs the backend |
@@ -39,6 +41,7 @@ None are required.
 
 ```powershell
 backend/.venv/Scripts/python -m pytest backend/tests
+backend/.venv/Scripts/python -m pytest simulation-engine/tests
 cd frontend
 npm test
 npm run build
@@ -51,7 +54,10 @@ npm run e2e
 |---|---|---|
 | GET | `/health` | Liveness and model version |
 | GET | `/api/v1/areas` | Datasets and their upgrade options |
-| POST | `/api/simulate` | Run a rainfall scenario |
+| POST | `/api/simulate` | Run a scenario (contract 1.1) |
+| POST | `/api/sensitivity` | How much the recommendation depends on assumptions |
+| GET | `/api/copilot/status` | Whether the copilot is configured |
+| POST | `/api/copilot` | Ask about a scenario; see `contracts/copilot-response.schema.json` |
 
 The other endpoints in `contracts/api.md` are not built.
 
@@ -84,18 +90,19 @@ Request:
 
 | `area_id` | Source | Upgrades |
 |---|---|---|
-| `synthetic_corridor_01` | `backend/app/corridor.py` | 2, with invented costs |
+| `koramangala_80ft_synthetic` (default) | `geospatial/` | 10, illustrative costs |
+| `synthetic_corridor_01` | `backend/app/corridor.py` | 2, invented costs |
 | `engine_fixture_base` | `simulation-engine/tests/network_fixture.py` | none |
 | `engine_fixture_blocked_outlet` | same | none |
 | `engine_fixture_power_failure` | same | none |
 
 ## Known limitations
 
-- **No heat.** The engine now has a heat model, but the API and frontend are not connected to it yet.
-- **No geospatial loader.** No loader or interface for one exists. `backend/app/datasets.py` is where it would plug in.
-- **No map.** The view is a schematic; there are no coordinates.
-- **No real data.** Every dataset is synthetic.
-- **Automatic upgrade selection** uses `simulation-engine/src/adaptation_sim.py`: least service loss, then lowest cost. It ignores blocked roads and overflow that cost no facility.
-- An upgraded drain has unlimited capacity in the engine, so upgrades look optimistic and can move the overflow downstream.
+- **No real data.** Every dataset is synthetic; only the road name is real. The map is a plan view of invented coordinates.
+- **Not validated.** No comparison with observed flooding. Road blocking is a proxy rule, not depth or extent.
+- **Automatic upgrade selection** minimises service loss, then cost. It ignores blocked roads and overflow that cost no facility.
+- An upgraded drain has unlimited capacity, so upgrades look optimistic and can raise overflow downstream.
 - A drain can report overflow while its state is `normal`.
+- Fallen trees are not cleared by any upgrade, so in some storms no affordable upgrade helps.
+- The copilot endpoint has no authentication or rate limit. Do not expose the backend with a key set.
 - Nothing is stored: there is no run history.

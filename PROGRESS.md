@@ -3,7 +3,7 @@
 Branch: `feat/finalize-integration` (not to be merged into `main` without the integration owner).
 
 ## Next step
-Phase 6, task 25: docs/team-roles.md ownership paths, then STATUS.md, setup script, DEMO.md, CI.
+Task 30: rebuild the graphify graph as a separate commit, then the final test run.
 
 ## Checklist
 - [x] 1. Baseline test run; skipped engine tests reviewed
@@ -70,7 +70,7 @@ Phase 6, task 25: docs/team-roles.md ownership paths, then STATUS.md, setup scri
 ## Latest test results
 | Suite | Result |
 |---|---|
-| Backend | 124 passed |
+| Backend | 125 passed |
 | Engine + geospatial | 344 passed, 0 skipped |
 | Frontend | 20 passed, build OK |
 | Browser end-to-end (live backend) | 2 passed |
