@@ -508,6 +508,7 @@ def power_states(
     network: Network,
     failed_power: Sequence[str] = (),
     upgrades: Sequence[str] = (),
+    capacity_overrides: Optional[Dict[str, float]] = None,
 ) -> Dict[str, str]:
     """State per power node.
 
@@ -515,10 +516,15 @@ def power_states(
     capacity, or when it is carrying nothing useful at all -- an idle
     substation is reported as failed rather than silently healthy.  A
     substation whose upgrade is in ``upgrades`` is always normal.
+
+    ``capacity_overrides`` replaces a node's effective capacity for this
+    classification only (for example the reduced capacity a substation has
+    under heat stress); it never mutates the graph.
     """
     graph = network.graph
     upgrade_set = set(upgrades)
     failed = set(failed_power)
+    overrides = dict(capacity_overrides or {})
     states: Dict[str, str] = {}
     if graph is None:
         return states
@@ -533,7 +539,7 @@ def power_states(
         if node in failed:
             states[node] = STATE_FAILED
             continue
-        capacity = data.get("capacity_mw")
+        capacity = overrides.get(node, data.get("capacity_mw"))
         load = data.get("load_mw", data.get("demand_mw"))
         if capacity is not None and float(capacity) <= 0.0:
             states[node] = STATE_FAILED

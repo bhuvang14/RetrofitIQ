@@ -15,7 +15,7 @@ Units used throughout the simulation:
 
 from __future__ import annotations
 
-from typing import Dict
+from typing import Dict, Optional
 
 # ---------------------------------------------------------------------------
 # Hydrology
@@ -133,6 +133,117 @@ PUMP_NODE_TYPE = "pump"
 # assumed: capacity multiplier applied to a drain node carrying a pump that is
 # still powered.
 PUMPED_DRAIN_CAPACITY_FACTOR = 1.50
+
+# ---------------------------------------------------------------------------
+# Heat hazard (ambient temperature)
+# ---------------------------------------------------------------------------
+
+# Every constant in this block is a USER_ASSUMPTION: a placeholder chosen for
+# the demo network.  None of them are calibrated against measured equipment
+# data, standards or field observations, and none should be read as a
+# scientific or engineering recommendation.
+#
+# Units: temperature -> degrees Celsius (degC), capacity -> the asset's own
+# unit (MW for power nodes), ratios -> dimensionless.
+
+# USER_ASSUMPTION: ambient temperature at or above which heat-sensitive
+# infrastructure is "stressed" but still operating.
+HEAT_STRESS_TEMPERATURE_C = 35.0
+
+# USER_ASSUMPTION: ambient temperature at or above which heat-sensitive
+# infrastructure fails outright.
+HEAT_FAILURE_TEMPERATURE_C = 45.0
+
+# USER_ASSUMPTION: fraction of nominal capacity still available at the stress
+# temperature.  Capacity falls linearly from 1.0 at or below the stress
+# temperature to this value at the failure temperature, then to
+# HEAT_FAILURE_CAPACITY_FACTOR at and above it.
+HEAT_STRESS_CAPACITY_FACTOR = 0.80
+
+# USER_ASSUMPTION: fraction of nominal capacity still available at or above the
+# failure temperature.
+HEAT_FAILURE_CAPACITY_FACTOR = 0.00
+
+# USER_ASSUMPTION: node attribute marking an asset as heat-sensitive.  Only
+# nodes carrying this attribute as True are classified by the heat rule, so
+# unrelated asset types are never touched.
+HEAT_SENSITIVE_ATTRIBUTE = "heat_sensitive"
+
+# USER_ASSUMPTION: node / edge attribute naming the ambient temperature an
+# asset is exposed to, overriding the hazard's ambient temperature for that
+# asset alone (e.g. a shaded or exposed installation).
+HEAT_EXPOSURE_ATTRIBUTE = "heat_exposure_c"
+
+
+def validate_heat_config(
+    stress_c: Optional[float] = None,
+    failure_c: Optional[float] = None,
+    stress_factor: Optional[float] = None,
+    failure_factor: Optional[float] = None,
+) -> None:
+    """Check the heat constants are internally consistent, else raise.
+
+    The heat rule assumes a capacity schedule that never *increases* with
+    temperature.  Two invariants make that true, and neither is enforced by the
+    constants themselves, so a mis-typed placeholder would silently invert the
+    physics instead of failing loudly:
+
+    * ``stress_c < failure_c`` -- a stress threshold above the failure
+      threshold would make the ramp run backwards and the failure step land
+      below the stress band;
+    * ``failure_factor <= stress_factor`` -- an inverted pair makes capacity
+      *rise* again at the failure temperature, so a hotter day would report
+      more available capacity than a cooler one.
+
+    Both factors are additionally required to lie in ``[0, 1]`` so the derating
+    can never amplify capacity before the runtime clamp applies.
+
+    Every argument defaults to ``None`` and is resolved against the module
+    constants *at call time*, so this function always inspects the values
+    currently configured rather than a snapshot taken when it was defined.
+
+    Raises ``ValueError`` on the first violated invariant.  Never called at
+    import time: the module stays importable so a caller can inspect and report
+    a bad configuration rather than being unable to import the package at all.
+    """
+    if stress_c is None:
+        stress_c = HEAT_STRESS_TEMPERATURE_C
+    if failure_c is None:
+        failure_c = HEAT_FAILURE_TEMPERATURE_C
+    if stress_factor is None:
+        stress_factor = HEAT_STRESS_CAPACITY_FACTOR
+    if failure_factor is None:
+        failure_factor = HEAT_FAILURE_CAPACITY_FACTOR
+
+    if not (stress_c < failure_c):
+        raise ValueError(
+            "HEAT_STRESS_TEMPERATURE_C must be strictly below "
+            f"HEAT_FAILURE_TEMPERATURE_C (got {stress_c!r} and {failure_c!r})"
+        )
+    if not (failure_factor <= stress_factor):
+        raise ValueError(
+            "HEAT_FAILURE_CAPACITY_FACTOR must not exceed "
+            "HEAT_STRESS_CAPACITY_FACTOR, otherwise capacity rises with "
+            f"temperature (got {failure_factor!r} and {stress_factor!r})"
+        )
+    for label, factor in (
+        ("HEAT_STRESS_CAPACITY_FACTOR", stress_factor),
+        ("HEAT_FAILURE_CAPACITY_FACTOR", failure_factor),
+    ):
+        if not (0.0 <= factor <= 1.0):
+            raise ValueError(f"{label} must lie in [0.0, 1.0], got {factor!r}")
+
+
+def assert_heat_config() -> None:
+    """Validate the heat constants **as they are currently configured**.
+
+    Separate from :func:`validate_heat_config` so tests can probe arbitrary
+    constants without touching the live module state.
+    """
+    validate_heat_config()
+
+
+assert_heat_config()
 
 # ---------------------------------------------------------------------------
 # Cascade scoring
