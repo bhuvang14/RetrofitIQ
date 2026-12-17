@@ -25,6 +25,8 @@ case "${1:-}" in
     (cd frontend && npm run e2e)
     ;;
   run)
+    # local settings such as the copilot key; .env is ignored by git
+    if [ -f .env ]; then set -a; . ./.env; set +a; fi
     "$PY" -m uvicorn app.main:app --app-dir backend --port 8000 &
     backend=$!
     trap 'kill "$backend" 2>/dev/null || true' EXIT INT TERM

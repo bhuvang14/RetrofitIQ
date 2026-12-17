@@ -26,11 +26,12 @@ Open http://localhost:5173.
 
 ## Environment variables
 
-None are required.
+None are required. `scripts/dev.sh run` reads them from a `.env` file at the repository root if there is one.
 
 | Variable | Used by | Default | Purpose |
 |---|---|---|---|
 | `ANTHROPIC_API_KEY` | backend | unset | Enables the copilot |
+| `ANTHROPIC_BASE_URL` | backend | Anthropic | Another Anthropic-compatible provider, such as DeepSeek (not yet tried with a working key) |
 | `RETROFITIQ_COPILOT_MODEL` | backend | `claude-opus-5-5` | Copilot model |
 | `BACKEND_URL` | Vite dev server | `http://127.0.0.1:8000` | Where `/api` is proxied |
 | `VITE_USE_MOCK` | frontend | unset | `true` shows a saved example, for UI work only |
