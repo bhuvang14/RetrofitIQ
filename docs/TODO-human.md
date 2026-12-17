@@ -8,7 +8,6 @@
 | Integration owner | Approve contracts 1.1 to 1.8 and the `upgrade_ids` field (1.9 was approved on 2026-12-17) | `contracts/api.md` |
 | Integration owner | Approve or reject ADR-009 to ADR-016 (still "Proposed") | `docs/decisions.md` |
 | Team | Choose a licence (MIT or Apache-2.0 were suggested) and add `LICENSE`; none means others may not reuse the code | repository root |
-| Reviewer | Review and merge the final pull request | GitHub |
 
 ## Needs credentials or accounts
 

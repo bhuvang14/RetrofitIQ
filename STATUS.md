@@ -6,9 +6,9 @@
 
 ## Current state (2026-12-17)
 
-A screening-level prototype. `main` holds pull requests up to #12. The branch `chore/final-completion` adds the Bengaluru 3D view, knock-on to neighbouring areas and the completion checks; it is **not merged** until its pull request is reviewed. Detail: `PROGRESS.md`; demo: `docs/DEMO.md`.
+A screening-level prototype. `main` holds pull requests up to #13, which added the Bengaluru 3D view, knock-on to neighbouring areas and the completion checks. Detail: `PROGRESS.md`; demo: `docs/DEMO.md`.
 
-Built (items marked † are on `chore/final-completion`):
+Built (items marked † came in pull request #13):
 
 - [x] Deterministic engine: rainfall, drainage, road proxy, facility access, heat, wind rules, air-quality indicators, adaptation optimiser (exhaustive to 12 upgrades, greedy above).
 - [x] 80 Feet Road corridor with mapped locations, assumed engineering values and per-value provenance.
@@ -35,7 +35,7 @@ Not done:
 - [ ] Rehearsal by a person on the demo laptop and projector.
 - [ ] Everything else that needs a person: `docs/TODO-human.md`.
 
-## Test results (17 December 2026, `chore/final-completion`)
+## Test results (17 December 2026)
 
 | Suite | Result |
 |---|---|

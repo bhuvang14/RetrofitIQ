@@ -1,8 +1,8 @@
 # RetrofitIQ — progress
 
-## Current: final completion pass (branch `chore/final-completion`, not merged)
+## Current: final completion pass (merged in pull request #13)
 
-Next step: review its pull request, then the human follow-ups in `docs/TODO-human.md`.
+Next step: the human follow-ups in `docs/TODO-human.md`.
 
 - [x] Bengaluru 3D view, city areas and knock-on to neighbouring areas
 - [x] Report screen loaded on demand; unused three.js dependency removed
