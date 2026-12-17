@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { simulate, USE_MOCK } from '../api/simulate'
-import { costRange, money } from '../format'
+import { costRange, money, number } from '../format'
 import type { SimulateResponse } from '../types'
 import CategoryTag from './CategoryTag'
 
@@ -96,9 +96,9 @@ export default function AdaptationOverview({ result, busy, onUpgrades, onEquity 
       </div>
       <div>
         <div className="figures">
-          <div><span>Loss today</span><strong>{loss.baseline}</strong></div>
-          <div><span>With upgrades</span><strong>{loss.after}</strong></div>
-          <div><span>Loss avoided</span><strong className="good">{loss.baseline - loss.after}</strong></div>
+          <div><span>Loss today</span><strong>{number(loss.baseline)}</strong></div>
+          <div><span>With upgrades</span><strong>{number(loss.after)}</strong></div>
+          <div><span>Loss avoided</span><strong className="good">{number(loss.baseline - loss.after)}</strong></div>
         </div>
         <div className="card chart">
           <h2>Service loss as the rain gets heavier</h2>

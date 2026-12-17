@@ -55,6 +55,9 @@ def dependencies(context, network) -> list:
             add(name, drain.downstream, "drain_flow", "water passed downstream",
                 "adds inflow to the next drain", "Flow direction is assumed, not surveyed.", ASSUMED)
     for road, drain in network.road_drain_links.items():
+        # the engine also files a facility's own drain link here, the wrong way round
+        if graph.nodes[road].get("layer") != config.LAYER_ROAD:
+            continue
         add(drain, road, "road_drain", f"overflow of at least {limit['road_overflow_m3']:g} m3",
             "road blocked (proxy)", "Road blocking is a proxy rule, not a flood depth.", ASSUMED)
     for power, dependents in network.pump_power_links.items():
@@ -124,7 +127,8 @@ def _route(context, network, blocked):
     """Illustrative path from the corridor entry to the hospital over open roads."""
     graph = context.graph
     hospital = next((n for n, d in graph.nodes(data=True) if d.get("service_type") == "hospital"), None)
-    entry = network.entry_node
+    # a dataset that marks no entry road is entered where the engine enters it
+    entry = network.entry_node or cascade_engine._default_entry(graph)
     if hospital is None or entry is None:
         return None
     roads = nx.Graph((a, b) for a, b, d in graph.edges(data=True) if not d.get("link"))

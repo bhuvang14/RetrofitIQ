@@ -77,6 +77,23 @@ city.sqlite -> city_store.extract (one catchment, or what drains into a reach)
 
 What does not depend on the storm (the graph, the access paths and the choke-point ranking) is cached for the last eight scopes. Finished runs go to a second SQLite file that refuses updates and deletes (`RETROFITIQ_RUNS_DB`, default `data/local-only/runs.sqlite`). The map reads vector tiles from one static PMTiles file.
 
+## Response times
+
+Measured on one Windows laptop on 17 December 2026 with the FastAPI test client (no network), one sample each.
+
+| Request | Time |
+| --- | --- |
+| Simulate the corridor, 30 mm (first / again) | 0.45 s / 0.37 s |
+| Sensitivity, corridor | 0.25 s |
+| Build a city area / its 3D scene (first) | 0.17 s / 0.11 s |
+| Simulate / sensitivity for a city area | 0.79 s / 0.53 s |
+| Knock-on to neighbours, 60 mm | 0.40 s |
+| City catchment c001 run (first / scope cached) | 1.64 s / 0.11 s |
+| City catchment list | 0.01 s |
+| Optimiser: corridor 9 upgrades / city area 10 upgrades, exhaustive | 0.06 s / 0.11 s |
+
+Frontend build (minified, gzip in brackets): the first load is 288 kB (89 kB), the report chunk 222 kB (68 kB), and the map drawing library 1,118 kB (310 kB) plus its 525 kB worker, loaded only when a map opens. Before splitting the report out, the first load was 510 kB (157 kB).
+
 ## Adding a ward
 
 The engine, optimiser, API contracts and most of the interface work from a layered graph and a dataset record, so a new ward should need no contract change. The ingest script is not yet general: it is written for this one corridor.
@@ -84,7 +101,7 @@ The engine, optimiser, API contracts and most of the interface work from a layer
 1. **Ingest.** Copy or parameterise `geospatial/build_corridor.py`. These are hard-coded to 80 Feet Road today: the bounding box, facility names, drain IDs and drain-layer files, the "80 Feet Road" entry rule, output file names, the wind-exposed assets, the nature-based measure sites, and hydraulic values copied position by position from the synthetic corridor (so it handles at most that many drains). Facility types are limited to hospital, clinic and school.
 2. **Provenance check.** Load the result with `loader.load_corridor` and `loader.load_upgrades`. Loading fails if a node or edge value has no provenance class, an edge points at a missing node, or an upgrade lacks an ordered low/base/high cost with a source note. The check confirms that every value is labelled, not that the label is true: a person has to verify that `REAL_SOURCE_GEOMETRY` values come from the cited source.
 3. **Register.** Add a `Dataset` entry in `backend/app/datasets.py` with its own version string, limitations and notes, and add the source files and checksums to `simulation-engine/data/manifest.json` (the script currently overwrites that file, so merge by hand).
-4. **Pictures.** The 2D maps draw from the assets' coordinates. The 3D view does not: `geospatial/build_scene.py` writes a single scene file, and the interface shows 3D only for `koramangala_80ft_real`.
+4. **Pictures.** The 2D maps and the 3D view draw from the assets' coordinates. Building outlines and streets for areas opened from the City map come from `geospatial/city/shapes.sqlite` (`geospatial/build_shapes.py`).
 5. **Check.** Run the test suites and record the new dataset's results by hand before showing them.
 
 A large ward also meets the optimiser limit below, and a much larger network has not been performance tested.

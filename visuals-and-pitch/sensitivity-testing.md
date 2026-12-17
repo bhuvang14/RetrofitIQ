@@ -1,5 +1,7 @@
 # Sensitivity testing notes
 
+> These notes cover the optimiser unit tests on a test fixture. The app's sensitivity check on real datasets is the "Run sensitivity check" button on the Impact report screen.
+
 Tests in `simulation-engine/tests/test_optimiser.py` cover:
 
 - Budgets from 0 to 100: no plan exceeds the budget, and `clear_d3` is chosen

@@ -101,6 +101,16 @@ class CopilotRequest(_Strict):
     scenario: SimulateRequest
 
 
+class SpreadRequest(_Strict):
+    """Mirrors contracts/area-spread-request.schema.json."""
+
+    rain_depth_mm: float = Field(ge=0, le=500)
+    duration_hours: float = Field(default=1.0, gt=0, le=24)
+    road_overflow_m3: Optional[float] = Field(default=None, ge=0, le=100000)
+    #: substations of the area that the scenario has already failed
+    failed_power: List[str] = Field(default_factory=list, max_length=20)
+
+
 class CitySimulateRequest(_Strict):
     """Mirrors contracts/city-simulate-request.schema.json."""
 

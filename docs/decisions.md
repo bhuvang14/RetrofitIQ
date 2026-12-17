@@ -58,6 +58,8 @@ Record material decisions here. Do not silently change them. A proposed change s
 **Affected:** backend `guard.py`, `main.py`, `copilot.py`; copilot screen; `contracts/api.md`, `copilot-response.schema.json`. **Tests:** `backend/tests/test_guard.py`, the copilot access-code tests.  
 **Limits:** counts are kept in memory per process; a shared token is not user authentication.
 
+**In short:** the one endpoint that spends money gets a per-caller rate limit, an optional shared access code and an output cap. **If rejected:** remove those and the access-code field; a deployed copilot with a key would then be open to anyone, so it should stay switched off in public.
+
 ## ADR-010 - Upgrade costs carry a range and a basis (contract 1.3)
 
 Status: Proposed (needs the integration owner's approval).
@@ -68,6 +70,8 @@ The placeholder costs were about ten times below published Bengaluru drain figur
 - API options keep `cost_inr` (the base) and add `cost_low_inr`, `cost_high_inr`, `cost_basis`. The result adds `intervention.cost_scenarios`; `schema_version` is 1.2.0.
 - The optimiser runs on base costs and is re-run at the low and high estimates to show whether the plan changes.
 - The real dataset's default budget is Rs 5 crore and its version is `koramangala-80ft-real-0.2`.
+
+**In short:** drain costs come from published city-wide figures with a low and high, and the plan is re-checked at both. **If rejected:** costs revert to another basis (the earlier placeholders were about ten times too low), and the cost range, `cost_scenarios` and contract 1.3 fields go; every spend and plan figure in the demo changes.
 
 ## ADR-011 - Nature-based measures (contract 1.4)
 
@@ -80,6 +84,8 @@ A bioswale, permeable paving and a retention buffer are upgrades that act on one
 - API options add `category`, `measure_type`, `effect_note`; the result adds `intervention.portfolios` and `intervention.effect_scenarios`; `schema_version` is 1.3.0; dataset version `koramangala-80ft-real-0.3`.
 - Effects and costs are assumptions with ranges. At base values no nature-only plan restores a service on this corridor.
 
+**In short:** a bioswale, permeable paving and a retention buffer are added as upgrades with assumed effects and costs. **If rejected:** they and the portfolio and effect comparisons are removed; only grey upgrades remain, and the problem statement's nature-based option is no longer shown.
+
 ## ADR-012 - Equity weighting (contract 1.5)
 
 Status: Proposed (needs the integration owner's approval).
@@ -88,11 +94,15 @@ Status: Proposed (needs the integration owner's approval).
 
 People figures are assumptions. On the real corridor the weighting changes the loss figures but not the best plan in the three demo scenarios.
 
+**In short:** an optional switch weights each facility by the assumed number of people relying on it. **If rejected:** the switch, people figures and `people_affected` go; plans in the three demo scenarios do not change.
+
 ## ADR-013 - Greedy search above 12 upgrades (contract 1.6)
 
 Status: Proposed (needs the integration owner's approval).
 
 No new dependency. Exact search up to 12 candidates, greedy benefit-per-rupee above; see `architecture.md`. The result adds `intervention.optimiser_method` (`ADAPTATION_SIM_EXHAUSTIVE` or `ADAPTATION_SIM_GREEDY`), and `selection_method` takes the same values for automatic choices; `schema_version` is 1.5.0.
+
+**In short:** above 12 candidate upgrades a greedy search replaces trying every combination, and the result says which ran. **If rejected:** larger catalogues need another method or a cap on candidates; catalogues of 12 or fewer are unaffected.
 
 ## ADR-014 - Valley network (Phase 1 of scaling)
 
@@ -117,4 +127,25 @@ Status: Proposed (needs the integration owner's approval).
 - **Runs** are stored in SQLite; triggers forbid update and delete. The run ID hashes dataset version, model version and request. No more than 2,000 runs are kept; later ones are computed but not stored.
 - **Provenance.** A ledger table counts input values by class for each catchment, and results carry `provenance_summary`.
 - **Map.** The City screen uses MapLibre GL with PMTiles (`frontend/public/tiles/city.pmtiles`), read by byte range. The corridor screens keep their Leaflet map.
+- **City buildings.** The City screen extrudes building footprints from OpenFreeMap vector tiles (no key), from zoom 13. Viewing only: no result depends on them, and many heights are placeholders.
 - **Contract 1.7** is additive: `provenance_summary` on simulate results and four city endpoints.
+
+## ADR-016 - Areas and 3D views from the city map (contract 1.8)
+
+Status: Proposed (needs the integration owner's approval).
+
+- **Area.** A chosen drain, up to 10 reaches upstream of it (downstream too if it has fewer than 6), up to 8 facilities and one route to each. Built on request from the city store; the id names the drain, so nothing is registered or stored.
+- **Simplifications.** Water from reaches left out is added to the catchment of the reach it would enter. Road points between junctions that share a drain are merged. Both are stated in the area's limitations.
+- **Upgrades** are generated by rule: up to 6 drains (those beside a road and overflowing first) at the corridor's published rate, up to 2 substations, and the corridor's 3 assumed nature-based measures. At most 11, so every plan is still tried.
+- **3D.** Building outlines and streets within about 200 m of a drain are committed in map cells (`geospatial/city/shapes.sqlite`, 9 MB). A scene is cut from the cells around the area, with at most 3,000 buildings.
+- The corridor keeps its own checked dataset and scene.
+
+
+## ADR-017 - Bengaluru 3D view and knock-on to neighbouring areas (contract 1.9)
+
+Status: Approved by the user, acting for the integration owner, on 2026-12-17.
+
+- **3D view.** The dashboard's 3D picture is a MapLibre map of Bengaluru in place of the three.js corridor model. Buildings come from OpenFreeMap; asset states, exposed buildings and volumes come from the backend as before. Clicking any mapped drain opens that neighbourhood.
+- **Knock-on.** The catchment is run with the same storm twice, with and without water from the chosen area's drains; substations the area's run has failed are failed in the first. The difference outside the area is reported. No engine change.
+- **Why not rain on one area only.** Tested on 80 areas, that never overflowed a neighbouring drain, because downstream drains are sized for their whole upstream area.
+- **Limits.** No backwater, no exchange between separate drain networks, upgrades are not applied to the knock-on run.

@@ -11,7 +11,7 @@ const SHOWN = 15
 const message = (error: unknown) => (error instanceof SimulateError ? error.message : 'Something went wrong.')
 
 /** The whole drain network on a map, simulated one catchment at a time. */
-export default function City() {
+export default function City({ onOpen }: { onOpen?: (areaId: string) => Promise<void> }) {
   const [catalogue, setCatalogue] = useState<CityCatalogue | null>(null)
   const [id, setId] = useState('c001')
   const [rain, setRain] = useState('30')
@@ -47,6 +47,17 @@ export default function City() {
     }
   }
 
+  const open = async () => {
+    setBusy(true)
+    setError(null)
+    try {
+      await onOpen!(`area_${upstream}`)
+    } catch (e) {
+      setError(message(e))
+      setBusy(false)
+    }
+  }
+
   const catchment = catalogue?.catchments.find((c) => c.catchment_id === id)
   const summary = result?.summary
   const rainOk = rain.trim() !== '' && Number(rain) >= 0 && Number(rain) <= 500
@@ -55,7 +66,7 @@ export default function City() {
     <>
       <div className="page-head">
         <h1>The city's drains, one catchment at a time</h1>
-        <p>Pick a catchment, set the rain and run it. Click a drain on the map to simulate only what flows into it.</p>
+        <p>Pick a catchment, set the rain and run it. Click a drain on the map to simulate only what flows into it, or to open its neighbourhood in the dashboard with a 3D view.</p>
       </div>
       <p className="notice warning">
         Screening only. Catchments are derived from connected drain lines, and capacities and flow direction are
@@ -66,7 +77,7 @@ export default function City() {
       {error && (
         <div className="notice warning" role="alert">
           <p>{error}</p>
-          <button type="button" onClick={() => (catalogue ? void run() : load())}>Try again</button>
+          <button type="button" onClick={() => (catalogue ? void run() : load())}>{catalogue ? 'Run the catchment' : 'Try again'}</button>
         </div>
       )}
       {catalogue && catchment && (
@@ -82,11 +93,15 @@ export default function City() {
             </label>
             <button type="submit" className="primary-cta" disabled={busy || !rainOk}>{busy ? 'Running…' : 'Run catchment'}</button>
             {upstream && <button type="button" disabled={busy} onClick={() => select(id)}>Only what flows into {upstream} ✕</button>}
+            {onOpen && <button type="button" className="primary-cta" disabled={busy || !upstream} onClick={() => void open()}>Open in dashboard (3D)</button>}
+            {onOpen && !upstream && <p className="hint">To see one neighbourhood in 3D, click a drain on the map first.</p>}
           </form>
           <p className="hint">
             {number(catchment.drains)} drain reaches, {number(catchment.roads)} road points and {number(catchment.facilities)} facilities.
             Its {number(catchment.tertiary_km)} km of tertiary drains are shown when zoomed in but not simulated.
           </p>
+
+          <p className="hint">Zoom in to see buildings in 3D anywhere in the city. Right-drag to tilt and turn. Many building heights are placeholders, not measured.</p>
 
           {CAN_DRAW_MAP ? (
             <Safe3D>

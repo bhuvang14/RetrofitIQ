@@ -356,7 +356,28 @@ def _koramangala_real() -> Dataset:
     )
 
 
-DATASETS: Dict[str, Dataset] = {
+class _Datasets(dict):
+    """The registered datasets, plus neighbourhoods built on demand (``area_<drain id>``).
+
+    Iterating lists only the registered ones.
+    """
+
+    def __missing__(self, area_id: str) -> Dataset:
+        from . import areas  # here: areas builds on this module
+
+        return areas.dataset(area_id)
+
+    def __contains__(self, area_id) -> bool:
+        if super().__contains__(area_id):
+            return True
+        try:
+            self[area_id]
+        except (KeyError, TypeError):
+            return False
+        return True
+
+
+DATASETS: Dict[str, Dataset] = _Datasets({
     dataset.area_id: dataset
     for dataset in (
         _koramangala_real(),
@@ -376,4 +397,4 @@ DATASETS: Dict[str, Dataset] = {
         _fixture("engine_fixture_power_failure", "Engine test network: power failure",
                  "Test variant whose substation has no capacity.", _fixtures.graph_with_power_failure),
     )
-}
+})

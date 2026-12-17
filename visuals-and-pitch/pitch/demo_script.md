@@ -1,75 +1,33 @@
-# Demo script: RetrofitIQ
+# Spoken demo script: RetrofitIQ (about 5 minutes)
 
-Target length: 5 minutes. Use the test network from
-`simulation-engine/tests/network_fixture.py` until real data arrives.
-All costs are illustrative test values, not real prices.
+The short spoken version of `docs/DEMO.md`. All figures are **modelled**, from mapped locations and **assumed** engineering values, at a budget of INR 5 crore. Cost figures are screening estimates.
 
-## 1. Opening (30 seconds)
+## 1. Opening (30 s) — Home
 
-"This is RetrofitIQ. It shows which roads and services a storm will cut off,
-and which upgrades give the most protection for a fixed budget."
+"RetrofitIQ shows what a storm does to a neighbourhood's drains, roads, power and services, and which upgrade to pay for first. This is 80 Feet Road, Koramangala. Street and building positions are mapped; capacities, links and costs are our assumptions. It has not been validated."
 
-## 2. The network (45 seconds)
+## 2. The storm (75 s) — Dashboard
 
-Show the layered network from the fixture:
+Press **Start guided demo**: the storm, the cascade one step at a time, then the fix. In the 3D view press **▶ Play** to show the four steps.
 
-- Drains D1, D2 and D3 form a chain. Water flows D1 -> D2 -> D3.
-- Road R1 is the entry. R2 leads to R3 (clinic) and R4 (hospital).
-- Power substation P1 feeds the pump at D1 and both facilities.
-- The hospital has priority 10. The clinic has priority 8.
+## 3. Numbers (60 s) — Scenario simulator, preset "Heavy rain", then Adaptation
 
-State the storm: 25 mm of rain in one hour.
+"In a 30 mm, one-hour storm, modelled service loss is 14 priority points, two facilities lose service and four road segments are disrupted. We try every affordable combination of nine upgrades. The best enlarges one drain, D6, for about INR 2.35 crore: loss 14 to 8, facilities lost 2 to 1, road segments 4 to 2. Spending INR 4.9 crore on the highest direct risks first only reaches 12; cheapest first spends 4.33 crore and stays at 14."
 
-## 3. The cascade (60 seconds)
+"If costs are at the low estimate, the best plan changes to drains D2, D3 and D4, INR 1.92 crore, loss 6. At the high estimate it does not change."
 
-Run the four steps and show each result:
+## 4. Nature-based and equity (45 s) — Adaptation
 
-1. **Baseline:** no storm effect. Service loss is 0.
-2. **Direct stress:** D1 is overloaded and spills 17 m3. R1 stays open,
-   because the road threshold is 30 m3.
-3. **Cascade:** no road is blocked in the healthy network. With the
-   `graph_with_empty_roads` variant, D3 spills onto R3 and closes it.
-4. **Service impact:** only the clinic is cut off. Service loss is 8.
+"Nature-based measures alone restore no service at our base assumptions. With strong assumed effects a mixed plan reaches zero, for INR 3.77 crore: that needs a site study."
 
-Show the power-failure variant too: P1 fails, the pump at D1 stops, and
-both facilities lose power. Service loss is 18.
+Tick **Weight by people affected**: "Loss reads 9.6 to 2.7. The plan does not change. The people numbers are assumed."
 
-## 4. Choosing upgrades (90 seconds)
+## 5. Why, and what next door (60 s) — Dependencies, City map
 
-Show three candidate upgrades and a budget of 40:
+On **Dependencies**, name the first choke point (the substation). On **City map**, run a catchment, pick a drain, **Open in dashboard (3D)**, and show **Neighbouring areas**: what this area's water and failed substations do outside it.
 
-| Upgrade    | Cost | Target | Effect on this variant      |
-|------------|------|--------|-----------------------------|
-| clear_d1   | 10   | D1     | none, loss stays 8          |
-| harden_p1  | 20   | P1     | none, loss stays 8          |
-| clear_d3   | 40   | D3     | clinic restored, loss falls to 0 |
+## 6. Close (30 s) — Impact report
 
-Run `compare_strategies` on the empty-roads variant:
+Run the sensitivity check, download the report. "It is a screening tool: it says where to look and survey first. With surveyed drains, feeder records and observed flooding it could be calibrated."
 
-- **All combinations (optimum):** picks `clear_d3`. Cost 40. Loss falls
-  from 8 to 0.
-- **Cheapest first:** picks `clear_d1` then `harden_p1`. Cost 30. Loss stays 8.
-- **Highest direct risk first:** picks `clear_d1` then `harden_p1`. Cost 30.
-  Loss stays 8.
-
-Say: "Before any upgrade, the clinic is cut off and loss is 8. The cheapest
-rules spend 30 on upgrades that do not restore it. The full search spends 40
-on the one upgrade that brings the loss to 0. This is a fixture result, not a
-measured city result."
-
-## 5. Close (30 seconds)
-
-"We test every affordable combination, so the plan is not a guess. The same
-interface takes the corridor graph and upgrade list when they arrive."
-
-## Demo commands
-
-Run from `simulation-engine/`:
-
-```bash
-python -m pytest tests/test_optimiser.py
-```
-
-The tests use the fixture graphs and a 25 mm storm. They check the optimum,
-budget limits, cost changes, tie cases, the two greedy comparisons and input
-validation.
+If anything fails: open `docs/demo/index.html` and say these are recorded results.

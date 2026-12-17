@@ -6,12 +6,12 @@
 .command-top span { font-size: 1.05rem; color: #4e6683; }
 .command-body { display: grid; grid-template-columns: 230px minmax(0, 1fr) 230px; gap: 10px; }
 .command .panel { background: #f4f8ff; border: 1px solid #dbe6f3; border-radius: 10px; padding: 10px 12px; font-size: .85rem; }
-.command h3 { margin: 6px 0 6px; font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; color: #61748f; }
+.command h3 { margin: 6px 0 6px; font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; color: #546781; }
 .command button { padding: 6px 10px; border: 1px solid #bcd0ea; background: #eaf2ff; color: #1746ad; }
 .command button[aria-pressed='true'] { background: #2f6fed; border-color: #2f6fed; color: #fff; }
 .command .stack { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
 .command .switch { display: grid; grid-template-columns: auto 1fr auto; gap: 6px; align-items: center; padding: 4px 0; }
-.command .switch small { color: #61748f; }
+.command .switch small { color: #546781; }
 .command meter { width: 100%; height: 10px; }
 .command-stage { position: relative; }
 .city-view { height: max(480px, calc(100vh - 210px)); border-radius: 10px; overflow: hidden; touch-action: none; }
@@ -35,20 +35,20 @@
 .tally.road { background: #fb923c; }
 .command dl { display: grid; grid-template-columns: 1fr auto; gap: 4px 8px; margin: 0; }
 .command dd { margin: 0; font-weight: 700; text-align: right; }
-.command-note { margin: 8px 4px 0; font-size: .75rem; color: #61748f; }
+.command-note { margin: 8px 4px 0; font-size: .75rem; color: #546781; }
 @media (max-width: 1000px) { .command-body { grid-template-columns: 1fr; } .command-stage { order: -1; } .city-view { height: 60vh; } }
 .command-body { grid-template-columns: 250px minmax(0, 1fr) 260px; }
 .command .panel { height: max(480px, calc(100vh - 210px)); overflow-y: auto; box-sizing: border-box; }
-.command .quiet { color: #61748f; margin: 2px 0; }
+.command .quiet { color: #546781; margin: 2px 0; }
 .count { background: #ffe0e4; color: #9f1239; border-radius: 8px; padding: 1px 7px; margin-left: 4px; }
 .problems { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
 .command .problem { width: 100%; text-align: left; display: flex; flex-direction: column; gap: 2px; border-left: 4px solid #38bdf8; }
-.command .problem span { color: #61748f; font-size: .78rem; }
+.command .problem span { color: #546781; font-size: .78rem; }
 .command .problem.facility, .command .problem.power { border-left-color: #ff3b5c; }
 .command .problem.road { border-left-color: #fb923c; }
 .tiles3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
 .tiles3 div { background: #eaf2ff; border-radius: 8px; padding: 6px 8px; }
-.tiles3 span { display: block; color: #61748f; font-size: .72rem; }
+.tiles3 span { display: block; color: #546781; font-size: .72rem; }
 .advice { margin-top: 10px; padding: 4px 10px 8px; border-radius: 8px; border: 1px solid #22c55e; background: #ecfdf3; }
 .advice p { margin: 2px 0; }
 .map-tally { position: absolute; top: 10px; right: 10px; display: flex; flex-direction: column; gap: 3px; padding: 8px 12px; border-radius: 8px; background: rgba(255,255,255,.94); font-size: .8rem; pointer-events: none; }
@@ -77,7 +77,7 @@
 
   .adapt { display: grid; grid-template-columns: 320px minmax(0, 1fr); gap: 14px; margin-bottom: 14px; }
   .adapt .switch { display: flex; justify-content: space-between; gap: 10px; align-items: center; padding: 8px 0; border-bottom: 1px solid #dbe6f3; font-size: .9rem; }
-  .adapt .switch small { display: block; color: #61748f; }
+  .adapt .switch small { display: block; color: #546781; }
   .adapt input[role='switch'] { appearance: none; width: 40px; height: 22px; border-radius: 11px; background: #bcd0ea; position: relative; cursor: pointer; flex: none; }
   .adapt input[role='switch']::after { content: ''; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: #fff; transition: left .2s; }
   .adapt input[role='switch']:checked { background: #22c55e; }
@@ -85,12 +85,12 @@
   .adapt input[role='switch']:disabled { opacity: .4; }
   .figures { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 12px; }
   .figures div { border-bottom: 3px solid #2563eb; padding-bottom: 6px; }
-  .figures span { display: block; text-transform: uppercase; font-size: .75rem; letter-spacing: .06em; color: #61748f; }
+  .figures span { display: block; text-transform: uppercase; font-size: .75rem; letter-spacing: .06em; color: #546781; }
   .figures strong { font-size: 2.4rem; }
-  .figures .good { color: #22c55e; }
+  .figures .good { color: #15803d; }
   .chart svg { width: 100%; }
   .chart .grid line { stroke: #dbe6f3; }
-  .chart text { fill: #61748f; font-size: 11px; }
+  .chart text { fill: #546781; font-size: 11px; }
   .chart polyline { fill: none; stroke-width: 3; }
   .chart .today { stroke: #38bdf8; }
   .chart .upgraded { stroke: #fb923c; stroke-dasharray: 8 5; }
@@ -115,7 +115,7 @@
   .score.clear { background: #c7d3e3; color: #16233b; }
   .scores ul { list-style: none; padding: 0; font-size: .85rem; }
   .scores li { display: flex; justify-content: space-between; gap: 8px; padding: 6px 0; border-bottom: 1px solid #dbe6f3; }
-  .scores li b { color: #22c55e; }
+  .scores li b { color: #15803d; }
   .scores li.down b { color: #c93848; }
 
   .command button[aria-pressed='true'] { color: #fff; }
@@ -149,8 +149,8 @@
   .page-head { margin: 14px 0 6px; }
   .page-head h1 { margin: 0; font-size: 1.6rem; letter-spacing: -.02em; }
   .page-head p { margin: 2px 0 0; color: #4e6683; font-size: 1rem; }
-  .scenario-line { margin: 0 0 10px; color: #61748f; font-size: .85rem; }
-  .about-data { color: #61748f; font-size: .85rem; }
+  .scenario-line { margin: 0 0 10px; color: #546781; font-size: .85rem; }
+  .about-data { color: #546781; font-size: .85rem; }
   .picker label { flex-direction: row; align-items: center; gap: 8px; }
 
   .next-step { display: flex; justify-content: flex-end; margin: 16px 0 24px; }
@@ -168,7 +168,7 @@
   #root .step:hover { transform: translateY(-3px); border-color: #2563eb; }
   .step-icon { font-size: 1.8rem; }
   .step strong { font-size: 1.1rem; }
-  .step span:last-child { color: #61748f; font-size: .9rem; }
+  .step span:last-child { color: #546781; font-size: .9rem; }
 
   /* no tiny typewriter text anywhere */
   #root main :is(label, .hint, .legend, th, figcaption, .command-note, .tile span, .field-error) { font-family: inherit; letter-spacing: 0; text-transform: none; font-size: .85rem; }
@@ -198,3 +198,36 @@
 #root .city-figures { display: flex; flex-wrap: wrap; gap: 12px; padding: 0; margin: 0 0 12px; list-style: none; }
 #root .city-figures li { background: #fff; border: 1px solid #d8dee4; border-radius: 8px; padding: 10px 14px; min-width: 9rem; }
 #root .city-figures strong { display: block; font-size: 1.5rem; }
+
+/* the 3D view on the city map */
+.command-stage .city-view canvas { display: block; }
+.map-tag { padding: 2px 7px; border-radius: 6px; color: #fff; font-size: .72rem; font-weight: 600; white-space: nowrap; pointer-events: none; }
+.weather { position: absolute; inset: 0; pointer-events: none; border-radius: 10px; }
+.weather.hot { background: rgba(255,140,40,.14); }
+.area-error { position: absolute; left: 10px; right: 10px; bottom: 56px; margin: 0; padding: 6px 10px; border-radius: 8px; background: #fff1f2; color: #9f1239; font-size: .8rem; }
+.knock-on p { margin: 3px 0; }
+.knock-on strong { font-size: 1.2rem; color: #6d28d9; }
+.command-stage .timeline { bottom: 34px; }
+.command-stage .area-error { bottom: 80px; }
+
+/* rain, and one step flowing into the next */
+.storm-sky { position: absolute; inset: 0; pointer-events: none; border-radius: 10px; background: linear-gradient(to bottom, rgba(36,52,82,.55), rgba(62,86,122,.26) 45%, rgba(62,86,122,.12)); }
+.command-stage .rain-canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.map-tag { display: inline-block; animation: tag-in .45s ease-out; }
+@keyframes tag-in { from { opacity: 0; transform: translateY(8px) scale(.85); } }
+.step-caption { position: absolute; left: 50%; bottom: 82px; transform: translateX(-50%); max-width: 80%; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 7px 16px; border-radius: 10px; background: rgba(16,28,52,.86); color: #fff; font-size: .8rem; text-align: center; pointer-events: none; }
+.step-caption strong { font-size: .7rem; letter-spacing: .08em; text-transform: uppercase; color: #9fc0ff; }
+.step-caption span { animation: tag-in .35s ease-out; }
+.command .timeline button { position: relative; overflow: hidden; }
+.command .timeline button::after { content: ''; position: absolute; left: 0; bottom: 0; height: 4px; width: var(--fill, 0%); background: #22c55e; }
+@media (prefers-reduced-motion: reduce) { .map-tag, .step-caption span { animation: none; } }
+
+/* a tick box sits beside its words, not stretched across the form */
+#root main input[type='checkbox'] { width: auto; min-width: 0; flex: none; justify-self: start; }
+.cascade svg { max-height: 360px; }
+.corridor .node rect, .corridor .node circle, .corridor .node polygon { transition: fill .6s, stroke .6s; }
+/* the map credit link must not rely on colour alone */
+#root .maplibregl-ctrl-attrib a { text-decoration: underline; }
+#root .footer { flex-wrap: wrap; gap: 6px 24px; }
+#root .footer .credits { flex-basis: 100%; text-transform: none; letter-spacing: 0; }
+#root .footer a { color: inherit; text-decoration: underline; }

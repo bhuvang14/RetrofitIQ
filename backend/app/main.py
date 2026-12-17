@@ -12,11 +12,13 @@ from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
+from starlette.exceptions import HTTPException
 
-from . import city, copilot, guard
+from . import city, copilot, guard, spread
+from . import areas as areas_service
 from .datasets import DATASETS
 from .engine import MODEL_VERSION
-from .models import CitySimulateRequest, CopilotRequest, SimulateRequest
+from .models import CitySimulateRequest, CopilotRequest, SimulateRequest, SpreadRequest
 from .presets import DEFAULT_REPAIR_HOURS, DEFAULT_THRESHOLDS, PRESETS
 from .sensitivity import run_sensitivity
 from .simulate import ScenarioError, run_simulation
@@ -45,6 +47,13 @@ async def invalid_request(_request: Request, exc: RequestValidationError):
     return _error(422, "INVALID_REQUEST", "The request is not valid.", fields)
 
 
+@app.exception_handler(HTTPException)
+async def http_error(_request: Request, exc: HTTPException):
+    """Unreadable bodies, unknown paths and wrong methods use the same error shape as the rest."""
+    code = {404: "NOT_FOUND", 405: "METHOD_NOT_ALLOWED"}.get(exc.status_code, "INVALID_REQUEST")
+    return _error(exc.status_code, code, str(exc.detail), headers=exc.headers)
+
+
 @app.get("/health")
 def health():
     return {"status": "ok", "model_version": MODEL_VERSION}
@@ -53,24 +62,55 @@ def health():
 @app.get("/api/v1/areas")
 def areas():
     """Shape: contracts/areas-response.schema.json."""
-    return {"areas": [
-        {
-            "area_id": d.area_id,
-            "label": d.label,
-            "description": d.description,
-            "dataset_version": d.version,
-            "provenance": d.provenance,
-            "default_rain_depth_mm": d.default_rain_mm,
-            "default_budget_inr": d.default_budget_inr,
-            "upgrades": [
-                {"upgrade_id": uid, "target_asset_id": target, "label": label,
-                 **d.option_fields(uid, target, cost)}
-                for uid, target, label, cost in d.upgrades
-            ],
-        }
-        for d in DATASETS.values() if d.listed
-    ], "presets": PRESETS,
-        "defaults": {"thresholds": DEFAULT_THRESHOLDS, "repair_hours": DEFAULT_REPAIR_HOURS}}
+    return {"areas": [_area_entry(d) for d in DATASETS.values() if d.listed], "presets": PRESETS,
+            "defaults": {"thresholds": DEFAULT_THRESHOLDS, "repair_hours": DEFAULT_REPAIR_HOURS}}
+
+
+def _area_entry(d):
+    return {
+        "area_id": d.area_id,
+        "label": d.label,
+        "description": d.description,
+        "dataset_version": d.version,
+        "provenance": d.provenance,
+        "default_rain_depth_mm": d.default_rain_mm,
+        "default_budget_inr": d.default_budget_inr,
+        "upgrades": [
+            {"upgrade_id": uid, "target_asset_id": target, "label": label,
+             **d.option_fields(uid, target, cost)}
+            for uid, target, label, cost in d.upgrades
+        ],
+    }
+
+
+@app.get("/api/v1/areas/{area_id}")
+def built_area(area_id: str):
+    """One area, including one built from a drain. Shape: an item of the areas response."""
+    try:
+        return _area_entry(DATASETS[area_id])
+    except KeyError as exc:
+        return _error(404, "NOT_FOUND", str(exc.args[0]), {"area_id": str(exc.args[0])})
+
+
+@app.get("/api/v1/areas/{area_id}/scene")
+def area_scene(area_id: str):
+    """Buildings, streets and drains for the 3D view. Shape: contracts/area-scene.schema.json."""
+    try:
+        return areas_service.scene(area_id)
+    except KeyError as exc:
+        return _error(404, "NOT_FOUND", str(exc.args[0]), {"area_id": str(exc.args[0])})
+
+
+@app.post("/api/v1/areas/{area_id}/spread")
+def area_spread(area_id: str, body: SpreadRequest):
+    """What this area's water and power cuts do to the areas around it."""
+    try:
+        return spread.spread(area_id, body.model_dump(exclude_none=True))
+    except KeyError as exc:
+        return _error(404, "NOT_FOUND", str(exc.args[0]), {"area_id": str(exc.args[0])})
+    except Exception:
+        log.exception("spread run failed")
+        return _error(500, "SIMULATION_FAILED", "The simulation failed. Check the server log.")
 
 
 @app.post("/api/simulate")

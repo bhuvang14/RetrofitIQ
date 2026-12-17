@@ -194,6 +194,7 @@ describe('2 · simulator', () => {
 describe('3 · dependencies', () => {
   it('replays t0 to t3 and shows triggered dependencies and choke points', async () => {
     await open(/Dependencies/)
+    fireEvent.click(within(screen.getByRole('group', { name: 'Replay' })).getByRole('button', { name: /^t0/ }))
     const before = () => screen.getByRole('group', { name: /^Before \(no upgrades\)/ })
     expect(within(before()).getByRole('button', { name: 'Clinic: normal' })).toBeTruthy()
     expect(screen.getByRole('region', { name: 'Cascade events' }).textContent).toContain('Nothing has been triggered')

@@ -129,3 +129,10 @@ python geospatial/build_tiles.py --drains DIR
 ```
 
 `build_city.py` took a little over four minutes on one laptop. See `docs/data-sources.md` for what is assumed.
+
+`area.py` cuts a dashboard-sized neighbourhood around one drain, with its 3D scene. The buildings it draws are rebuilt with:
+
+```bash
+python geospatial/build_shapes.py --osm southern-zone-latest.osm.pbf   # about 8 minutes
+```
+

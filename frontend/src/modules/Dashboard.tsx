@@ -1,3 +1,4 @@
+import { hasScene } from '../scene/useScene'
 import { lazy, Suspense } from 'react'
 import ImpactHero from '../components/ImpactHero'
 import Safe3D, { NO_3D } from '../components/Safe3D'
@@ -27,9 +28,10 @@ interface Props {
   onUpgrades: (ids: string[] | null) => void
   onRain: (mm: number) => void
   onBudget: (inr: number) => void
+  onArea: (areaId: string) => Promise<void>
 }
 
-export default function Dashboard({ result, busy, onScenario, onUpgrades, onRain, onBudget }: Props) {
+export default function Dashboard({ result, busy, onScenario, onUpgrades, onRain, onBudget, onArea }: Props) {
   const name = nameOf(result.network.assets)
   const counts = ['road', 'drain', 'power', 'facility'].map(
     (kind) => [kind, result.network.assets.filter((a) => a.kind === kind).length] as const,
@@ -39,12 +41,12 @@ export default function Dashboard({ result, busy, onScenario, onUpgrades, onRain
   return (
     <>
       <ImpactHero result={result} busy={busy} onRain={onRain} onBudget={onBudget} />
-      {result.request.area_id === 'koramangala_80ft_real' && (
+      {hasScene(result.request.area_id) && (
         <div id="view-3d">
           {CAN_DRAW_3D ? (
             <Safe3D>
               <Suspense fallback={<p className="notice" role="status">Loading the 3D view…</p>}>
-                <City3D result={result} busy={busy} onScenario={onScenario} onUpgrades={onUpgrades} />
+                <City3D result={result} busy={busy} onScenario={onScenario} onUpgrades={onUpgrades} onArea={onArea} />
               </Suspense>
             </Safe3D>
           ) : <p className="notice" role="status">{NO_3D}</p>}

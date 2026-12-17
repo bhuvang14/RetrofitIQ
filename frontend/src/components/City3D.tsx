@@ -1,88 +1,48 @@
-import { useEffect, useRef, useState } from 'react'
-import * as THREE from 'three'
-import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
-import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
-import scene3d from '../scene/koramangala.json'
-import { costRange, money } from '../format'
-import type { Asset, Frame, SimulateResponse } from '../types'
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
+import { getSpread } from '../api/simulate'
+import { useScene, type Scene } from '../scene/useScene'
+import { costRange, money, number } from '../format'
+import type { Asset, Frame, SimulateResponse, SpreadResult } from '../types'
+import AreaMap, { type LonLat, type Shape, type Tag } from './AreaMap'
 import CategoryTag from './CategoryTag'
 import CostCheck from './CostCheck'
+import Rain from './Rain'
 
 type Point = number[] // [metres east, metres south]
 
-const [LAT0, LON0] = scene3d.origin
-const place = (a: Asset): Point => [(a.lon! - LON0) * 108_500, (LAT0 - a.lat!) * 110_900]
+const lonLat = (scene: Scene, [x, z]: Point): LonLat =>
+  [scene.origin[1] + x / 108_500, scene.origin[0] - z / 110_900]
+const at = (a: { lat?: number | null; lon?: number | null }): LonLat => [a.lon!, a.lat!]
+
+/** A polygon standing in for a circle of so many metres. */
+const circle = ([lon, lat]: LonLat, metres: number): LonLat[] => Array.from({ length: 24 }, (_, i) => {
+  const angle = (i / 24) * 2 * Math.PI
+  return [lon + (Math.cos(angle) * metres) / 108_500, lat + (Math.sin(angle) * metres) / 110_900]
+})
 
 const COLOUR = {
-  ground: 0xe9eff7, building: 0xd3ddec, edge: 0x7f96b8, street: 0xb7c5d8, drain: 0x2f7fd8,
-  ok: 0x22c55e, warn: 0xfbbf24, bad: 0xff3b5c, road: 0x64789a, water: 0x38bdf8, power: 0xa78bfa,
+  ok: '#22c55e', warn: '#fbbf24', bad: '#ff3b5c', road: '#64789a', water: '#38bdf8', power: '#a78bfa', spread: '#7c3aed',
 }
-const stateColour = (state: string, normal: number) =>
+const stateColour = (state: string, normal: string) =>
   state === 'normal' ? normal : state === 'stressed' ? COLOUR.warn : COLOUR.bad
-
-const material = (color: number, extra: THREE.MeshStandardMaterialParameters = {}) =>
-  new THREE.MeshStandardMaterial({ color, roughness: 0.85, ...extra })
-
-function extrude(outline: Point[], height: number) {
-  const shape = new THREE.Shape(outline.map(([x, z]) => new THREE.Vector2(x, -z)))
-  return new THREE.ExtrudeGeometry(shape, { depth: height, bevelEnabled: false }).rotateX(-Math.PI / 2)
-}
-
-/** A flat strip along a polyline. */
-function ribbon(points: Point[], width: number, y: number, mat: THREE.Material) {
-  const parts = points.slice(1).map(([x, z], i) => {
-    const [px, pz] = points[i]
-    const length = Math.hypot(x - px, z - pz)
-    return new THREE.BoxGeometry(length + width / 2, 0.6, width)
-      .rotateY(-Math.atan2(z - pz, x - px))
-      .translate((x + px) / 2, y, (z + pz) / 2)
-  })
-  return parts.length ? new THREE.Mesh(mergeGeometries(parts), mat) : new THREE.Group()
-}
-
-function label(text: string, [x, z]: Point, y: number, background: string) {
-  const canvas = document.createElement('canvas')
-  const context = canvas.getContext('2d')!
-  const font = '600 34px system-ui, sans-serif'
-  context.font = font
-  canvas.width = Math.ceil(context.measureText(text).width) + 32
-  canvas.height = 56
-  context.font = font
-  context.fillStyle = background
-  context.roundRect(0, 0, canvas.width, canvas.height, 12)
-  context.fill()
-  context.fillStyle = '#fff'
-  context.textBaseline = 'middle'
-  context.fillText(text, 16, 30)
-  const sprite = new THREE.Sprite(new THREE.SpriteMaterial({
-    map: new THREE.CanvasTexture(canvas), depthTest: false, sizeAttenuation: false,
-  }))
-  sprite.scale.set(canvas.width * 0.00055, canvas.height * 0.00055, 1)
-  sprite.position.set(x, y, z)
-  sprite.renderOrder = 10
-  return sprite
-}
 
 const centre = (outline: Point[]) =>
   outline.reduce((sum, p) => [sum[0] + p[0] / outline.length, sum[1] + p[1] / outline.length], [0, 0])
 
 /** The building that stands for each facility: the mapped one nearest to its point. */
-function facilityBuildings(assets: Asset[]) {
-  const centres = scene3d.buildings.map((b) => centre(b.p))
+function facilityBuildings(scene: Scene, assets: Asset[]) {
+  const centres = scene.buildings.map((b) => lonLat(scene, centre(b.p)))
   return new Map(assets.filter((a) => a.kind === 'facility').map((asset) => {
-    const [x, z] = place(asset)
+    const away = (c: LonLat) => Math.hypot(c[0] - asset.lon!, c[1] - asset.lat!)
     let best = 0
-    centres.forEach((c, i) => {
-      if (Math.hypot(c[0] - x, c[1] - z) < Math.hypot(centres[best][0] - x, centres[best][1] - z)) best = i
-    })
+    centres.forEach((c, i) => { if (away(c) < away(centres[best])) best = i })
     return [asset.asset_id, best]
   }))
 }
 
-export type Building = { p: Point[]; h: number; r?: string[]; d?: string[] }
-export const BUILDINGS = scene3d.buildings as Building[]
-const STAGE_SECONDS = 3.5
-type Update = (progress: number) => void
+export type Building = Scene['buildings'][number]
+const STEP_SECONDS = 3.5 // one step flowing into the next
+const HOLD_SECONDS = 1.2 // a pause to read it
 
 /** Whether a building is near an overflowing drain or a blocked road in this frame. */
 export function exposure(building: Building, frame: Frame, threshold: number): 'water' | 'road' | null {
@@ -90,230 +50,157 @@ export function exposure(building: Building, frame: Frame, threshold: number): '
   if (building.r?.some((id) => (frame.assets[id]?.state ?? 'normal') !== 'normal')) return 'road'
   return null
 }
-const EXPOSED = { water: 0x22d3ee, road: 0xfb923c }
+const EXPOSED = { water: '#22d3ee', road: '#fb923c' }
 
-const between = <T,>(values: T[], progress: number) => {
-  const from = Math.min(Math.floor(progress), values.length - 1)
-  const to = Math.min(from + 1, values.length - 1)
-  return [values[from], values[to], progress - from] as const
-}
+const clamp = (value: number) => Math.max(0, Math.min(1, value))
+const ease = (t: number) => t * t * (3 - 2 * t)
+const mix = (from: string, to: string, t: number) => from === to || t <= 0 ? from : t >= 1 ? to
+  : '#' + [1, 3, 5].map((i) => Math.round(parseInt(from.slice(i, i + 2), 16) * (1 - t) + parseInt(to.slice(i, i + 2), 16) * t)
+    .toString(16).padStart(2, '0')).join('')
+const PLAIN = '#b8c2d1'
+/** causes come before their effects */
+const ORDER: Partial<Record<Asset['kind'], number>> = { drain: 0, power: 1, road: 2, facility: 3 }
 
-/** Fade a material through the colour it has at each stage. */
-function fade(mat: THREE.MeshStandardMaterial, colours: number[]): Update {
-  const stages = colours.map((c) => new THREE.Color(c))
-  return (progress) => {
-    const [a, b, t] = between(stages, progress)
-    mat.color.copy(a).lerp(b, t)
-  }
-}
-
-/** Streets, plus every building, each tinted when the flooding reaches it. */
-function town(skip: Set<number>, frames: Frame[], threshold: number) {
-  const group = new THREE.Group()
-  const ground = new THREE.Mesh(new THREE.PlaneGeometry(1200, 2100), material(COLOUR.ground))
-  ground.rotation.x = -Math.PI / 2
-  ground.receiveShadow = true
-  group.add(ground)
-  const street = material(COLOUR.street)
-  scene3d.streets.forEach((s) => group.add(ribbon(s.p, s.w, 0.3, street)))
-  const water = material(COLOUR.drain)
-  scene3d.drains.forEach((d) => group.add(ribbon(d, 5, 0.8, water)))
-
-  const shown = BUILDINGS.filter((_, i) => !skip.has(i))
-  const blocks = shown.map((b) => extrude(b.p, b.h))
-  const merged = mergeGeometries(blocks)
-  const plain = new THREE.Color(COLOUR.building)
-  const colours = new Float32Array(merged.attributes.position.count * 3)
-  for (let i = 0; i < colours.length; i += 3) plain.toArray(colours, i)
-  merged.setAttribute('color', new THREE.BufferAttribute(colours, 3))
-  let offset = 0
-  const exposed = shown.flatMap((b, i) => {
-    const start = offset
-    offset += blocks[i].attributes.position.count
-    const stages = frames.map((f) => {
-      const kind = exposure(b, f, threshold)
-      return kind ? new THREE.Color(EXPOSED[kind]) : plain
+/** Which assets change between two stages, in the order they are shown, and what to say for each. */
+function changes(assets: Asset[], from: Frame, to: Frame) {
+  const look = (frame: Frame, id: string) =>
+    `${frame.assets[id]?.state ?? 'normal'} ${(frame.assets[id]?.overflow_m3 ?? 0) > 0.5}`
+  return assets
+    .filter((a) => look(from, a.asset_id) !== look(to, a.asset_id))
+    .sort((a, b) => (ORDER[a.kind] ?? 4) - (ORDER[b.kind] ?? 4) || (a.lat ?? 0) - (b.lat ?? 0))
+    .map((a) => {
+      const name = a.label.split(',')[0]
+      const spills = (to.assets[a.asset_id]?.overflow_m3 ?? 0) > 0.5
+      const text = a.kind === 'drain' ? (spills ? `${name} starts to overflow` : `${name} is under strain`)
+        : a.kind === 'road' ? `${name} is blocked`
+          : a.kind === 'facility' ? `${name} loses service` : `${name} is affected`
+      return { id: a.asset_id, text }
     })
-    return stages.some((c) => c !== plain) ? [{ start, end: offset, stages }] : []
-  })
-  const mesh = new THREE.Mesh(merged, material(0xffffff, { vertexColors: true }))
-  mesh.castShadow = mesh.receiveShadow = true
-  group.add(mesh, new THREE.LineSegments(
-    new THREE.EdgesGeometry(merged, 30), new THREE.LineBasicMaterial({ color: COLOUR.edge, transparent: true, opacity: 0.45 })))
-
-  const colour = new THREE.Color()
-  const update: Update = (progress) => {
-    exposed.forEach(({ start, end, stages }) => {
-      const [a, b, t] = between(stages, progress)
-      colour.copy(a).lerp(b, t)
-      for (let i = start; i < end; i++) colour.toArray(colours, i * 3)
-    })
-    merged.attributes.color.needsUpdate = true
-  }
-  return { group, update }
 }
 
-/** Everything else whose colour or size comes from the model's result. */
-function results(result: SimulateResponse, frames: Frame[], facilities: Map<string, number>) {
-  const group = new THREE.Group()
-  const updates: Update[] = []
+/**
+ * The model's state part of the way between two stages, as things to draw on the city map.
+ * The model only has the four stages; the changes between them are played one by one so they
+ * can be followed, not because they happen in that order or at that speed.
+ */
+function picture(scene: Scene, result: SimulateResponse, frames: Frame[], progress: number,
+  threshold: number, facilities: globalThis.Map<string, number>) {
+  const shapes: Shape[] = []
+  const tags: Tag[] = []
   const { assets, links } = result.network
-  const byId = new Map(assets.map((a) => [a.asset_id, a]))
-  const states = (id: string) => frames.map((f) => f.assets[id]?.state ?? 'normal')
-  const paths = scene3d.roadPaths as Record<string, Point[]>
+  const byId = new globalThis.Map(assets.map((a) => [a.asset_id, a]))
+  const step = Math.min(2, Math.floor(progress))
+  const [from, to] = [frames[step], frames[step + 1]]
+  const t = clamp(progress - step)
 
-  const road = (path: Point[], id: string, width: number, y: number) => {
-    const mat = material(COLOUR.road)
-    group.add(ribbon(path, width, y, mat))
-    updates.push(fade(mat, states(id).map((s) => stateColour(s, COLOUR.road))))
-  }
-  links.filter((l) => l.kind === 'road').forEach((l) => {
-    const path = paths[`${l.from}|${l.to}`] ?? [place(byId.get(l.from)!), place(byId.get(l.to)!)]
-    const middle = Math.ceil(path.length / 2)
-    // each half takes the colour of the road point at that end
-    road(path.slice(0, middle), l.from, 11, 1.4)
-    road(path.slice(middle - 1), l.to, 11, 1.4)
-  })
-  links.filter((l) => l.kind === 'access').forEach((l) =>
-    road([place(byId.get(l.from)!), place(byId.get(l.to)!)], l.to, 5, 1.6))
+  const changed = changes(assets, from, to)
+  const starts = new globalThis.Map(changed.map((c, i) => [c.id, (i / changed.length) * 0.7]))
+  /** how far this asset is into its own change: 0 as before, 1 as after */
+  const local = (id: string) => ease(clamp((t - (starts.get(id) ?? 0)) / 0.3))
+  const state = (frame: Frame, id: string) => frame.assets[id]?.state ?? 'normal'
+  const colour = (id: string, normal: string) =>
+    mix(stateColour(state(from, id), normal), stateColour(state(to, id), normal), local(id))
+  const down = (id: string) => state(local(id) > 0.5 ? to : from, id) !== 'normal'
 
-  const reasons = (id: string) => frames.map((f) => f.assets[id]?.reasons ?? [])
-
-  // overhead supply from the substation to each facility, which turns red when it stops
-  links.filter((l) => l.kind === 'power').forEach((l) => {
-    const mat = material(COLOUR.power, { transparent: true, opacity: 0.6 })
-    group.add(ribbon([place(byId.get(l.from)!), place(byId.get(l.to)!)], 2.5, 34, mat))
-    updates.push(fade(mat, states(l.from).map((s) => stateColour(s, COLOUR.power))))
-  })
-
-  // a fallen tree wherever the model says the wind blocked a road
-  assets.filter((a) => a.kind === 'road').forEach((asset) => {
-    const why = reasons(asset.asset_id)
-    if (!why.some((r) => r.some((text) => text.includes('tree')))) return
-    const [x, z] = place(asset)
-    const tree = new THREE.Group()
-    const trunk = new THREE.Mesh(new THREE.CylinderGeometry(2.5, 3.5, 28, 8), material(0x7c4a21))
-    trunk.rotation.z = Math.PI / 2
-    const crown = new THREE.Mesh(new THREE.SphereGeometry(10, 12, 10), material(0x2f7d32))
-    crown.position.x = 18
-    tree.add(trunk, crown)
-    tree.position.set(x, 7, z)
-    group.add(tree)
-    updates.push((progress) => {
-      tree.visible = why[Math.round(progress)].some((text) => text.includes('tree'))
+  const standIns = new Set(facilities.values())
+  scene.buildings.forEach((b, i) => {
+    if (standIns.has(i)) return
+    const before = exposure(b, from, threshold)
+    const after = exposure(b, to, threshold)
+    if (!before && !after) return
+    const cause = [...(b.d ?? []), ...(b.r ?? [])].find((id) => starts.has(id))
+    const t2 = cause ? local(cause) : ease(t)
+    if (!before && t2 <= 0) return
+    shapes.push({
+      kind: 'block', at: b.p.map((p) => lonLat(scene, p)), size: b.h + 1,
+      color: mix(before ? EXPOSED[before] : PLAIN, after ? EXPOSED[after] : PLAIN, t2),
     })
+  })
+
+  links.forEach((l) => {
+    const a = byId.get(l.from)!
+    const b = byId.get(l.to)!
+    if (l.kind === 'road') {
+      const path = scene.roadPaths[`${l.from}|${l.to}`]?.map((p) => lonLat(scene, p)) ?? [at(a), at(b)]
+      const middle = Math.ceil(path.length / 2)
+      // each half takes the colour of the road point at that end
+      for (const [part, id] of [[path.slice(0, middle), l.from], [path.slice(middle - 1), l.to]] as const) {
+        if (part.length > 1) shapes.push({ kind: 'line', at: part, color: colour(id, COLOUR.road), size: 6 })
+      }
+    } else if (l.kind === 'access') {
+      shapes.push({ kind: 'line', at: [at(a), at(b)], color: colour(l.to, COLOUR.road), size: 3 })
+    } else if (l.kind === 'power') {
+      shapes.push({ kind: 'line', at: [at(a), at(b)], color: colour(l.from, COLOUR.power), size: 1.5 })
+    }
   })
 
   assets.forEach((asset) => {
-    const at = place(asset)
-    const now = states(asset.asset_id)
+    const id = asset.asset_id
+    const here = at(asset)
+    const why = (local(id) > 0.5 ? to : from).assets[id]?.reasons ?? []
     if (asset.kind === 'drain') {
-      const node = material(COLOUR.water)
-      const hub = new THREE.Mesh(new THREE.CylinderGeometry(9, 9, 6, 24), node)
-      hub.position.set(at[0], 3, at[1])
-      updates.push(fade(node, now.map((s) => stateColour(s, COLOUR.water))))
-      const spill = frames.map((f) => f.assets[asset.asset_id]?.overflow_m3 ?? 0)
-      const most = Math.max(...spill)
-      group.add(hub)
-      if (most <= 0) {
-        group.add(label(asset.code, at, 20, '#64748b'))
-        return
+      const before = from.assets[id]?.overflow_m3 ?? 0
+      const spill = before + ((to.assets[id]?.overflow_m3 ?? 0) - before) * local(id)
+      shapes.push({ kind: 'dot', at: [here], color: colour(id, COLOUR.water), size: 6 })
+      if (spill > 0.5) {
+        // the pool spreads and the column rises as the overflow builds
+        shapes.push({ kind: 'pool', at: circle(here, scene.nearDrainM * Math.min(1, 0.1 + 0.9 * (spill / (spill + 40)))), color: COLOUR.water })
+        shapes.push({ kind: 'block', at: circle(here, 9), color: COLOUR.water, size: Math.min(200, 1 + spill * 0.6) })
+        tags.push({ at: here, text: `${asset.code} overflows`, color: '#1d4ed8' })
       }
-      const column = new THREE.Mesh(new THREE.CylinderGeometry(12, 12, 1, 32),
-        material(COLOUR.water, { transparent: true, opacity: 0.6 }))
-      const pool = new THREE.Mesh(new THREE.CircleGeometry(scene3d.nearDrainM, 48).rotateX(-Math.PI / 2),
-        material(COLOUR.water, { transparent: true, opacity: 0.4, depthWrite: false }))
-      pool.position.set(at[0], 2.6, at[1])
-      const tag = label(`${asset.code} overflows`, at, 0, '#1d4ed8')
-      group.add(column, pool, tag)
-      updates.push((progress) => {
-        const [a, b, t] = between(spill, progress)
-        const volume = a + (b - a) * t
-        const height = 1 + volume * 0.6
-        column.visible = pool.visible = tag.visible = volume > 0.5
-        column.scale.y = height
-        column.position.set(at[0], height / 2, at[1])
-        pool.scale.setScalar(Math.min(1, 0.35 + volume / most))
-        tag.position.y = height + 16
-      })
     } else if (asset.kind === 'facility') {
-      const building = BUILDINGS[facilities.get(asset.asset_id)!]
-      const height = Math.max(building.h, 16)
-      const mat = material(COLOUR.ok, { emissiveIntensity: 0.25 })
-      const mesh = new THREE.Mesh(extrude(building.p, height), mat)
-      mesh.castShadow = true
-      const [x, z] = centre(building.p)
-      const beacon = new THREE.Mesh(new THREE.CylinderGeometry(26, 26, 110, 32, 1, true),
-        material(COLOUR.bad, { transparent: true, opacity: 0.35, side: THREE.DoubleSide }))
-      beacon.position.set(x, 55, z)
+      const building = scene.buildings[facilities.get(id)!]
+      shapes.push({ kind: 'block', at: building.p.map((p) => lonLat(scene, p)), color: colour(id, COLOUR.ok), size: Math.max(building.h, 16) })
       const name = asset.label.split(',')[0].replace(/^Koramangala /, '')
-      const fine = label(name, [x, z], height + 30, '#15803d')
-      const why = reasons(asset.asset_id)[3]
       const cause = [why.includes('unpowered') && 'no power', why.includes('unreachable') && 'cut off']
         .filter(Boolean).join(', ') || 'lost'
-      const lost = label(`${name}: ${cause}`, [x, z], 95, '#be123c')
-      group.add(mesh, beacon, fine, lost)
-      updates.push(fade(mat, now.map((s) => stateColour(s, COLOUR.ok))), (progress) => {
-        const down = now[Math.round(progress)] !== 'normal'
-        beacon.visible = lost.visible = down
-        fine.visible = !down
-        mat.emissive.copy(mat.color)
-      })
+      tags.push({ at: here, text: down(id) ? `${name}: ${cause}` : name, color: down(id) ? '#be123c' : '#15803d' })
     } else if (asset.kind === 'power') {
-      const mat = material(COLOUR.power)
-      const mesh = new THREE.Mesh(new THREE.ConeGeometry(14, 30, 4), mat)
-      mesh.position.set(at[0], 15, at[1])
-      const fine = label('Substation', at, 58, '#6d28d9')
-      const down = label('Substation: down', at, 58, '#be123c')
-      group.add(mesh, fine, down)
-      updates.push(fade(mat, now.map((s) => stateColour(s, COLOUR.power))), (progress) => {
-        down.visible = now[Math.round(progress)] !== 'normal'
-        fine.visible = !down.visible
-      })
+      shapes.push({ kind: 'dot', at: [here], color: colour(id, COLOUR.power), size: 10 })
+      tags.push({ at: here, text: down(id) ? 'Substation: down' : 'Substation', color: down(id) ? '#be123c' : '#6d28d9' })
+    } else if (asset.kind === 'road' && why.some((text) => text.includes('tree'))) {
+      tags.push({ at: here, text: 'Fallen tree', color: '#7c4a21' })
     }
   })
-  return { group, update: (progress: number) => updates.forEach((u) => u(progress)) }
+
+  // the newest change, to be named on screen
+  const latest = [...changed].reverse().find((c) => t > starts.get(c.id)!)
+  return { shapes, tags, event: latest?.text ?? null }
 }
 
-/** Falling rain. Denser for a heavier storm, slanted when it is windy. */
-function rain(depthMm: number, windy: boolean) {
-  const drops = depthMm > 0 ? Math.min(6000, 600 + depthMm * 90) : 0
-  const slant = windy ? 14 : 2
-  const points = new Float32Array(drops * 6)
-  const reset = (i: number, y: number) => {
-    const x = Math.random() * 1100 - 550
-    const z = Math.random() * 1500 - 750
-    points.set([x, y, z, x + slant, y + 28, z], i * 6)
+/** What the neighbouring areas suffer, in its own colour, rippling outwards from this area. */
+function knockOn(spread: SpreadResult, from: LonLat, share: number) {
+  const near = <T extends { lat: number; lon: number }>(items: T[]) => {
+    const away = (i: T) => Math.hypot(i.lon - from[0], i.lat - from[1])
+    return [...items].sort((a, b) => away(a) - away(b))
   }
-  for (let i = 0; i < drops; i++) reset(i, Math.random() * 500)
-  const geometry = new THREE.BufferGeometry()
-  geometry.setAttribute('position', new THREE.BufferAttribute(points, 3))
-  const mat = new THREE.LineBasicMaterial({ color: 0x2f6fb5, transparent: true, opacity: 0 })
-  const object = new THREE.LineSegments(geometry, mat)
-  object.frustumCulled = false
-  const fall = (seconds: number, strength: number) => {
-    mat.opacity = 0.55 * strength
-    for (let i = 0; i < drops; i++) {
-      const step = seconds * 420
-      points[i * 6 + 1] -= step
-      points[i * 6 + 4] -= step
-      points[i * 6] -= (step * slant) / 28
-      points[i * 6 + 3] -= (step * slant) / 28
-      if (points[i * 6 + 1] < 0) reset(i, 500)
-    }
-    geometry.attributes.position.needsUpdate = true
+  const shapes: Shape[] = []
+  const reveal = <T extends { lat: number; lon: number }>(items: T[], size: number) => {
+    const sorted = near(items)
+    const count = Math.ceil(sorted.length * clamp(share))
+    sorted.slice(0, count).forEach((item, i) => {
+      // a new dot lands large and settles
+      const fresh = share < 1 ? Math.max(0, 1 - (count - 1 - i) / 4) : 0
+      shapes.push({ kind: 'dot', at: [at(item)], color: COLOUR.spread, size: size * (1 + fresh) })
+    })
+    return sorted.slice(0, count)
   }
-  return { object, fall }
+  reveal(spread.drains, 7)
+  reveal(spread.roads, 4)
+  const places = reveal(spread.facilities, 9)
+  const tags: Tag[] = places.slice(0, 6).map((f) => ({ at: at(f), text: `Also hit: ${f.name}`, color: COLOUR.spread }))
+  return { shapes, tags, event: places.length ? `The knock-on reaches ${places[places.length - 1].name}` : null }
 }
 
-function dispose(object: THREE.Object3D) {
-  object.traverse((child) => {
-    const mesh = child as THREE.Mesh
-    mesh.geometry?.dispose()
-    const mat = mesh.material as (THREE.Material & { map?: THREE.Texture }) | undefined
-    mat?.map?.dispose()
-    mat?.dispose()
-  })
+/** Where to point the camera: the area's own assets and drains. */
+function extent(scene: Scene, assets: Asset[]): [LonLat, LonLat] {
+  const points = [
+    ...assets.filter((a) => a.kind !== 'power' && a.kind !== 'entry' && a.lat != null).map(at),
+    ...scene.drains.flat().map((p) => lonLat(scene, p)),
+  ]
+  const lons = points.map((p) => p[0])
+  const lats = points.map((p) => p[1])
+  return [[Math.min(...lons), Math.min(...lats)], [Math.max(...lons), Math.max(...lats)]]
 }
 
 const many = (n: number, one: string) => `${n} ${one}${n === 1 ? '' : 's'}`
@@ -344,6 +231,7 @@ function story(result: SimulateResponse, frame: Frame, stage: number) {
 
   const spilling = assets.filter((a) => a.kind === 'drain' && (entry(a.asset_id)?.overflow_m3 ?? 0) > 0)
   const roads = assets.filter((a) => a.kind === 'road' && state(a.asset_id) !== 'normal')
+  const full = assets.filter((a) => a.kind === 'drain' && state(a.asset_id) !== 'normal' && !spilling.includes(a))
   const trees = roads.filter((a) => why(a.asset_id).includes('tree'))
   const powerDown = assets.some((a) => a.kind === 'power' && state(a.asset_id) !== 'normal')
   const lost = assets.filter((a) => a.kind === 'facility' && state(a.asset_id) !== 'normal')
@@ -352,6 +240,7 @@ function story(result: SimulateResponse, frame: Frame, stage: number) {
   const parts = [
     powerDown ? (weather.hot ? 'the substation overheats and fails' : 'the wind brings the power line down') : null,
     spilling.length ? `${many(spilling.length, 'drain')} overflow${spilling.length === 1 ? 's' : ''}` : null,
+    full.length ? `${many(full.length, 'drain')} ${full.length === 1 ? 'is' : 'are'} full but not spilling` : null,
     trees.length ? `fallen trees block ${many(trees.length, 'road point')}` : null,
     roads.length > trees.length ? `water blocks ${many(roads.length - trees.length, 'road point')}` : null,
     lost.length === places.length ? `all ${places.length} places lose service`
@@ -367,8 +256,8 @@ const SCENARIOS: [string | null, string][] = [
 const STAGES = ['Normal day', 'Weather hits', 'Damage spreads', 'Result']
 
 /** Buildings near an overflowing drain or a blocked road in this frame. */
-function nearby(frame: Frame, threshold: number) {
-  return BUILDINGS.reduce((sum, b) => {
+function nearby(scene: Scene, frame: Frame, threshold: number) {
+  return scene.buildings.reduce((sum, b) => {
     const kind = exposure(b, frame, threshold)
     if (kind) sum[kind] += 1
     return sum
@@ -416,18 +305,32 @@ interface Props {
   onUpgrades: (ids: string[] | null) => void
   /** just the 3D picture and its timeline, without the side panels */
   plain?: boolean
+  /** open the neighbourhood around a drain clicked on the map */
+  onArea?: (areaId: string) => Promise<void>
 }
 
-export default function City3D({ result, busy, onScenario, onUpgrades, plain }: Props) {
-  const holder = useRef<HTMLDivElement>(null)
-  const progress = useRef(0)
-  const playing = useRef(!window.matchMedia('(prefers-reduced-motion: reduce)').matches)
-  const [stage, setStage] = useState(0)
+export default function City3D(props: Props) {
+  const area = props.result.request.area_id
+  const { scene, error } = useScene(area)
+  if (error) return <p className="notice" role="status">The 3D view could not be loaded: {error}</p>
+  if (!scene) return <p className="notice" role="status">Loading the 3D view…</p>
+  return <View key={area} scene={scene} {...props} /> // a new area gets a new map
+}
+
+function View({ scene: model, result, busy, onScenario, onUpgrades, plain, onArea }: Props & { scene: Scene }) {
+  const [playing, setPlaying] = useState(() => !window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+  const [progress, setProgress] = useState(0) // 0 to 3, moving smoothly through the stages
+  const clock = useRef({ at: 0, until: 3, hold: 0 })
   const [upgraded, setUpgraded] = useState(false)
   const [failed, setFailed] = useState(false)
-  const view = useRef<{ scene: THREE.Scene; sun: THREE.DirectionalLight;
-    frame: (seconds: number, progress: number) => void; look: (at: Point) => void } | null>(null)
+  const [look, setLook] = useState<LonLat | null>(null)
+  const [spread, setSpread] = useState<SpreadResult | null>(null)
+  const [spreadError, setSpreadError] = useState<string | null>(null)
+  const [areaError, setAreaError] = useState<string | null>(null)
+  const [bounds] = useState(() => extent(model, result.network.assets))
 
+  // the stage being shown, or flowed into
+  const stage = Math.ceil(progress - 0.001)
   const weather = weatherOf(result)
   const run = upgraded ? result.after : result.baseline
   const frame = run.frames[stage]
@@ -437,126 +340,92 @@ export default function City3D({ result, busy, onScenario, onUpgrades, plain }: 
   const current = result.preset && result.preset !== 'custom' ? result.preset : null
   const { options, budget_inr, spent_inr } = result.intervention
 
+  const fromCity = result.request.area_id.startsWith('area_')
+
+  /** Flow into a stage from the one before; with ``play``, carry on to the end. */
   const show = (value: number, play: boolean) => {
-    progress.current = value
-    playing.current = play
-    setStage(Math.round(value))
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const start = still ? value : play ? 0 : Math.max(0, value - 1)
+    clock.current = { at: start, until: play && !still ? 3 : value, hold: play ? HOLD_SECONDS : 0 }
+    setProgress(start)
+    setPlaying(!still && start < clock.current.until)
   }
-
-  // one renderer and camera for the life of the view, so switching weather does not jump
-  useEffect(() => {
-    const node = holder.current!
-    let renderer: THREE.WebGLRenderer
-    try {
-      renderer = new THREE.WebGLRenderer({ antialias: true })
-    } catch {
-      setFailed(true)
-      return
-    }
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))
-    renderer.shadowMap.enabled = true
-    node.appendChild(renderer.domElement)
-
-    const scene = new THREE.Scene()
-    scene.background = new THREE.Color(0xf4f8ff)
-    const sun = new THREE.DirectionalLight(0xffffff, 1.6)
-    sun.position.set(-500, 700, 300)
-    sun.castShadow = true
-    sun.shadow.mapSize.set(2048, 2048)
-    Object.assign(sun.shadow.camera, { left: -800, right: 800, top: 800, bottom: -800, far: 2000 })
-    scene.add(new THREE.HemisphereLight(0xffffff, 0x8a9ab5, 1.5), sun)
-    view.current = { scene, sun, frame: () => {}, look: () => {} }
-
-    const camera = new THREE.PerspectiveCamera(38, 1, 1, 6000)
-    camera.position.set(-470, 640, 650)
-    const controls = new OrbitControls(camera, renderer.domElement)
-    controls.target.set(40, 0, -30)
-    controls.enableDamping = true
-    controls.maxPolarAngle = Math.PI / 2.15
-    controls.minDistance = 150
-    controls.maxDistance = 2200
-    // choosing a problem in the list glides the camera to it
-    let goal: THREE.Vector3 | null = null
-    view.current.look = ([x, z]) => { goal = new THREE.Vector3(x, 0, z) }
-    controls.addEventListener('start', () => { goal = null })
-
-    const resize = new ResizeObserver(() => {
-      const { clientWidth: w, clientHeight: h } = node
-      renderer.setSize(w, h)
-      camera.aspect = w / h
-      camera.updateProjectionMatrix()
-    })
-    resize.observe(node)
-
-    let last = performance.now()
-    renderer.setAnimationLoop((now) => {
-      const seconds = Math.max(0, Math.min(0.05, (now - last) / 1000))
-      last = now
-      if (playing.current) {
-        const next = Math.min(3, progress.current + seconds / STAGE_SECONDS)
-        if (Math.round(next) !== Math.round(progress.current)) setStage(Math.round(next))
-        progress.current = next
-        if (next === 3) playing.current = false
-      }
-      view.current?.frame(seconds, progress.current)
-      if (goal) {
-        const step = goal.clone().sub(controls.target).multiplyScalar(Math.min(1, seconds * 3))
-        controls.target.add(step)
-        camera.position.add(step)
-        const away = camera.position.clone().sub(controls.target)
-        if (away.length() > 450) camera.position.copy(controls.target).add(away.setLength(Math.max(450, away.length() * (1 - seconds))))
-        if (controls.target.distanceTo(goal) < 2 && away.length() <= 455) goal = null
-      }
-      controls.update()
-      renderer.render(scene, camera)
-    })
-    return () => {
-      renderer.setAnimationLoop(null)
-      resize.disconnect()
-      controls.dispose()
-      dispose(scene)
-      renderer.dispose()
-      renderer.domElement.remove()
-      view.current = null
-    }
-  }, [])
 
   // a new result replays the story from the start
   useEffect(() => {
-    show(0, !window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+    show(0, true)
   }, [result.run_id])
 
   useEffect(() => {
-    const world = view.current
-    if (!world) return
-    const facilities = facilityBuildings(result.network.assets)
-    const blocks = town(new Set(facilities.values()), run.frames, threshold)
-    const layer = results(result, run.frames, facilities)
-    const sky = weatherOf(result)
-    const falling = rain(sky.depth, sky.windy)
-    const clear = new THREE.Color(0xf4f8ff)
-    const storm = new THREE.Color(sky.hot ? 0xffd9b0 : 0x93a4bd)
-    world.sun.color.set(sky.hot ? 0xffb066 : 0xffffff)
-    world.scene.add(blocks.group, layer.group, falling.object)
-    world.frame = (seconds, p) => {
-      // the weather builds over the first stage and stays
-      const strength = Math.min(1, p)
-      ;(world.scene.background as THREE.Color).copy(clear).lerp(storm, strength)
-      world.sun.intensity = sky.hot ? 1.6 + strength * 0.8 : 1.6 - strength * 0.7
-      falling.fall(seconds, strength)
-      blocks.update(p)
-      layer.update(p)
-    }
-    return () => {
-      world.frame = () => {}
-      for (const object of [blocks.group, layer.group, falling.object]) {
-        world.scene.remove(object)
-        dispose(object)
+    if (!playing) return
+    let frame = 0
+    let last = performance.now()
+    let drawn = 0
+    const tick = (now: number) => {
+      const seconds = Math.min(0.1, (now - last) / 1000)
+      last = now
+      const c = clock.current
+      if (c.hold > 0) c.hold -= seconds
+      else {
+        const next = Math.min(c.until, c.at + seconds / STEP_SECONDS)
+        const arrived = Math.floor(next) > Math.floor(c.at) || next === c.until
+        c.at = next
+        if (arrived) c.hold = HOLD_SECONDS
+        // redrawing the map about 25 times a second is enough to look continuous
+        if (arrived || now - drawn > 40) {
+          drawn = now
+          setProgress(next)
+        }
+        if (next === c.until) return setPlaying(false)
       }
+      frame = requestAnimationFrame(tick)
     }
-  }, [result, run, threshold])
+    frame = requestAnimationFrame(tick)
+    return () => cancelAnimationFrame(frame)
+  }, [playing, result.run_id])
 
-  const near = nearby(frame, threshold)
+  // what this area's water and power cuts do to the areas around it
+  useEffect(() => {
+    setSpread(null)
+    setSpreadError(null)
+    if (!fromCity) return
+    let current = true
+    const rainfall = result.request.rainfall
+    const modelled = result.inputs.find((i) => i.name === 'rain_depth_modelled_mm')?.value
+    getSpread(result.request.area_id, {
+      rain_depth_mm: typeof modelled === 'number' ? modelled : rainfall.rain_depth_mm,
+      duration_hours: rainfall.duration_hours,
+      road_overflow_m3: threshold,
+      failed_power: result.network.assets
+        .filter((a) => a.kind === 'power' && (result.baseline.frames[3].assets[a.asset_id]?.state ?? 'normal') !== 'normal')
+        .map((a) => a.asset_id),
+    }).then(
+      (answer) => { if (current) setSpread(answer) },
+      (e) => { if (current) setSpreadError(e instanceof Error ? e.message : 'Something went wrong.') },
+    )
+    return () => { current = false }
+  }, [result.run_id])
+
+  const facilities = useMemo(() => facilityBuildings(model, result.network.assets), [model, result])
+  const drawn = useMemo(() => {
+    const own = picture(model, result, run.frames, progress, threshold, facilities)
+    // the knock-on starts as the damage spreads; upgrades are not applied to it
+    const share = (progress - 1.4) / 1.5
+    if (!spread || share <= 0 || upgraded) return own
+    const others = knockOn(spread, [model.origin[1], model.origin[0]], share)
+    return {
+      shapes: [...own.shapes, ...others.shapes], tags: [...own.tags, ...others.tags],
+      event: progress > 2.5 ? others.event ?? own.event : own.event,
+    }
+  }, [model, result, run, progress, threshold, facilities, spread, upgraded])
+
+  const open = (drain: string) => {
+    if (busy || !onArea || `area_${drain}` === result.request.area_id) return
+    setAreaError(null)
+    onArea(`area_${drain}`).catch((e) => setAreaError(e instanceof Error ? e.message : 'That area could not be opened.'))
+  }
+
+  const near = nearby(model, frame, threshold)
   const links = chain(result, frame)
   const trouble = problems(result, frame)
   const best = result.strategies.find((plan) => plan.key === 'exact_best')
@@ -595,7 +464,7 @@ export default function City3D({ result, busy, onScenario, onUpgrades, plain }: 
             {trouble.map(({ asset, detail }) => (
               <li key={asset.asset_id}>
                 <button type="button" className={`problem ${asset.kind}`}
-                  onClick={() => view.current?.look(place(asset))}>
+                  onClick={() => setLook(at(asset))}>
                   <strong>{asset.label.split(',')[0]}</strong><span>{detail}</span>
                 </button>
               </li>
@@ -604,7 +473,14 @@ export default function City3D({ result, busy, onScenario, onUpgrades, plain }: 
         </section>}
 
         <div className="command-stage">
-          <div className="city-view" ref={holder} role="img" aria-label="3D view of the corridor" />
+          <AreaMap shapes={drawn.shapes} tags={drawn.tags} bounds={bounds} look={look} onDrain={open} onFail={() => setFailed(true)} />
+          {weather.depth > 0 && <Rain depthMm={weather.depth} windy={weather.windy} strength={clamp(progress)} />}
+          {weather.hot && <div className="weather hot" style={{ opacity: clamp(progress) }} aria-hidden="true" />}
+          <div className="step-caption" aria-hidden="true">
+            <strong>Step {stage + 1} of 4 · {STAGES[stage]}</strong>
+            <span key={drawn.event}>{stage === 0 ? 'Before the weather arrives' : drawn.event ?? 'No new failures'}</span>
+          </div>
+          {areaError && <p className="area-error" role="alert">{areaError}</p>}
           <div className="side-toggle">
             <button type="button" aria-pressed={!upgraded} onClick={() => { setUpgraded(false); show(0, true) }}>Today</button>
             <button type="button" aria-pressed={upgraded} onClick={() => { setUpgraded(true); show(0, true) }}>With upgrades</button>
@@ -620,12 +496,23 @@ export default function City3D({ result, busy, onScenario, onUpgrades, plain }: 
             <button type="button" onClick={() => show(0, true)}>▶ Play</button>
             {STAGES.map((name, i) => (
               <button type="button" key={name} className={i <= stage ? 'done' : ''} aria-pressed={stage === i}
+                style={{ '--fill': `${clamp(progress - i + 1) * 100}%` } as CSSProperties}
                 onClick={() => show(i, false)}>{i + 1}. {name}</button>
             ))}
           </div>
         </div>
 
         {!plain && <section className="panel" aria-label="Conditions, chain and upgrades">
+          <h3>Neighbouring areas</h3>
+          {!fromCity ? <p className="quiet">Click any blue drain on the map to open that neighbourhood and see what it does to the areas around it.</p>
+            : spreadError ? <p className="quiet" role="alert">{spreadError}</p>
+              : !spread ? <p className="quiet" role="status">Working out the knock-on…</p>
+                : <div className="knock-on">
+                  <p><strong>{spread.summary.drains}</strong> drain reaches get more overflow (+{Math.round(spread.summary.extra_overflow_m3)} m³)</p>
+                  <p><strong>{spread.summary.roads}</strong> more road points blocked</p>
+                  <p><strong>{spread.summary.facilities}</strong> more places lose service ({spread.summary.people_affected} people, assumed)</p>
+                  <p className="quiet">Outside this area, because of its water{' '}and power cuts. Purple on the map from stage 3, without upgrades.</p>
+                </div>}
           <h3>Conditions (assumed)</h3>
           <div className="tiles3">
             <div><span>Rain</span><strong>{weather.depth} mm</strong></div>
@@ -665,12 +552,12 @@ export default function City3D({ result, busy, onScenario, onUpgrades, plain }: 
 
           <h3>Today → with upgrades</h3>
           <dl>
-            <dt>Places without service</dt><dd>{places.baseline} → {places.after}</dd>
-            <dt>Service loss points</dt><dd>{loss.baseline} → {loss.after}</dd>
+            <dt>Places without service</dt><dd>{number(places.baseline)} → {number(places.after)}</dd>
+            <dt>Service loss points</dt><dd>{number(loss.baseline)} → {number(loss.after)}</dd>
             {weather.depth > 0 && (
               <>
                 <dt>Buildings nearby</dt>
-                <dd>{Object.values(nearby(result.baseline.frames[3], threshold)).reduce((a, b) => a + b)} → {Object.values(nearby(result.after.frames[3], threshold)).reduce((a, b) => a + b)}</dd>
+                <dd>{Object.values(nearby(model, result.baseline.frames[3], threshold)).reduce((a, b) => a + b)} → {Object.values(nearby(model, result.after.frames[3], threshold)).reduce((a, b) => a + b)}</dd>
               </>
             )}
           </dl>
@@ -678,10 +565,10 @@ export default function City3D({ result, busy, onScenario, onUpgrades, plain }: 
       </div>
 
       <p className="command-note">
-        Drag to turn, scroll to zoom. “Nearby” means within {scene3d.nearDrainM} m of a drain overflowing by {threshold} m³
-        or more, or {scene3d.nearRoadM} m of a blocked road: not a finding that a building floods. Blue circles mark
-        overflow, not flood depth. Most building heights are assumed at {scene3d.assumed_floors} floors.{' '}
-        {scene3d.attribution}
+        Drag to move, right-drag to turn and tilt, scroll to zoom. Click a blue drain to open its neighbourhood. “Nearby” means within {model.nearDrainM} m of a drain overflowing by {threshold} m³
+        or more, or {model.nearRoadM} m of a blocked road: not a finding that a building floods. Blue circles mark
+        overflow, not flood depth. Most building heights are assumed at {model.assumed_floors} floors.{' '}
+        {model.attribution}
       </p>
     </figure>
   )

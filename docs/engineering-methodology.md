@@ -1,5 +1,9 @@
 # Engineering Methodology and Model Boundary
 
+## As implemented
+
+This file is the original method design. The engine differs from it in three ways: rain is one depth over one duration at constant intensity (not a series of blocks or time steps, sections 2 and 5); upgrades are drain enlargement, substation hardening and three nature-based measures (not the three types in section 9); and facility access, heat, wind and air-quality rules were added. Where they differ, the code in `simulation-engine/src/` is what runs.
+
 ## 1. Model boundary
 
 The prototype is a **screening-level event scenario model**. It estimates catchment runoff from a configured rainfall profile, routes volumes through an explicitly directed drainage graph with assumed capacities/storage, flags explicitly linked road assets using a visible threshold, and evaluates road-network reachability.

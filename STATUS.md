@@ -6,59 +6,51 @@
 
 ## Current state (2026-12-17)
 
-A screening-level prototype with six modules is built, tested and merged into `main` (pull request #5). Detail: `PROGRESS.md`; demo: `docs/DEMO.md`.
+A screening-level prototype. `main` holds pull requests up to #12. The branch `chore/final-completion` adds the Bengaluru 3D view, knock-on to neighbouring areas and the completion checks; it is **not merged** until its pull request is reviewed. Detail: `PROGRESS.md`; demo: `docs/DEMO.md`.
 
-- [x] Deterministic engine: rainfall, drainage, road proxy, facility access, heat, wind rules, air-quality indicators, adaptation optimiser.
-- [x] Geospatial loader and synthetic corridor with per-value provenance.
-- [x] API contract 1.6 with one canonical scenario result.
-- [x] Copilot rate limit, optional demo token, output caps; configurable CORS (`feat/hackathon-finish`, not merged).
-- [x] Upgrade costs with low/base/high ranges and sources; plan re-checked at low and high costs (`feat/hackathon-finish`, not merged).
-- [x] Three nature-based measures with assumed effects; grey, nature-only and mixed comparison (`feat/hackathon-finish`, not merged).
-- [x] Equity weighting by assumed people, and a ranked retrofit table (`feat/hackathon-finish`, not merged).
-- [x] Greedy search above 12 upgrades (`feat/hackathon-finish`, not merged).
-- [x] OpenStreetMap basemap with offline fallback (`feat/hackathon-finish`, not merged).
-- [x] Dashboard demo flow with guided demo (`feat/hackathon-finish`, not merged).
-- [x] Retry, slow-backend and 3D fallback states; colour-blind-safe map colours (`feat/hackathon-finish`, not merged).
-- [x] Qualitative check against public flood reports; inconclusive (`feat/hackathon-finish`, not merged).
-- [x] Scaling notes for new wards, hazards and calibration data (`feat/hackathon-finish`, not merged).
-- [x] Deployment configuration and guide; not deployed (`feat/hackathon-finish`, not merged).
-- [x] README rewritten to match what is built (`feat/hackathon-finish`, not merged).
-- [x] Demo script re-checked, pitch notes and human follow-ups (`feat/hackathon-finish`, not merged).
-- [x] Six-module interface, limitations panel, report export.
-- [x] Copilot with an allow-listed tool set (tested with a mocked client only).
-- [x] Setup script, CI workflow, offline demo fallback.
-- [x] Merged to `main`.
-- [ ] Integration owner approves contracts 1.1 to 1.6 and the `upgrade_ids` request field.
+Built (items marked † are on `chore/final-completion`):
+
+- [x] Deterministic engine: rainfall, drainage, road proxy, facility access, heat, wind rules, air-quality indicators, adaptation optimiser (exhaustive to 12 upgrades, greedy above).
+- [x] 80 Feet Road corridor with mapped locations, assumed engineering values and per-value provenance.
+- [x] API contract 1.9.
+- [x] Six module screens and the City map screen, with limitations panel and report export.
+- [x] City-wide catchment store: 167 derived catchments, map tiles, stored runs.
+- [x] Opening any mapped drain as an area with its own 3D view.
+- [x] Sourced drain cost ranges, three nature-based measures, equity weighting, ranked retrofit table, portfolio comparison.
+- [x] Copilot with five allow-listed tools, rate limit, optional demo token and output caps (tested with a mocked client only).
+- [x] CORS and API address from environment variables; deployment files and guide (not deployed).
+- [x] Offline plan view and recorded demo.
+- [x] Bengaluru 3D view with all simulation layers †
+- [x] Knock-on from one area to its neighbours †
+- [x] Automated demo rehearsal, offline and online; accessibility and console check on every screen †
+- [x] Screenshots and a demo video in `docs/images/` †
+
+Not done:
+
+- [ ] Integration owner named; contracts and ADR-009 to ADR-016 approved.
 - [ ] Copilot tried against the live model service.
-- [ ] Model validation against observations. Not done; no observed data is used.
-- [ ] Full demo rehearsal.
+- [ ] Model validation against observations (no observed data is used).
+- [ ] Deployment.
+- [ ] Licence.
+- [ ] Rehearsal by a person on the demo laptop and projector.
 - [ ] Everything else that needs a person: `docs/TODO-human.md`.
 
-## Test results
+## Test results (17 December 2026, `chore/final-completion`)
 
 | Suite | Result |
 |---|---|
-| Backend | 154 passed |
-| Engine and geospatial | 395 passed |
-| Frontend | 39 passed, build OK |
-| Browser end-to-end (live backend, local only, not in CI) | 2 passed |
-
-## Resolved blockers
-
-- Study area: 80 Feet Road, Koramangala, with mapped road, drain, facility and substation locations; engineering values are assumed. The synthetic networks remain only as test fixtures.
-- Five skipped cascade tests corrected and re-enabled.
-- A hardened pumped drain no longer fails when its substation does.
-- The heat model and geospatial loader are connected to the API and interface.
+| Backend | 181 passed |
+| Engine and geospatial | 453 passed |
+| Frontend | 42 passed, build OK |
+| Browser end-to-end (live backend, local only, not in CI) | 7 passed; 8 with the online rehearsal (`REHEARSAL_ONLINE=1`) |
 
 ## Open items
 
-- Integration owner not named.
 - No surveyed drain capacities, flow directions or power links.
-- Costs are screening estimates from city-wide figures; the substation cost is assumed.
+- Costs are screening estimates from city-wide figures; the substation and nature-based costs are assumed.
+- `hazard_model.network_from_graph` files a facility's drain link with the road–drain links. The backend filters it out of the dependency list; the engine owner should fix it at source.
 - Old commits still hold one laptop's local paths (see `docs/tooling.md`); history was not rewritten.
 
 ## Knowledge-graph health
-
-The graphify health check reported **129 dangling edges** and **200 collapsed edges**. Those figures come from the extraction-stage check. After the rebuild on this branch (1548 nodes, 3089 edges), a check of the built `graph.json` shows 0 dangling and 0 collapsed edges; that check cannot see edges dropped before the graph was built.
 
 The graph is a navigation aid and may be incomplete; do not treat a missing edge as proof that no dependency exists.

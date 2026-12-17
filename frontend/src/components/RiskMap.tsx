@@ -1,17 +1,26 @@
 import { useState } from 'react'
-import scene3d from '../scene/koramangala.json'
+import { useScene, type Scene } from '../scene/useScene'
 import type { SimulateResponse } from '../types'
-import { BUILDINGS, exposure } from './City3D'
+import { exposure } from './City3D'
 
-const [LAT0, LON0] = scene3d.origin
 const line = (points: number[][]) => points.map((p) => p.join(',')).join(' ')
 
 /** Every mapped building, coloured by what reaches it, with the counts beside it. */
 export default function RiskMap({ result }: { result: SimulateResponse }) {
+  const { scene, error } = useScene(result.request.area_id)
+  if (error) return <p className="notice" role="status">The building map could not be loaded: {error}</p>
+  if (!scene) return <p className="notice" role="status">Loading the map…</p>
+  return <Buildings result={result} scene={scene} />
+}
+
+function Buildings({ result, scene }: { result: SimulateResponse; scene: Scene }) {
+  const [lat0, lon0] = scene.origin
+  const [width, height] = scene.size ?? []
+  const view = scene.size ? `${-width / 2} ${-height / 2} ${width} ${height}` : '-430 -900 860 1520'
   const [upgraded, setUpgraded] = useState(false)
   const frame = (upgraded ? result.after : result.baseline).frames[3]
   const threshold = result.request.thresholds?.road_overflow_m3 ?? 30
-  const kinds = BUILDINGS.map((b) => exposure(b, frame, threshold) ?? 'clear')
+  const kinds = scene.buildings.map((b) => exposure(b, frame, threshold) ?? 'clear')
   const count = (kind: string) => kinds.filter((k) => k === kind).length
   const places = result.network.assets.filter((a) => a.kind === 'facility')
   const down = (id: string) => (frame.assets[id]?.state ?? 'normal') !== 'normal'
@@ -37,13 +46,13 @@ export default function RiskMap({ result }: { result: SimulateResponse }) {
             ))}
           </ul>
         </div>
-        <svg viewBox="-430 -900 860 1520" role="img" aria-label="Map of buildings by exposure">
-          {scene3d.streets.map((s, i) => <polyline key={i} className="street" points={line(s.p)} strokeWidth={s.w} />)}
-          {scene3d.drains.map((d, i) => <polyline key={i} className="drain" points={line(d)} />)}
-          {BUILDINGS.map((b, i) => <polygon key={i} className={kinds[i]} points={line(b.p)} />)}
+        <svg viewBox={view} role="img" aria-label="Map of buildings by exposure">
+          {scene.streets.map((s, i) => <polyline key={i} className="street" points={line(s.p)} strokeWidth={s.w} />)}
+          {scene.drains.map((d, i) => <polyline key={i} className="drain" points={line(d)} />)}
+          {scene.buildings.map((b, i) => <polygon key={i} className={kinds[i]} points={line(b.p)} />)}
           {places.map((p) => {
-            const x = (p.lon! - LON0) * 108_500
-            const y = (LAT0 - p.lat!) * 110_900
+            const x = (p.lon! - lon0) * 108_500
+            const y = (lat0 - p.lat!) * 110_900
             return (
               <g key={p.asset_id} className={down(p.asset_id) ? 'place down' : 'place'} transform={`translate(${x} ${y})`}>
                 <circle r={16} />
@@ -55,7 +64,7 @@ export default function RiskMap({ result }: { result: SimulateResponse }) {
       </div>
       <p className="hint">
         Counts buildings near a drain overflowing by {threshold} m³ or more, or on a blocked road. It is not a
-        household survey or a finding that a building floods. {scene3d.attribution}
+        household survey or a finding that a building floods. {scene.attribution}
       </p>
     </section>
   )

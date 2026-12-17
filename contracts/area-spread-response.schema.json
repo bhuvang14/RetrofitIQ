@@ -1,0 +1,158 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "POST /api/v1/areas/{area_id}/spread response",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "area_id",
+    "model_version",
+    "rain_depth_mm",
+    "summary",
+    "drains",
+    "roads",
+    "facilities",
+    "limitations"
+  ],
+  "properties": {
+    "area_id": {
+      "type": "string"
+    },
+    "model_version": {
+      "type": "string"
+    },
+    "rain_depth_mm": {
+      "type": "number"
+    },
+    "summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "drains",
+        "extra_overflow_m3",
+        "roads",
+        "facilities",
+        "people_affected"
+      ],
+      "properties": {
+        "drains": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "extra_overflow_m3": {
+          "type": "number"
+        },
+        "roads": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "facilities": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "people_affected": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "drains": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "asset_id",
+          "lat",
+          "lon",
+          "extra_overflow_m3"
+        ],
+        "properties": {
+          "asset_id": {
+            "type": "string"
+          },
+          "lat": {
+            "type": "number"
+          },
+          "lon": {
+            "type": "number"
+          },
+          "extra_overflow_m3": {
+            "type": "number"
+          }
+        }
+      }
+    },
+    "roads": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "asset_id",
+          "lat",
+          "lon",
+          "name"
+        ],
+        "properties": {
+          "asset_id": {
+            "type": "string"
+          },
+          "lat": {
+            "type": "number"
+          },
+          "lon": {
+            "type": "number"
+          },
+          "name": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "facilities": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "asset_id",
+          "lat",
+          "lon",
+          "name",
+          "reasons",
+          "people_served"
+        ],
+        "properties": {
+          "asset_id": {
+            "type": "string"
+          },
+          "lat": {
+            "type": "number"
+          },
+          "lon": {
+            "type": "number"
+          },
+          "name": {
+            "type": "string"
+          },
+          "reasons": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "people_served": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      }
+    },
+    "limitations": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  }
+}

@@ -1,5 +1,5 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
-import { getCatalogue, simulate, SimulateError, USE_MOCK } from './api/simulate'
+import { getArea, getCatalogue, simulate, SimulateError, USE_MOCK } from './api/simulate'
 import AdaptationOverview from './components/AdaptationOverview'
 import CascadeStages from './components/CascadeStages'
 import Safe3D from './components/Safe3D'
@@ -11,15 +11,17 @@ import Adaptation from './modules/Adaptation'
 import Copilot from './modules/Copilot'
 import Dashboard from './modules/Dashboard'
 import Dependencies from './modules/Dependencies'
-import Report from './modules/Report'
 import { activeHazards } from './modules/shared'
 import Simulator from './modules/Simulator'
+import { hasScene as sceneFor } from './scene/useScene'
 import { applyPreset, buildRequest, initialForm, type Form } from './scenario'
 import type { Area, Catalogue, SimulateResponse } from './types'
 
 const City3D = lazy(() => import('./components/City3D'))
 const RiskMap = lazy(() => import('./components/RiskMap'))
 const City = lazy(() => import('./modules/City'))
+// the report pulls in React's static renderer for the download, so it loads when opened
+const Report = lazy(() => import('./modules/Report'))
 const CAN_DRAW_3D = typeof WebGL2RenderingContext !== 'undefined'
 
 export const MODULES = [
@@ -47,6 +49,15 @@ const fromHash = (): RouteId => {
 }
 
 const SLOW_AFTER_MS = 5000
+
+// areas opened from the city map are remembered in this browser only; the server rebuilds them
+const OPENED = 'retrofitiq.areas'
+const opened = (): string[] => {
+  try { return JSON.parse(localStorage.getItem(OPENED) ?? '[]') } catch { return [] }
+}
+const remember = (id: string) => {
+  try { localStorage.setItem(OPENED, JSON.stringify([id, ...opened().filter((other) => other !== id)].slice(0, 8))) } catch { /* private mode */ }
+}
 
 /** One scenario and one result, shared by every module. */
 export default function App() {
@@ -100,6 +111,9 @@ export default function App() {
     try {
       const found = await getCatalogue()
       setCatalogue(found); choose(found.areas[0], found)
+      const earlier = await Promise.allSettled(USE_MOCK ? [] : opened().map(getArea))
+      const extra = earlier.flatMap((e) => (e.status === 'fulfilled' ? [e.value] : []))
+      if (extra.length) setCatalogue((now) => now && { ...now, areas: [...now.areas, ...extra.filter((a) => !now.areas.some((b) => b.area_id === a.area_id))] })
     } catch (e) {
       setCatalogueError(e instanceof SimulateError ? e.message : 'Could not load the datasets.')
     }
@@ -123,6 +137,17 @@ export default function App() {
     setRoute(id)
     window.location.hash = id
     document.documentElement.scrollTop = 0
+  }
+
+  // from the city map: add the area to the dashboard's list and show it
+  const openArea = async (id: string) => {
+    if (!catalogue) return
+    const found = catalogue.areas.find((a) => a.area_id === id) ?? await getArea(id)
+    const known = { ...catalogue, areas: [...catalogue.areas.filter((a) => a.area_id !== id), found] }
+    remember(id)
+    setCatalogue(known)
+    choose(found, known)
+    openModule('dashboard')
   }
 
   // one press from the 3D view: a weather preset, or the ordinary rainfall it opened with
@@ -163,11 +188,11 @@ export default function App() {
   // the 3D screens stay up, dimmed and marked as updating, while the next run is calculated
   if (result) previous.current = result
   const onScreen = result ?? (busy ? previous.current : null)
-  const hasScene = result?.request.area_id === 'koramangala_80ft_real'
-  const picture = (shown: SimulateResponse) => CAN_DRAW_3D && shown.request.area_id === 'koramangala_80ft_real' && (
+  const hasScene = !!result && sceneFor(result.request.area_id)
+  const picture = (shown: SimulateResponse) => CAN_DRAW_3D && sceneFor(shown.request.area_id) && (
     <Safe3D>
       <Suspense fallback={<p className="notice" role="status">Loading the 3D view…</p>}>
-        <City3D result={shown} busy={busy} onScenario={pickScenario} onUpgrades={pickUpgrades} plain />
+        <City3D result={shown} busy={busy} onScenario={pickScenario} onUpgrades={pickUpgrades} onArea={openArea} plain />
       </Suspense>
     </Safe3D>
   )
@@ -191,7 +216,7 @@ export default function App() {
     }
     if (id === 'dashboard' && onScreen) {
       return (
-        <Dashboard result={onScreen} busy={busy} onScenario={pickScenario} onUpgrades={pickUpgrades}
+        <Dashboard result={onScreen} busy={busy} onScenario={pickScenario} onUpgrades={pickUpgrades} onArea={openArea}
           onRain={(mm) => adjust({ rain_depth_mm: String(mm), preset: 'custom' })}
           onBudget={(rupees) => adjust({ budget_inr: String(rupees) })} />
       )
@@ -221,7 +246,9 @@ export default function App() {
               <RiskMap result={result} />
             </Suspense>
           )}
-          <Report key={result.scenario_id} result={result} area={area} />
+          <Suspense fallback={<p className="notice" role="status">Loading the report…</p>}>
+            <Report key={result.scenario_id} result={result} area={area} />
+          </Suspense>
         </>
       )
     }
@@ -251,7 +278,7 @@ export default function App() {
       </header>
       <main>
         {route === 'city' ? (
-          <Suspense fallback={<p className="notice" role="status">Loading the city screen…</p>}><City /></Suspense>
+          <Suspense fallback={<p className="notice" role="status">Loading the city screen…</p>}><City onOpen={openArea} /></Suspense>
         ) : page ? (
           <div className="page-head">
             <h1>{page.title}</h1>
@@ -318,6 +345,13 @@ export default function App() {
         <footer className="footer">
           <span>RetrofitIQ · a screening tool, not a forecast</span>
           <span>{result && route !== 'city' ? `Scenario ${result.scenario_id} · model ${result.model_version}` : ''}</span>
+          <span className="credits">
+            Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors (ODbL).
+            Drain layers from <a href="https://data.opencity.in/dataset/bengaluru-stormwater-drains-maps">OpenCity</a>.
+            Drain costs from <a href="https://citizenmatters.in/cag-report-stormwater-drains-master-plan-encroachment/">Citizen Matters (2021)</a> and{' '}
+            <a href="https://www.newslaundry.com/2023/12/15/2023/12/07/2022/09/13/bengaluru-floods-anatomy-of-a-drainage-system-gone-horribly-wrong">Newslaundry (2022)</a>;
+            other costs are assumed.
+          </span>
         </footer>
       </main>
     </div>

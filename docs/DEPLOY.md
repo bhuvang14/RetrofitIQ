@@ -2,7 +2,15 @@
 
 Two parts: a static frontend and one Python API. The steps below use Vercel and Render; any equivalent host works.
 
-**Status:** nothing has been deployed. The production build and a production-style backend were run together on one Windows laptop (17 December 2026). `render.yaml` and `vercel.json` have not been tried on the hosts.
+**Status:** nothing has been deployed.
+
+Checked on 17 December 2026 on one Windows laptop:
+
+- A build with `VITE_API_BASE` pointing at a second port, served by `vite preview`, with the API run by `uvicorn` without reload, `RETROFITIQ_ALLOWED_ORIGINS` and `RETROFITIQ_DEMO_TOKEN` set and no `ANTHROPIC_API_KEY`. `frontend/tools/smoke-production.mjs` passed (dashboard, copilot panel, one city catchment run) with no console errors.
+- `GET /health` answered; a CORS preflight was allowed for the listed origin and refused for another; the copilot answered 401 without or with a wrong code, 429 past the rate limit, and "unavailable" with no key.
+- `vercel.json` parses as JSON.
+
+Not tested: anything on Render, Vercel or Netlify, including whether they accept `render.yaml` and `vercel.json`; HTTPS; a cold start on a free instance; a real Anthropic key.
 
 ## 1. Backend (Render)
 
@@ -35,7 +43,7 @@ On Netlify: base directory `frontend`, build command `npm run build`, publish di
 
 ## 3. Connect them
 
-On the API host set `RETROFITIQ_ALLOWED_ORIGINS=https://<site-host>` (comma-separated if more than one, no trailing slash) and restart. Without it the browser blocks every call, and the site shows its recorded demo instead of live results.
+On the API host set `RETROFITIQ_ALLOWED_ORIGINS=https://<site-host>` (comma-separated if more than one, no trailing slash) and restart. Unset, only the local development addresses are allowed, so the browser blocks every call from the hosted site.
 
 ## Environment variables
 
@@ -48,6 +56,17 @@ On the API host set `RETROFITIQ_ALLOWED_ORIGINS=https://<site-host>` (comma-sepa
 | `RETROFITIQ_COPILOT_MODEL` | API | no | Model override |
 | `RETROFITIQ_COPILOT_RATE_PER_MINUTE` | API | no | Default 10 |
 | `RETROFITIQ_COPILOT_MAX_TOKENS` | API | no | Default 4000 |
+
+## When a variable is missing
+
+The API starts either way; none of these stops it at startup.
+
+| Missing | What you see |
+| --- | --- |
+| `VITE_API_BASE` | The site calls its own host and reports "Cannot reach the simulation backend" with the HTTP status |
+| `RETROFITIQ_ALLOWED_ORIGINS` | The site reports "Cannot reach the simulation backend"; the browser console shows a CORS error |
+| `ANTHROPIC_API_KEY` | The copilot panel says the key is not set; everything else works |
+| `RETROFITIQ_DEMO_TOKEN` | No error: the copilot is open to anyone. `GET /api/copilot/status` shows `token_required: false` |
 
 ## Before sharing a public link
 
@@ -69,9 +88,14 @@ VITE_API_BASE=http://127.0.0.1:8000 npm run build
 npm run preview -- --host 127.0.0.1
 ```
 
-Open `http://127.0.0.1:4173`. In the browser's network panel, requests should go to port 8000 and succeed.
+Open `http://127.0.0.1:4173`. In the browser's network panel, requests should go to port 8000 and succeed. Or, with both running and Microsoft Edge installed (`BROWSER_CHANNEL` picks another browser):
 
-The build warns that some chunks exceed 500 kB (the 3D view is the largest and loads only when opened).
+```bash
+cd frontend
+node tools/smoke-production.mjs
+```
+
+The build warns that one chunk exceeds 500 kB: the map drawing library, which loads only when a map is opened.
 
 ## City map
 

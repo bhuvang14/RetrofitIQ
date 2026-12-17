@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Scene of an area opened from the city map (GET /api/v1/areas/{area_id}/scene)",
+  "description": "Positions are [metres east, metres south] of origin.",
+  "type": "object",
+  "required": ["nearRoadM", "nearDrainM", "attribution", "origin", "size", "assumed_floors", "buildings", "streets", "drains", "roadPaths"],
+  "additionalProperties": false,
+  "properties": {
+    "nearRoadM": { "type": "number" },
+    "nearDrainM": { "type": "number" },
+    "attribution": { "type": "string" },
+    "origin": { "$ref": "#/$defs/point" },
+    "size": { "$ref": "#/$defs/point" },
+    "assumed_floors": { "type": "integer" },
+    "buildings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["p", "h", "known"],
+        "additionalProperties": false,
+        "properties": {
+          "p": { "$ref": "#/$defs/line" },
+          "h": { "type": "number", "exclusiveMinimum": 0 },
+          "known": { "type": "boolean" },
+          "r": { "type": "array", "items": { "type": "string" } },
+          "d": { "type": "array", "items": { "type": "string" } }
+        }
+      }
+    },
+    "streets": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["p", "w"],
+        "additionalProperties": false,
+        "properties": { "p": { "$ref": "#/$defs/line" }, "w": { "type": "number" } }
+      }
+    },
+    "drains": { "type": "array", "items": { "$ref": "#/$defs/line" } },
+    "roadPaths": { "type": "object", "additionalProperties": { "$ref": "#/$defs/line" } }
+  },
+  "$defs": {
+    "point": { "type": "array", "items": { "type": "number" }, "minItems": 2, "maxItems": 2 },
+    "line": { "type": "array", "items": { "$ref": "#/$defs/point" }, "minItems": 1 }
+  }
+}

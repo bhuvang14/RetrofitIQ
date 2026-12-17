@@ -1,6 +1,6 @@
 # RetrofitIQ
 
-**Climate-resilient infrastructure screening for one Bengaluru neighbourhood.**
+**Climate-resilient infrastructure screening for Bengaluru neighbourhoods.**
 Built for CODE4CLIMATE, Problem Statement 7.
 
 RetrofitIQ stresses a small infrastructure network with a climate scenario, follows how one failure leads to the next, and compares what to upgrade first within a budget.
@@ -9,7 +9,7 @@ RetrofitIQ stresses a small infrastructure network with a climate scenario, foll
 
 ## What we are building
 
-One web application over one FastAPI backend, studying the 80 Feet Road corridor in Koramangala. Every screen reads the same scenario result.
+One web application over one FastAPI backend. The reference study area is the 80 Feet Road corridor in Koramangala; the City map opens other drain neighbourhoods. The six module screens read the same scenario result.
 
 | Module | What it does |
 | --- | --- |
@@ -19,8 +19,9 @@ One web application over one FastAPI backend, studying the 80 Feet Road corridor
 | Copilot | Answers questions by calling the same backend services (optional, needs an API key) |
 | Adaptation | Upgrade plans within a budget, grey against nature-based, equity weighting, cost uncertainty |
 | Impact report | Sensitivity check and a downloadable HTML report |
+| City map | Every mapped primary and secondary drain; run one catchment, or open a neighbourhood |
 
-A 3D view of the corridor shows mapped buildings, streets and drains.
+The 3D view is a map of Bengaluru: click any mapped drain to open that neighbourhood, and see what its water and power cuts do to the areas around it.
 
 **Hazards:** rainfall drives a drainage balance and a road-blocking proxy; heat derates heat-sensitive substations; wind applies threshold rules to assumed exposed trees, power lines and drains; air quality adjusts demand and repair time.
 
@@ -61,6 +62,7 @@ scripts/dev.sh run     # http://localhost:5173
 PowerShell without Git Bash: [`docs/end-to-end.md`](docs/end-to-end.md).
 
 - The **City map** screen runs one derived drain catchment anywhere in Bengaluru, from a map store committed in the repository.
+- Click a drain there and press **Open in dashboard** to see that neighbourhood on all six screens, with its own 3D view.
 - No API key is needed. Only the copilot uses one (`ANTHROPIC_API_KEY`, see [`.env.example`](.env.example)).
 - Without internet the street map falls back to a drawn plan view.
 - If the backend cannot run, open [`docs/demo/index.html`](docs/demo/index.html) for recorded results.
@@ -68,12 +70,15 @@ PowerShell without Git Bash: [`docs/end-to-end.md`](docs/end-to-end.md).
 
 ## Screenshots
 
-_Not captured yet._ To add them:
+Captured from the running app by `frontend/tools/capture-screenshots.mjs`. All figures shown are modelled from assumed engineering values.
 
-1. Run `scripts/dev.sh run` and open `http://localhost:5173` in a window 1920 x 1080, with internet access so the street map loads.
-2. Save as `docs/images/dashboard.png` (dashboard after a heavy-rain run), `docs/images/cascade.png` (Dependencies at stage t3), `docs/images/adaptation.png` (Adaptation, grey against nature-based) and `docs/images/3d.png` (the 3D view).
-3. For a GIF, record "Start guided demo" from start to finish and save it as `docs/images/demo.gif`.
-4. Replace this section with `![Dashboard](docs/images/dashboard.png)` and so on. Keep the map attribution visible.
+![Dashboard](docs/images/dashboard.png)
+![3D view](docs/images/3d-view.png)
+![Cascade, stage by stage](docs/images/cascade-stages.png)
+![Upgrade portfolios](docs/images/portfolios.png)
+![City map](docs/images/city-map.png)
+
+More, including the same screens with no internet (`*-offline.png`), are in [`docs/images/`](docs/images/). A recording of the guided demo is [`docs/images/demo.webm`](docs/images/demo.webm) (WebM video rather than a GIF: no GIF converter was available).
 
 ## Data and provenance
 
@@ -92,7 +97,8 @@ Sources, checks and every sourced or assumed figure: [`docs/data-sources.md`](do
 ### Attribution
 
 - Map data and street map tiles © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, available under the Open Database License (ODbL).
-- Stormwater drain layers from [OpenCity](https://data.opencity.in/dataset/bengaluru-stormwater-drains-maps).
+- Stormwater drain layers from [OpenCity](https://data.opencity.in/dataset/bengaluru-stormwater-drains-maps). Reported as public domain; not re-checked on the dataset page.
+- 3D view buildings, when online: [OpenFreeMap](https://openfreemap.org), © OpenMapTiles.
 - Drain cost figures: [Citizen Matters, 1 December 2021](https://citizenmatters.in/cag-report-stormwater-drains-master-plan-encroachment/) and [Newslaundry, 13 September 2022](https://www.newslaundry.com/2023/12/15/2023/12/07/2022/09/13/bengaluru-floods-anatomy-of-a-drainage-system-gone-horribly-wrong).
 
 ## Limitations
@@ -108,7 +114,7 @@ Sources, checks and every sourced or assumed figure: [`docs/data-sources.md`](do
 
 ## Scaling to new wards and hazards
 
-The City map already covers the city's primary and secondary drains one catchment at a time, with coarser assumptions than the corridor ([`docs/data-sources.md`](docs/data-sources.md)). A new ward means ingesting its map and drain data, passing the provenance checks and registering a dataset; the API contracts stay the same. The ingest script is currently specific to this corridor, and the 3D view exists only for it. [`docs/architecture.md`](docs/architecture.md) gives the steps, how a new hazard plugs in, and which survey data would replace which assumptions.
+The City map already covers the city's primary and secondary drains one catchment at a time, with coarser assumptions than the corridor ([`docs/data-sources.md`](docs/data-sources.md)). A new ward means ingesting its map and drain data, passing the provenance checks and registering a dataset; the API contracts stay the same. The corridor ingest script is specific to this corridor; areas opened from the City map are built by rule (ADR-016) and nobody has checked any of them individually. [`docs/architecture.md`](docs/architecture.md) gives the steps, how a new hazard plugs in, and which survey data would replace which assumptions.
 
 ## Repository layout
 
@@ -124,4 +130,4 @@ Team workflow and ownership: [`docs/team-roles.md`](docs/team-roles.md) and [`do
 
 ## Current status
 
-The six modules, four hazards, optimiser, report export, copilot and 3D view are built and pass their automated tests. Not done: validation against observations, a run of the copilot against a live model, deployment, and a licence choice. Details: [`STATUS.md`](STATUS.md).
+The six modules, City map, four hazards, optimiser, report export, copilot and 3D views are built. Tests on 17 December 2026: 181 backend, 453 engine and geospatial, 42 frontend and 7 browser tests passed. Not done: validation against observations, a run of the copilot against a live model, deployment, and a licence choice. Details: [`STATUS.md`](STATUS.md).
