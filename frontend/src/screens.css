@@ -228,3 +228,6 @@
 .corridor .node rect, .corridor .node circle, .corridor .node polygon { transition: fill .6s, stroke .6s; }
 /* the map credit link must not rely on colour alone */
 #root .maplibregl-ctrl-attrib a { text-decoration: underline; }
+#root .footer { flex-wrap: wrap; gap: 6px 24px; }
+#root .footer .credits { flex-basis: 100%; text-transform: none; letter-spacing: 0; }
+#root .footer a { color: inherit; text-decoration: underline; }

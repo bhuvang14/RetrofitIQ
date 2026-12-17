@@ -52,6 +52,22 @@ Store `data/manifest.json` or `simulation-engine/data/manifest.json` with, at mi
 
 Pin downloaded data snapshots during the hackathon. Do not silently replace source files. Keep raw local-only/licence-restricted files out of public commits; commit small permitted fixtures and the manifest.
 
+## Bundled data files and map services
+
+| File or service | Source | Licence |
+|---|---|---|
+| `geospatial/koramangala_80ft_real.json` | OpenStreetMap and OpenCity drain layers, built by `geospatial/build_corridor.py`; engineering values assumed | ODbL (OpenStreetMap); drain layers reported public domain |
+| `geospatial/bengaluru_80ft_road_corridor.json` | Invented by the team; no external source | The repository's own; no licence chosen yet |
+| `geospatial/upgrades_real.json`, `geospatial/upgrades.json` | Cost figures below, or assumed | Cited news figures; no dataset licence applies |
+| `geospatial/valley/*` | As listed in its `manifest.json` | As above |
+| `geospatial/city/city.sqlite.gz` | As listed in `geospatial/city/manifest.json` | As above |
+| `geospatial/city/shapes.sqlite` | OpenStreetMap building outlines and streets | ODbL |
+| `frontend/public/tiles/city.pmtiles` | Drains and facilities from the city store, tertiary drains from OpenCity, cut by `geospatial/build_tiles.py`; no checksum recorded | ODbL (facilities); drain layers reported public domain |
+| `tile.openstreetmap.org` (street map, online only) | Fetched at view time, not stored | ODbL data; the public tile server has a [usage policy](https://operations.osmfoundation.org/policies/tiles/) and no uptime promise |
+| `tiles.openfreemap.org` (3D buildings, online only) | Fetched at view time, not stored | OpenStreetMap data (ODbL), OpenMapTiles schema, attribution shown on the map |
+
+The drain layers' licence is recorded as "reported" because nobody has confirmed it on the dataset page. Files built from OpenStreetMap are derived databases under ODbL: sharing them requires attribution and the same licence for the data.
+
 ## Upgrade cost figures (retrieved 2026-12-16)
 
 Screening estimates only. None is a quotation or a schedule-of-rates figure. Drain upgrades carry the class `ESTIMATED_ATTRIBUTE`; the substation and every synthetic-corridor cost carry `USER_ASSUMPTION`.

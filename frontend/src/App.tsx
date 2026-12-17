@@ -345,6 +345,13 @@ export default function App() {
         <footer className="footer">
           <span>RetrofitIQ · a screening tool, not a forecast</span>
           <span>{result && route !== 'city' ? `Scenario ${result.scenario_id} · model ${result.model_version}` : ''}</span>
+          <span className="credits">
+            Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors (ODbL).
+            Drain layers from <a href="https://data.opencity.in/dataset/bengaluru-stormwater-drains-maps">OpenCity</a>.
+            Drain costs from <a href="https://citizenmatters.in/cag-report-stormwater-drains-master-plan-encroachment/">Citizen Matters (2021)</a> and{' '}
+            <a href="https://www.newslaundry.com/2023/12/15/2023/12/07/2022/09/13/bengaluru-floods-anatomy-of-a-drainage-system-gone-horribly-wrong">Newslaundry (2022)</a>;
+            other costs are assumed.
+          </span>
         </footer>
       </main>
     </div>

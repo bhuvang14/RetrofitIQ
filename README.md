@@ -93,7 +93,8 @@ Sources, checks and every sourced or assumed figure: [`docs/data-sources.md`](do
 ### Attribution
 
 - Map data and street map tiles © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, available under the Open Database License (ODbL).
-- Stormwater drain layers from [OpenCity](https://data.opencity.in/dataset/bengaluru-stormwater-drains-maps).
+- Stormwater drain layers from [OpenCity](https://data.opencity.in/dataset/bengaluru-stormwater-drains-maps). Reported as public domain; not re-checked on the dataset page.
+- 3D view buildings, when online: [OpenFreeMap](https://openfreemap.org), © OpenMapTiles.
 - Drain cost figures: [Citizen Matters, 1 December 2021](https://citizenmatters.in/cag-report-stormwater-drains-master-plan-encroachment/) and [Newslaundry, 13 September 2022](https://www.newslaundry.com/2023/12/15/2023/12/07/2022/09/13/bengaluru-floods-anatomy-of-a-drainage-system-gone-horribly-wrong).
 
 ## Limitations
