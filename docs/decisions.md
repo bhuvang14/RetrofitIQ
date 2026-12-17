@@ -58,6 +58,8 @@ Record material decisions here. Do not silently change them. A proposed change s
 **Affected:** backend `guard.py`, `main.py`, `copilot.py`; copilot screen; `contracts/api.md`, `copilot-response.schema.json`. **Tests:** `backend/tests/test_guard.py`, the copilot access-code tests.  
 **Limits:** counts are kept in memory per process; a shared token is not user authentication.
 
+**In short:** the one endpoint that spends money gets a per-caller rate limit, an optional shared access code and an output cap. **If rejected:** remove those and the access-code field; a deployed copilot with a key would then be open to anyone, so it should stay switched off in public.
+
 ## ADR-010 - Upgrade costs carry a range and a basis (contract 1.3)
 
 Status: Proposed (needs the integration owner's approval).
@@ -68,6 +70,8 @@ The placeholder costs were about ten times below published Bengaluru drain figur
 - API options keep `cost_inr` (the base) and add `cost_low_inr`, `cost_high_inr`, `cost_basis`. The result adds `intervention.cost_scenarios`; `schema_version` is 1.2.0.
 - The optimiser runs on base costs and is re-run at the low and high estimates to show whether the plan changes.
 - The real dataset's default budget is Rs 5 crore and its version is `koramangala-80ft-real-0.2`.
+
+**In short:** drain costs come from published city-wide figures with a low and high, and the plan is re-checked at both. **If rejected:** costs revert to another basis (the earlier placeholders were about ten times too low), and the cost range, `cost_scenarios` and contract 1.3 fields go; every spend and plan figure in the demo changes.
 
 ## ADR-011 - Nature-based measures (contract 1.4)
 
@@ -80,6 +84,8 @@ A bioswale, permeable paving and a retention buffer are upgrades that act on one
 - API options add `category`, `measure_type`, `effect_note`; the result adds `intervention.portfolios` and `intervention.effect_scenarios`; `schema_version` is 1.3.0; dataset version `koramangala-80ft-real-0.3`.
 - Effects and costs are assumptions with ranges. At base values no nature-only plan restores a service on this corridor.
 
+**In short:** a bioswale, permeable paving and a retention buffer are added as upgrades with assumed effects and costs. **If rejected:** they and the portfolio and effect comparisons are removed; only grey upgrades remain, and the problem statement's nature-based option is no longer shown.
+
 ## ADR-012 - Equity weighting (contract 1.5)
 
 Status: Proposed (needs the integration owner's approval).
@@ -88,11 +94,15 @@ Status: Proposed (needs the integration owner's approval).
 
 People figures are assumptions. On the real corridor the weighting changes the loss figures but not the best plan in the three demo scenarios.
 
+**In short:** an optional switch weights each facility by the assumed number of people relying on it. **If rejected:** the switch, people figures and `people_affected` go; plans in the three demo scenarios do not change.
+
 ## ADR-013 - Greedy search above 12 upgrades (contract 1.6)
 
 Status: Proposed (needs the integration owner's approval).
 
 No new dependency. Exact search up to 12 candidates, greedy benefit-per-rupee above; see `architecture.md`. The result adds `intervention.optimiser_method` (`ADAPTATION_SIM_EXHAUSTIVE` or `ADAPTATION_SIM_GREEDY`), and `selection_method` takes the same values for automatic choices; `schema_version` is 1.5.0.
+
+**In short:** above 12 candidate upgrades a greedy search replaces trying every combination, and the result says which ran. **If rejected:** larger catalogues need another method or a cap on candidates; catalogues of 12 or fewer are unaffected.
 
 ## ADR-014 - Valley network (Phase 1 of scaling)
 

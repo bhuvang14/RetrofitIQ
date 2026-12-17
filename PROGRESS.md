@@ -1,32 +1,30 @@
-# RetrofitIQ finishing work — progress
+# RetrofitIQ — progress
 
-Branch: `feat/hackathon-finish`, pull request #10, not merged.
+## Current: final completion pass (branch `chore/final-completion`, not merged)
 
-## Next step
-Human follow-ups in `docs/TODO-human.md`; then merge pull request #10. The interface now offers only `koramangala_80ft_real` (mapped locations, assumed engineering values), built by `geospatial/build_corridor.py`; the synthetic networks are test fixtures.
+Next step: review its pull request, then the human follow-ups in `docs/TODO-human.md`.
 
-## Checklist
-- [x] 1. Baseline test run; skipped engine tests reviewed
-- [x] 2. Saved simulate mock matches the backend (already passing at start)
-- [x] 3. Frontend install, test, build (already passing at start)
-- [x] 4. Geospatial tests (20 cases; upgrade catalogue validation added to the loader)
-- [x] 5. Provenance: repo already uses exactly the five classes, so no relabelling; scenario inputs get provenance in task 10
-- [x] 6. Optimiser tests; fixed NaN/infinite inputs; fixed hardened pump failing on power loss
-- [x] 7. Engine optimiser in the backend, with the three strategies compared
-- [x] 8. Geospatial corridor is the default dataset (older datasets kept)
-- [x] 9. Rain + heat tests (engine and API)
-- [x] 10. Contract v1.1 (schemas, mock, models, types, tests)
-- [x] 11. Wind (engine and API; UI with task 17)
-- [x] 12. Air quality (engine and API; UI with task 17)
-- [x] 13. Compound presets (engine and API; UI with task 17)
-- [x] 14. Repair hours, facility weights, ambulance route, +20% rain, sensitivity (endpoint and script)
-- [x] 15-20. App shell and modules 1, 2, 3, 5, 6
-- [x] 21. Limitations panel
-- [x] 22. Frontend tests per module and a live browser walk (`npm run e2e`)
-- [x] 23-24. Copilot
-- [x] 25-30. Docs, STATUS, scripts, demo, CI, graph
+- [x] Bengaluru 3D view, city areas and knock-on to neighbouring areas
+- [x] Report screen loaded on demand; unused three.js dependency removed
+- [x] Unreadable bodies and unknown paths answer in the standard error shape
+- [x] Demo rehearsal and screen-by-screen accessibility check automated
+- [x] Screenshots and demo video captured
+- [x] Deployment steps checked locally (nothing deployed)
+- [x] Data credits shown in the app; licences recorded in `docs/data-sources.md`
+- [x] Documents reconciled with the code (`docs/CONSISTENCY-AUDIT.md`)
 
-## Decisions and assumptions
+| Suite | Result |
+|---|---|
+| Backend | 181 passed |
+| Engine + geospatial | 453 passed |
+| Frontend | 42 passed, build OK |
+| Browser end-to-end (live backend) | 7 passed; 8 with the online rehearsal |
+
+## Earlier: hackathon finishing tasks (merged in pull request #10)
+
+The record below is from that branch. Where it differs from the section above, the section above is current.
+
+## Decisions and assumptions (as recorded then)
 - The branch starts from `feature/next-step`, not from `main`: the brief's description predates the
   frontend-backend integration and real optimiser, which are only on that branch.
 - `git pull --rebase` would rewrite pushed commits and need a force push, which is not allowed.
@@ -53,7 +51,7 @@ Human follow-ups in `docs/TODO-human.md`; then merge pull request #10. The inter
 - Overflow can rise with upgrades (protected drains pass water on); the UI says so.
 - Copilot uses the Anthropic SDK (model claude-opus-5-5, override RETROFITIQ_COPILOT_MODEL), key from ANTHROPIC_API_KEY only. Tested with a mocked client; not run against the live service (no key here).
 - Copilot answers quoting a figure that no tool returned are withheld; numbers written as words are not checked.
-- The copilot endpoint has no authentication or rate limit: anyone who can reach the server can spend the key.
+- The copilot endpoint gained a rate limit and an optional demo token (ADR-009).
 - No `make` on the development laptop, so the one-command script is `scripts/dev.sh`.
 - CI runs backend, engine and frontend tests and the build; the browser test is local only.
 - The five skipped engine tests had expectations that no longer matched the test fixture
@@ -69,28 +67,3 @@ Human follow-ups in `docs/TODO-human.md`; then merge pull request #10. The inter
 | `USER_ASSUMPTION` | capacities, storage, areas, power loads, substation and synthetic costs, thresholds, all scenario inputs |
 | `MODELLED_OUTPUT` | every engine result |
 
-## Hackathon finishing tasks (branch `feat/hackathon-finish`, not merged)
-- [x] 1. Machine-specific files untracked; tooling folders documented (`docs/tooling.md`)
-- [x] 2. Copilot rate limit, optional demo token, output caps (ADR-009)
-- [x] 3. CORS origins and API base address from environment variables
-- [x] 4. Sourced drain cost ranges; plan re-checked at low and high costs (ADR-010)
-- [x] 5. Bioswale, permeable paving, retention buffer; portfolio comparison (ADR-011)
-- [x] 6. Equity weighting by assumed people; ranked retrofit table (ADR-012)
-- [x] 7. Greedy search above 12 upgrades, method reported (ADR-013)
-- [x] 8. Street map with offline plan-view fallback
-- [x] 9. Dashboard demo flow: sliders, impact figures, staged map, ranked table, guided demo
-- [x] 10. Retry and slow-backend states, 3D fallback, asset list with sources, larger text
-- [x] 11. Qualitative check against public flood reports: too coarse to confirm or refute (`docs/validation.md`)
-- [x] 12. Scaling notes: adding a ward or hazard, and calibration data needed (`docs/architecture.md`)
-- [x] 13. Deployment configuration and `docs/DEPLOY.md`; production build checked locally, not deployed
-- [x] 14. README rewritten; screenshots are a placeholder and no licence is chosen
-- [x] 15. Demo script re-checked, including with external network blocked; pitch notes (`docs/PITCH-NOTES.md`)
-- [x] 16. Human follow-ups (`docs/TODO-human.md`)
-
-## Latest test results
-| Suite | Result |
-|---|---|
-| Backend | 154 passed |
-| Engine + geospatial | 395 passed |
-| Frontend | 39 passed, build OK |
-| Browser end-to-end (live backend) | 2 passed |

@@ -9,7 +9,11 @@ scripts/dev.sh setup   # once, needs internet for packages
 scripts/dev.sh run     # backend on :8000, app on http://localhost:5173
 ```
 
-No runtime network access is needed. Two things use it if available: the street map tiles from OpenStreetMap (the dashboard falls back to the drawn plan view when offline, and the "Plan view" button does the same by hand) and the optional copilot, only when `ANTHROPIC_API_KEY` is set.
+No runtime network access is needed. Three things use it if available: street map tiles from OpenStreetMap (the dashboard falls back to the drawn plan view when offline, and the "Plan view" button does the same by hand), 3D buildings from OpenFreeMap (offline, the 3D view shows drains and labels without them) and the optional copilot, only when `ANTHROPIC_API_KEY` is set.
+
+![Dashboard with no internet](images/dashboard-offline.png)
+
+The storyline below is rehearsed automatically, offline and online, by `frontend/e2e/demo-rehearsal.spec.ts` (`REHEARSAL_ONLINE=1` adds the online run). That checks the app and the figures, not your timing.
 
 ## Storyline
 

@@ -2,38 +2,43 @@
 
 ## Decisions
 
-- [ ] Name the integration owner (`STATUS.md`).
-- [ ] Approve API contracts 1.1 to 1.6 and the `upgrade_ids` request field.
-- [ ] Approve or reject ADR-009 to ADR-013 in `docs/decisions.md` (still "Proposed").
-- [ ] Choose a licence and add `LICENSE`. There is none, so others have no permission to reuse the code. Keep the OpenStreetMap (ODbL) and OpenCity attribution whatever is chosen.
-- [ ] Review and merge pull request #10.
-- [ ] Decide what to do with the earlier open pull request (#3).
+| Who | What | Where |
+| --- | --- | --- |
+| Project lead | Name the integration owner | `STATUS.md` |
+| Integration owner | Approve contracts 1.1 to 1.8 and the `upgrade_ids` field (1.9 was approved on 2026-12-17) | `contracts/api.md` |
+| Integration owner | Approve or reject ADR-009 to ADR-016 (still "Proposed") | `docs/decisions.md` |
+| Team | Choose a licence (MIT or Apache-2.0 were suggested) and add `LICENSE`; none means others may not reuse the code | repository root |
+| Reviewer | Review and merge the final pull request | GitHub |
 
-## Needs credentials
+## Needs credentials or accounts
 
-- [ ] Run the copilot against the live model with a real `ANTHROPIC_API_KEY`: ask a few questions, check each answer against the screen, and set a spending limit. It has only been tested with a mocked client.
-- [ ] Deploy the API and site (`docs/DEPLOY.md`). `render.yaml` and `vercel.json` are untried. Set `RETROFITIQ_DEMO_TOKEN` on anything public.
+| Who | What | Where |
+| --- | --- | --- |
+| Holder of an Anthropic key | Ask the live copilot a few questions, check each answer against the screen, set a spending limit. Tested only with a mocked model | `ANTHROPIC_API_KEY`, Copilot screen |
+| Holder of Render and Vercel accounts | Deploy, then open the site from a phone. `render.yaml` and `vercel.json` are untried | `docs/DEPLOY.md` |
 
 ## Before presenting
 
-- [ ] Capture the screenshots and GIF (instructions in `README.md`).
-- [ ] Update the screenshots in the submission PDF, which predate these changes.
-- [ ] Rehearse `docs/DEMO.md` on a clean laptop, once online and once offline.
-- [ ] Check the dashboard on the projector: text size, map colours, and that street map tiles load on the venue network.
-
-## Sources not found or not verified
-
-| Item | State now | What would settle it |
+| Who | What | Where |
 | --- | --- | --- |
-| Substation hardening cost | Assumed, Rs 32 lakh (16 to 64) | A utility or schedule-of-rates figure |
-| Nature-based costs and effects | Assumed | Published Indian figures or a site study |
-| People relying on each facility | Assumed by service type | Enrolment and patient numbers, with permission |
-| Drain upgrade cost | City-wide averages from news reports, not inflation-adjusted | The current BBMP schedule of rates and a drain design |
-| Flood-prone points near 80 Feet Road | No precise public list retrieved | BBMP or KSNDMC flood-prone point data (`docs/validation.md`) |
-| A Deccan Herald article | The site refused the request (HTTP 403), so it is not used | Read it in a browser and add it to `docs/validation.md` if relevant |
+| Presenter | Rehearse on the demo laptop, online and offline, and time it | `docs/DEMO.md` |
+| Presenter | Projector check: text size, map colours, map tiles and 3D buildings on the venue network | the venue |
+| Karthika (pitch owner) | Update the one-page PDF | `visuals-and-pitch/pitch/PDF-UPDATE-NOTES.md` |
 
-## Local knowledge and field checks
+## Field checks and real data
 
-- [ ] Someone who knows the corridor: do the flagged drains and road points match where water collects?
-- [ ] Check that the four facilities and the substation are where the map puts them and still in use.
-- [ ] Survey drain sizes and flow direction; get power feeder information.
+| Who | What | Where |
+| --- | --- | --- |
+| Someone who knows the corridor | Do the flagged drains and road points match where water collects? Are the four facilities and the substation there and in use? | Dashboard, `docs/validation.md` |
+| Team | Get BBMP or KSNDMC flood-prone locations or complaint records | `docs/validation.md` |
+| Team | Drain sizes, levels and flow direction; power feeder records | `docs/architecture.md` |
+| Team | Costs: current BBMP schedule of rates; a utility figure for the substation; published figures for nature-based measures | `docs/data-sources.md` |
+| Team | Enrolment and patient numbers, with permission | `docs/data-sources.md` |
+| Team | Confirm the OpenCity drain layers' licence on the dataset page (recorded as "reported public domain") | `geospatial/city/manifest.json` |
+
+## Code follow-ups for module owners
+
+| Who | What | Where |
+| --- | --- | --- |
+| Simulation-engine owner | A facility's drain link is filed with the road–drain links; the backend filters it out | `simulation-engine/src/hazard_model.py`, `network_from_graph` |
+| App owner | The equity checkbox only ticks after the backend answers | `frontend/src/components/AdaptationOverview.tsx` |

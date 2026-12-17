@@ -2,7 +2,23 @@
 
 All endpoints are served by the same FastAPI application under `/api/v1`. Responses are JSON. Define Pydantic request/response models from these contracts. The frontend and AI copilot must call the same domain services.
 
-## Minimum endpoints
+## Implemented endpoints
+
+The backend serves these. The planned endpoints further down, under "Original plan", are not built.
+
+| Method | Path |
+|---|---|
+| GET | `/health` |
+| GET | `/api/v1/areas`, `/api/v1/areas/{area_id}`, `/api/v1/areas/{area_id}/scene` |
+| POST | `/api/v1/areas/{area_id}/spread` |
+| POST | `/api/simulate`, `/api/sensitivity` |
+| GET, POST | `/api/copilot/status`, `/api/copilot` |
+| GET | `/api/v1/city/catchments`, `/api/v1/city/catchments/{catchment_id}/provenance`, `/api/v1/city/runs/{run_id}` |
+| POST | `/api/v1/city/simulate` |
+
+## Original plan
+
+### Planned endpoints
 
 | Method | Path | Purpose |
 |---|---|---|
@@ -80,7 +96,7 @@ Use consistent JSON errors with `error_code`, safe human-readable `message`, opt
 
 ## Contract version
 
-The implemented contract is **1.8**. Changes since 1.1 are recorded in `docs/decisions.md`.
+The implemented contract is **1.9**. Changes since 1.1 are recorded in `docs/decisions.md`.
 
 - Areas from the city map (1.8, additive): an `area_id` of the form `area_<drain id>` works wherever a dataset
   id does, without being listed. `GET /api/v1/areas/{area_id}` returns one item of the areas response and
@@ -111,10 +127,6 @@ The implemented contract is **1.8**. Changes since 1.1 are recorded in `docs/dec
 - Copilot: `GET /api/copilot/status` adds `token_required`. When a demo token is configured, `POST /api/copilot`
   needs the `X-Demo-Token` header and answers `401 DEMO_TOKEN_REQUIRED` without it. It answers
   `429 RATE_LIMITED` with `Retry-After` when one caller asks too often.
-
-## Implemented so far
-
-`GET /health`, `GET /api/v1/areas` (`areas-response.schema.json`) and `POST /api/simulate` (`simulate.md`, proposed). The rest of this file is not built yet.
 
 - Knock-on to neighbouring areas (1.9, additive): `POST /api/v1/areas/{area_id}/spread` with
   `area-spread-request.schema.json` returns `area-spread-response.schema.json`. It lists only assets outside

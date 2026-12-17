@@ -1,5 +1,7 @@
 # Integration notes and compatibility checklist
 
+> **Historical (16 December 2026).** The geospatial data, upgrade catalogue and integration it waits for have since been merged. Current state: `STATUS.md`.
+
 ## Part 2: current optimiser behaviour
 
 | Question | Answer |

@@ -35,6 +35,8 @@ flowchart TD
 
 ## Notes
 
+- Above 12 upgrades the exhaustive search is replaced by a greedy one (ADR-013), which may not find the best plan.
+
 - The empty subset always fits a non-negative budget, so a plan exists even when
   no upgrade is affordable.
 - The exhaustive search tests at most `2^N` subsets for `N` upgrades.

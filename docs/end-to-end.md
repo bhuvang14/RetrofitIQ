@@ -37,6 +37,8 @@ None are required.
 | `PYTHON` | `npm run e2e` | `backend/.venv` interpreter | Python that runs the backend |
 | `BROWSER_CHANNEL` | `npm run e2e` | `msedge` | Installed browser to drive, e.g. `chrome` |
 
+Deployment variables: `DEPLOY.md`.
+
 ## Tests
 
 ```powershell
@@ -54,12 +56,12 @@ npm run e2e
 |---|---|---|
 | GET | `/health` | Liveness and model version |
 | GET | `/api/v1/areas` | Datasets and their upgrade options |
-| POST | `/api/simulate` | Run a scenario (contract 1.1) |
+| POST | `/api/simulate` | Run a scenario |
 | POST | `/api/sensitivity` | How much the recommendation depends on assumptions |
 | GET | `/api/copilot/status` | Whether the copilot is configured |
 | POST | `/api/copilot` | Ask about a scenario; see `contracts/copilot-response.schema.json` |
 
-The other endpoints in `contracts/api.md` are not built.
+The city-map and area endpoints are listed in `contracts/api.md`.
 
 ## Example
 
@@ -88,12 +90,12 @@ Request:
 
 ## Datasets
 
-The interface offers only `koramangala_80ft_real`. The others are unlisted test fixtures.
+The interface lists `koramangala_80ft_real`, plus areas opened from the City map (`area_<drain id>`). The others are unlisted test fixtures.
 
 | `area_id` | Source | Upgrades |
 |---|---|---|
 | `koramangala_80ft_synthetic` (tests only) | `geospatial/` | 10, illustrative costs |
-| `koramangala_80ft_real` | `geospatial/koramangala_80ft_real.json`, built by `geospatial/build_corridor.py` | 6, illustrative costs. Mapped locations; hydraulics, power links and costs assumed. Map data © OpenStreetMap contributors (ODbL); drains from OpenCity |
+| `koramangala_80ft_real` | `geospatial/koramangala_80ft_real.json`, built by `geospatial/build_corridor.py` | 9 (6 grey, 3 nature-based), screening costs. Mapped locations; hydraulics, power links and costs assumed. Map data © OpenStreetMap contributors (ODbL); drains from OpenCity |
 | `synthetic_corridor_01` | `backend/app/corridor.py` | 2, invented costs |
 | `engine_fixture_base` | `simulation-engine/tests/network_fixture.py` | none |
 | `engine_fixture_blocked_outlet` | same | none |
@@ -107,5 +109,5 @@ The interface offers only `koramangala_80ft_real`. The others are unlisted test 
 - An upgraded drain has unlimited capacity, so upgrades look optimistic and can raise overflow downstream.
 - A drain can report overflow while its state is `normal`.
 - Fallen trees are not cleared by any upgrade, so in some storms no affordable upgrade helps.
-- The copilot endpoint has no authentication or rate limit. Do not expose the backend with a key set.
-- Nothing is stored: there is no run history.
+- The copilot endpoint has a rate limit and an optional shared demo token, which is not user authentication. Set the token before exposing a backend with a key.
+- Only city catchment runs are stored; corridor and area runs are not.
