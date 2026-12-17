@@ -9,7 +9,8 @@ import type { SimulateResponse } from '../types'
 import { nameOf } from './shared'
 
 export default function Dependencies({ result }: { result: SimulateResponse }) {
-  const [step, setStep] = useState(0)
+  // open on the outcome: the first stage is always empty; Play starts again from it
+  const [step, setStep] = useState(result.baseline.frames.length - 1)
   const [selected, setSelected] = useState<string | null>(null)
   const name = nameOf(result.network.assets)
   const before = result.baseline.frames[step]

@@ -1,5 +1,5 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
-import { getCatalogue, simulate, SimulateError, USE_MOCK } from './api/simulate'
+import { getArea, getCatalogue, simulate, SimulateError, USE_MOCK } from './api/simulate'
 import AdaptationOverview from './components/AdaptationOverview'
 import CascadeStages from './components/CascadeStages'
 import Safe3D from './components/Safe3D'
@@ -14,6 +14,7 @@ import Dependencies from './modules/Dependencies'
 import Report from './modules/Report'
 import { activeHazards } from './modules/shared'
 import Simulator from './modules/Simulator'
+import { hasScene as sceneFor } from './scene/useScene'
 import { applyPreset, buildRequest, initialForm, type Form } from './scenario'
 import type { Area, Catalogue, SimulateResponse } from './types'
 
@@ -47,6 +48,15 @@ const fromHash = (): RouteId => {
 }
 
 const SLOW_AFTER_MS = 5000
+
+// areas opened from the city map are remembered in this browser only; the server rebuilds them
+const OPENED = 'retrofitiq.areas'
+const opened = (): string[] => {
+  try { return JSON.parse(localStorage.getItem(OPENED) ?? '[]') } catch { return [] }
+}
+const remember = (id: string) => {
+  try { localStorage.setItem(OPENED, JSON.stringify([id, ...opened().filter((other) => other !== id)].slice(0, 8))) } catch { /* private mode */ }
+}
 
 /** One scenario and one result, shared by every module. */
 export default function App() {
@@ -100,6 +110,9 @@ export default function App() {
     try {
       const found = await getCatalogue()
       setCatalogue(found); choose(found.areas[0], found)
+      const earlier = await Promise.allSettled(USE_MOCK ? [] : opened().map(getArea))
+      const extra = earlier.flatMap((e) => (e.status === 'fulfilled' ? [e.value] : []))
+      if (extra.length) setCatalogue((now) => now && { ...now, areas: [...now.areas, ...extra.filter((a) => !now.areas.some((b) => b.area_id === a.area_id))] })
     } catch (e) {
       setCatalogueError(e instanceof SimulateError ? e.message : 'Could not load the datasets.')
     }
@@ -123,6 +136,17 @@ export default function App() {
     setRoute(id)
     window.location.hash = id
     document.documentElement.scrollTop = 0
+  }
+
+  // from the city map: add the area to the dashboard's list and show it
+  const openArea = async (id: string) => {
+    if (!catalogue) return
+    const found = catalogue.areas.find((a) => a.area_id === id) ?? await getArea(id)
+    const known = { ...catalogue, areas: [...catalogue.areas.filter((a) => a.area_id !== id), found] }
+    remember(id)
+    setCatalogue(known)
+    choose(found, known)
+    openModule('dashboard')
   }
 
   // one press from the 3D view: a weather preset, or the ordinary rainfall it opened with
@@ -163,11 +187,11 @@ export default function App() {
   // the 3D screens stay up, dimmed and marked as updating, while the next run is calculated
   if (result) previous.current = result
   const onScreen = result ?? (busy ? previous.current : null)
-  const hasScene = result?.request.area_id === 'koramangala_80ft_real'
-  const picture = (shown: SimulateResponse) => CAN_DRAW_3D && shown.request.area_id === 'koramangala_80ft_real' && (
+  const hasScene = !!result && sceneFor(result.request.area_id)
+  const picture = (shown: SimulateResponse) => CAN_DRAW_3D && sceneFor(shown.request.area_id) && (
     <Safe3D>
       <Suspense fallback={<p className="notice" role="status">Loading the 3D view…</p>}>
-        <City3D result={shown} busy={busy} onScenario={pickScenario} onUpgrades={pickUpgrades} plain />
+        <City3D result={shown} busy={busy} onScenario={pickScenario} onUpgrades={pickUpgrades} onArea={openArea} plain />
       </Suspense>
     </Safe3D>
   )
@@ -191,7 +215,7 @@ export default function App() {
     }
     if (id === 'dashboard' && onScreen) {
       return (
-        <Dashboard result={onScreen} busy={busy} onScenario={pickScenario} onUpgrades={pickUpgrades}
+        <Dashboard result={onScreen} busy={busy} onScenario={pickScenario} onUpgrades={pickUpgrades} onArea={openArea}
           onRain={(mm) => adjust({ rain_depth_mm: String(mm), preset: 'custom' })}
           onBudget={(rupees) => adjust({ budget_inr: String(rupees) })} />
       )
@@ -251,7 +275,7 @@ export default function App() {
       </header>
       <main>
         {route === 'city' ? (
-          <Suspense fallback={<p className="notice" role="status">Loading the city screen…</p>}><City /></Suspense>
+          <Suspense fallback={<p className="notice" role="status">Loading the city screen…</p>}><City onOpen={openArea} /></Suspense>
         ) : page ? (
           <div className="page-head">
             <h1>{page.title}</h1>

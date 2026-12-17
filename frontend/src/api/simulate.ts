@@ -1,4 +1,5 @@
-import type { Catalogue, CopilotReply, SensitivityResponse, SimulateRequest, SimulateResponse, CityCatalogue, CityRequest, CityResult } from '../types'
+import type { Scene } from '../scene/useScene'
+import type { Area, Catalogue, CopilotReply, SensitivityResponse, SimulateRequest, SimulateResponse, CityCatalogue, CityRequest, CityResult, SpreadRequest, SpreadResult } from '../types'
 
 // Only for UI development without a backend. The real workflow never uses saved data.
 export const USE_MOCK = import.meta.env.VITE_USE_MOCK === 'true'
@@ -142,6 +143,24 @@ export async function getCityCatchments(): Promise<CityCatalogue> {
 
 export async function simulateCity(request: CityRequest): Promise<CityResult> {
   const body = await call('/api/v1/city/simulate', post(request))
+  if (!body?.summary) throw new SimulateError('The backend returned an incomplete result.')
+  return body
+}
+
+export async function getArea(areaId: string): Promise<Area> {
+  const body = await call(`/api/v1/areas/${encodeURIComponent(areaId)}`)
+  if (!body?.area_id || !Array.isArray(body.upgrades)) throw new SimulateError('The backend returned an incomplete area.')
+  return body
+}
+
+export async function getScene(areaId: string): Promise<Scene> {
+  const body = await call(`/api/v1/areas/${encodeURIComponent(areaId)}/scene`)
+  if (!Array.isArray(body?.buildings)) throw new SimulateError('The backend returned an incomplete scene.')
+  return body
+}
+
+export async function getSpread(areaId: string, request: SpreadRequest): Promise<SpreadResult> {
+  const body = await call(`/api/v1/areas/${encodeURIComponent(areaId)}/spread`, post(request))
   if (!body?.summary) throw new SimulateError('The backend returned an incomplete result.')
   return body
 }

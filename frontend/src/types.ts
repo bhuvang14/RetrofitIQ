@@ -406,3 +406,17 @@ export interface CityResult {
   assumptions: string[]
   limitations: string[]
 }
+
+export interface SpreadRequest {
+  rain_depth_mm: number
+  duration_hours: number
+  road_overflow_m3: number
+  failed_power: string[]
+}
+
+export interface SpreadResult {
+  summary: { drains: number; extra_overflow_m3: number; roads: number; facilities: number; people_affected: number }
+  drains: { asset_id: string; lat: number; lon: number }[]
+  roads: { asset_id: string; lat: number; lon: number; name: string }[]
+  facilities: { asset_id: string; lat: number; lon: number; name: string }[]
+}

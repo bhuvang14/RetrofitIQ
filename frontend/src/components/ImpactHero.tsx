@@ -1,3 +1,4 @@
+import { hasScene } from '../scene/useScene'
 import { useEffect, useRef, useState } from 'react'
 import { money, number } from '../format'
 import type { SimulateResponse } from '../types'
@@ -92,7 +93,7 @@ export default function ImpactHero({ result, busy, onRain, onBudget }: Props) {
           max={Math.max(100_000_000, result.intervention.budget_inr)} step={2_500_000} show={money}
           disabled={busy} onCommit={onBudget} />
         <button type="button" className="primary-cta" disabled={busy} onClick={() => go(0)}>▶ Start guided demo</button>
-        {result.request.area_id === 'koramangala_80ft_real' && (
+        {hasScene(result.request.area_id) && (
           <button type="button"
             onClick={() => document.getElementById('view-3d')?.scrollIntoView?.({ behavior: 'smooth' })}>Open the 3D view</button>
         )}

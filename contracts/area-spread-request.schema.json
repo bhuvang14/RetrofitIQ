@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "POST /api/v1/areas/{area_id}/spread request",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "rain_depth_mm"
+  ],
+  "properties": {
+    "rain_depth_mm": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 500
+    },
+    "duration_hours": {
+      "type": "number",
+      "exclusiveMinimum": 0,
+      "maximum": 24
+    },
+    "road_overflow_m3": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 100000
+    },
+    "failed_power": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "maxItems": 20
+    }
+  }
+}

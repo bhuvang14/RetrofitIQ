@@ -6,6 +6,8 @@ const python = process.env.PYTHON ??
 
 export default defineConfig({
   testDir: 'e2e',
+  workers: 1, // one backend serves them all, and a slow simulation would stall the others
+  timeout: 90_000,
   use: { baseURL: 'http://localhost:5299', channel: process.env.BROWSER_CHANNEL ?? 'msedge' },
   webServer: [
     {

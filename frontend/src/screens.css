@@ -198,3 +198,31 @@
 #root .city-figures { display: flex; flex-wrap: wrap; gap: 12px; padding: 0; margin: 0 0 12px; list-style: none; }
 #root .city-figures li { background: #fff; border: 1px solid #d8dee4; border-radius: 8px; padding: 10px 14px; min-width: 9rem; }
 #root .city-figures strong { display: block; font-size: 1.5rem; }
+
+/* the 3D view on the city map */
+.command-stage .city-view canvas { display: block; }
+.map-tag { padding: 2px 7px; border-radius: 6px; color: #fff; font-size: .72rem; font-weight: 600; white-space: nowrap; pointer-events: none; }
+.weather { position: absolute; inset: 0; pointer-events: none; border-radius: 10px; }
+.weather.hot { background: rgba(255,140,40,.14); }
+.area-error { position: absolute; left: 10px; right: 10px; bottom: 56px; margin: 0; padding: 6px 10px; border-radius: 8px; background: #fff1f2; color: #9f1239; font-size: .8rem; }
+.knock-on p { margin: 3px 0; }
+.knock-on strong { font-size: 1.2rem; color: #6d28d9; }
+.command-stage .timeline { bottom: 34px; }
+.command-stage .area-error { bottom: 80px; }
+
+/* rain, and one step flowing into the next */
+.storm-sky { position: absolute; inset: 0; pointer-events: none; border-radius: 10px; background: linear-gradient(to bottom, rgba(36,52,82,.55), rgba(62,86,122,.26) 45%, rgba(62,86,122,.12)); }
+.command-stage .rain-canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.map-tag { display: inline-block; animation: tag-in .45s ease-out; }
+@keyframes tag-in { from { opacity: 0; transform: translateY(8px) scale(.85); } }
+.step-caption { position: absolute; left: 50%; bottom: 82px; transform: translateX(-50%); max-width: 80%; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 7px 16px; border-radius: 10px; background: rgba(16,28,52,.86); color: #fff; font-size: .8rem; text-align: center; pointer-events: none; }
+.step-caption strong { font-size: .7rem; letter-spacing: .08em; text-transform: uppercase; color: #9fc0ff; }
+.step-caption span { animation: tag-in .35s ease-out; }
+.command .timeline button { position: relative; overflow: hidden; }
+.command .timeline button::after { content: ''; position: absolute; left: 0; bottom: 0; height: 4px; width: var(--fill, 0%); background: #22c55e; }
+@media (prefers-reduced-motion: reduce) { .map-tag, .step-caption span { animation: none; } }
+
+/* a tick box sits beside its words, not stretched across the form */
+#root main input[type='checkbox'] { width: auto; min-width: 0; flex: none; justify-self: start; }
+.cascade svg { max-height: 360px; }
+.corridor .node rect, .corridor .node circle, .corridor .node polygon { transition: fill .6s, stroke .6s; }

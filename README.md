@@ -20,7 +20,7 @@ One web application over one FastAPI backend, studying the 80 Feet Road corridor
 | Adaptation | Upgrade plans within a budget, grey against nature-based, equity weighting, cost uncertainty |
 | Impact report | Sensitivity check and a downloadable HTML report |
 
-A 3D view of the corridor shows mapped buildings, streets and drains.
+The 3D view is a map of Bengaluru: click any mapped drain to open that neighbourhood, and see what its water and power cuts do to the areas around it.
 
 **Hazards:** rainfall drives a drainage balance and a road-blocking proxy; heat derates heat-sensitive substations; wind applies threshold rules to assumed exposed trees, power lines and drains; air quality adjusts demand and repair time.
 
@@ -61,6 +61,7 @@ scripts/dev.sh run     # http://localhost:5173
 PowerShell without Git Bash: [`docs/end-to-end.md`](docs/end-to-end.md).
 
 - The **City map** screen runs one derived drain catchment anywhere in Bengaluru, from a map store committed in the repository.
+- Click a drain there and press **Open in dashboard** to see that neighbourhood on all six screens, with its own 3D view.
 - No API key is needed. Only the copilot uses one (`ANTHROPIC_API_KEY`, see [`.env.example`](.env.example)).
 - Without internet the street map falls back to a drawn plan view.
 - If the backend cannot run, open [`docs/demo/index.html`](docs/demo/index.html) for recorded results.

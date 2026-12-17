@@ -80,7 +80,12 @@ Use consistent JSON errors with `error_code`, safe human-readable `message`, opt
 
 ## Contract version
 
-The implemented contract is **1.7**. Changes since 1.1 are recorded in `docs/decisions.md`.
+The implemented contract is **1.8**. Changes since 1.1 are recorded in `docs/decisions.md`.
+
+- Areas from the city map (1.8, additive): an `area_id` of the form `area_<drain id>` works wherever a dataset
+  id does, without being listed. `GET /api/v1/areas/{area_id}` returns one item of the areas response and
+  `GET /api/v1/areas/{area_id}/scene` its 3D scene (`area-scene.schema.json`). A drain with no facility
+  nearby answers `404 NOT_FOUND`.
 
 - City store (1.7, additive): the simulate result adds `provenance_summary` (counts of input values by
   provenance class; `null` for networks without labels) and its `schema_version` is `1.6.0`. New endpoints,
@@ -110,3 +115,8 @@ The implemented contract is **1.7**. Changes since 1.1 are recorded in `docs/dec
 ## Implemented so far
 
 `GET /health`, `GET /api/v1/areas` (`areas-response.schema.json`) and `POST /api/simulate` (`simulate.md`, proposed). The rest of this file is not built yet.
+
+- Knock-on to neighbouring areas (1.9, additive): `POST /api/v1/areas/{area_id}/spread` with
+  `area-spread-request.schema.json` returns `area-spread-response.schema.json`. It lists only assets outside
+  the area that are worse with the area's water and failed substations than without them. Areas built from
+  the city map only; other ids answer `404 NOT_FOUND`.
