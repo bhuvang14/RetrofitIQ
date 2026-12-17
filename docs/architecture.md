@@ -92,7 +92,7 @@ Measured on one Windows laptop on 17 December 2026 with the FastAPI test client 
 | City catchment list | 0.01 s |
 | Optimiser: corridor 9 upgrades / city area 10 upgrades, exhaustive | 0.06 s / 0.11 s |
 
-Frontend build (minified, gzip in brackets): the first load is 287 kB (88 kB), the report chunk 222 kB (68 kB), and the map drawing library 1,118 kB (310 kB) plus its 525 kB worker, loaded only when a map opens. Before splitting the report out, the first load was 510 kB (157 kB).
+Frontend build (minified, gzip in brackets): the first load is 288 kB (89 kB), the report chunk 222 kB (68 kB), and the map drawing library 1,118 kB (310 kB) plus its 525 kB worker, loaded only when a map opens. Before splitting the report out, the first load was 510 kB (157 kB).
 
 ## Adding a ward
 
