@@ -1,133 +1,164 @@
 # RetrofitIQ
 
-**Climate-resilient infrastructure screening for Bengaluru neighbourhoods.**
-Built for CODE4CLIMATE, Problem Statement 7.
+**See what a storm does to a Bengaluru neighbourhood's drains, roads, power and services, and which upgrade to pay for first.**
 
-RetrofitIQ stresses a small infrastructure network with a climate scenario, follows how one failure leads to the next, and compares what to upgrade first within a budget.
+Built by Team Abyss (18) for CODE4CLIMATE, Problem Statement 7: Climate-Resilient Infrastructure and Urban Planning.
+
+![RetrofitIQ 3D view](docs/images/3d-view.png)
 
 > **Screening-level prototype.** Locations are mapped; engineering values are assumed. It is not validated, and no output is a flood forecast, a flood depth, a live warning or a certified design.
 
-## What we are building
+**Contents:** [Run it](#run-it-on-your-computer) · [Try this](#a-five-minute-tour) · [Troubleshooting](#troubleshooting) · [What it does](#what-it-does) · [How it works](#how-it-works) · [Data](#data-and-provenance) · [Limitations](#limitations) · [Developers](#for-developers)
 
-One web application over one FastAPI backend. The reference study area is the 80 Feet Road corridor in Koramangala; the City map opens other drain neighbourhoods. The six module screens read the same scenario result.
+## Run it on your computer
 
-| Module | What it does |
+### 1. Install two free programs
+
+| Program | Version | Download |
+| --- | --- | --- |
+| Python | 3.11 or newer | <https://www.python.org/downloads/> — on Windows, tick **Add python.exe to PATH** |
+| Node.js | 22.12 or newer (the LTS or 24) | <https://nodejs.org/> |
+
+### 2. Get the code
+
+On the GitHub page press the green **Code** button, choose **Download ZIP**, and unzip it (Windows: right-click the file, **Extract All**). No Git needed.
+
+### 3. Start it
+
+**Windows:** open the unzipped folder and double-click **`start.bat`**. If Windows shows a "protected your PC" box, choose **More info > Run anyway**.
+
+**macOS or Linux:** open a terminal in the unzipped folder and run
+
+```bash
+sh start.sh
+```
+
+The first run downloads packages, so it needs internet and takes a few minutes. When it is ready, open **<http://localhost:8000>** (Windows opens it for you). Keep the window open while you use the app; close it, or press Ctrl+C, to stop.
+
+### Do I need internet afterwards?
+
+No for the simulations. With internet you also get street-map tiles and 3D buildings; without it the app shows a drawn plan view.
+
+No API key is needed either. Only the optional Copilot screen uses one.
+
+## A five-minute tour
+
+1. **Dashboard:** press **Start guided demo**. Then **Open the 3D view** and **▶ Play** to watch the storm unfold in four steps.
+2. **Scenario simulator:** choose the preset **Storm (rain and wind)** and press **Run simulation**.
+3. **Dependencies:** step through t0 to t3 to see one failure lead to the next.
+4. **Adaptation:** compare grey, nature-based and mixed plans; tick **Weight by people affected**.
+5. **Impact report:** run the sensitivity check and download the report.
+6. **City map:** press **Run catchment**, click a drain and **Open in dashboard (3D)** to see what that neighbourhood does to the areas around it.
+
+The full script with expected figures is in [`docs/DEMO.md`](docs/DEMO.md).
+
+## Troubleshooting
+
+| Problem | What to do |
 | --- | --- |
-| Dashboard | Rain and budget controls, people and services affected, a map of the cascade, a ranked retrofit table and a guided demo |
-| Scenario simulator | Rain, temperature, wind speed, air-quality index, thresholds and repair times, with presets |
-| Dependencies | Replays the failure in four model stages and ranks choke points |
-| Copilot | Answers questions by calling the same backend services (optional, needs an API key) |
-| Adaptation | Upgrade plans within a budget, grey against nature-based, equity weighting, cost uncertainty |
+| "Python is not installed" or "Node.js is not installed" | Install it from the table above, then close the window and start again so it is found |
+| Packages fail to download | Check your internet connection; on office or college networks try a phone hotspot |
+| "address already in use" on port 8000 | Close the other program using it, or an earlier RetrofitIQ window |
+| Build fails with an error about the Node version | Update Node.js |
+| Map is blank or shows a plan view | No internet; the app still works |
+| Something broke in setup | Delete `backend/.venv` and `frontend/node_modules`, then start again |
+| Cannot run it at all | Open [`docs/demo/index.html`](docs/demo/index.html) for recorded results |
+
+## What it does
+
+| Screen | What you get |
+| --- | --- |
+| Dashboard | Rain and budget controls, people and services affected, the cascade on a map and in 3D, ranked retrofits |
+| Scenario simulator | Rain, temperature, wind and air quality, thresholds and repair times, with presets |
+| Dependencies | The failure replayed in four stages, and the choke points that matter most |
+| Copilot | Questions answered from the same backend results (optional) |
+| Adaptation | The best upgrades within a budget, with cost ranges and equity weighting |
 | Impact report | Sensitivity check and a downloadable HTML report |
-| City map | Every mapped primary and secondary drain; run one catchment, or open a neighbourhood |
+| City map | Bengaluru's primary and secondary drains: run a catchment or open a neighbourhood |
 
-The 3D view is a map of Bengaluru: click any mapped drain to open that neighbourhood, and see what its water and power cuts do to the areas around it.
+![Upgrade portfolios](docs/images/portfolios.png)
+![City map](docs/images/city-map.png)
 
-**Hazards:** rainfall drives a drainage balance and a road-blocking proxy; heat derates heat-sensitive substations; wind applies threshold rules to assumed exposed trees, power lines and drains; air quality adjusts demand and repair time.
+More screenshots and a [demo video](docs/images/demo.webm) are in [`docs/images/`](docs/images/).
 
-**Adaptation:** drain enlargement, substation hardening, bioswale, permeable paving and a retention buffer, each with a low, base and high cost. Up to 12 options every combination is tried; above that a greedy search is used and the result says so.
-
-## How it fits together
+## How it works
 
 ```mermaid
 flowchart LR
-  subgraph Data
-    OSM[OpenStreetMap and OpenCity drain layers] --> Build[geospatial/build_corridor.py]
-    Build --> Files[Corridor and upgrade files with provenance labels]
-  end
-  subgraph Backend[FastAPI backend]
-    API[API and contracts]
-    Engine[Simulation engine: drainage, cascade, heat, wind, optimiser]
-    Tools[Copilot tools]
-    API --> Engine
-    Tools --> Engine
-  end
-  Files --> Engine
-  UI[React interface: six modules, maps, 3D] <--> API
-  LLM[Language model, optional] <--> Tools
+  OSM[OpenStreetMap and OpenCity drain layers] --> Files[Data files with provenance labels]
+  Files --> Engine[Python simulation engine: drainage, cascade, heat, wind, optimiser]
+  Engine --> API[FastAPI backend]
+  API <--> UI[React interface: maps and 3D]
+  LLM[Language model, optional] <--> API
 ```
 
-The frontend only displays results; all engineering numbers are calculated in the backend. The language model never calculates metrics.
+All engineering numbers are calculated by the engine; the screens only display them, and the language model never calculates. Up to 12 upgrades every affordable combination is tried; above that a greedy search is used and the result says so. More: [`docs/architecture.md`](docs/architecture.md).
 
-## Quickstart
+## Data and provenance
 
-Needs Python 3.11 or later and Node 24. From the repository root, in Git Bash, macOS or Linux:
+Every asset and parameter carries one of five labels:
+
+| Label | Meaning |
+| --- | --- |
+| `REAL_SOURCE_GEOMETRY` | Locations, street names and road connectivity from a cited map source |
+| `ESTIMATED_ATTRIBUTE` | Estimated from a stated basis, such as drain costs |
+| `SYNTHETIC_ASSET` | Invented assets |
+| `USER_ASSUMPTION` | Chosen by us: capacities, flow direction, power links, thresholds, people served, nature-based effects |
+| `MODELLED_OUTPUT` | Anything calculated by a run |
+
+Every figure and source: [`docs/data-sources.md`](docs/data-sources.md).
+
+**Attribution**
+
+- Map data and street-map tiles © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors (ODbL).
+- Stormwater drain layers from [OpenCity](https://data.opencity.in/dataset/bengaluru-stormwater-drains-maps), reported as public domain; not re-checked.
+- 3D buildings when online: [OpenFreeMap](https://openfreemap.org), © OpenMapTiles.
+- Drain costs: [Citizen Matters, 2021](https://citizenmatters.in/cag-report-stormwater-drains-master-plan-encroachment/) and [Newslaundry, 2022](https://www.newslaundry.com/2023/12/15/2023/12/07/2022/09/13/bengaluru-floods-anatomy-of-a-drainage-system-gone-horribly-wrong).
+
+## Limitations
+
+- Not validated against observations ([`docs/validation.md`](docs/validation.md)).
+- Drain capacities, storage, catchment areas and flow direction are assumed, not surveyed.
+- Road blocking is a proxy rule on drain overflow, not flood depth or extent.
+- Which substation, drain and road each facility depends on is assumed.
+- An upgraded drain is treated as having unlimited capacity, which is optimistic.
+- Costs are screening estimates, not quotes; substation and nature-based costs have no source.
+- People-affected figures are assumed by service type.
+- The Copilot has only been tested with a mocked model.
+
+## For developers
 
 ```bash
 scripts/dev.sh setup   # virtualenv and npm packages
 scripts/dev.sh test    # backend, engine, frontend tests and build
-scripts/dev.sh run     # http://localhost:5173
+scripts/dev.sh run     # development servers at http://localhost:5173
+scripts/dev.sh e2e     # browser tests
 ```
 
-PowerShell without Git Bash: [`docs/end-to-end.md`](docs/end-to-end.md).
+Without Git Bash: [`docs/end-to-end.md`](docs/end-to-end.md). Deployment: [`docs/DEPLOY.md`](docs/DEPLOY.md).
 
-- The **City map** screen runs one derived drain catchment anywhere in Bengaluru, from a map store committed in the repository.
-- Click a drain there and press **Open in dashboard** to see that neighbourhood on all six screens, with its own 3D view.
-- No API key is needed. Only the copilot uses one (`ANTHROPIC_API_KEY`, see [`.env.example`](.env.example)).
-- Without internet the street map falls back to a drawn plan view.
-- If the backend cannot run, open [`docs/demo/index.html`](docs/demo/index.html) for recorded results.
-- Demo script: [`docs/DEMO.md`](docs/DEMO.md). Deployment: [`docs/DEPLOY.md`](docs/DEPLOY.md).
+**Copilot (optional):** copy `.env.example` to `.env` and set `ANTHROPIC_API_KEY`. Never commit `.env`.
 
-## Screenshots
-
-Captured from the running app by `frontend/tools/capture-screenshots.mjs`. All figures shown are modelled from assumed engineering values.
-
-![Dashboard](docs/images/dashboard.png)
-![3D view](docs/images/3d-view.png)
-![Cascade, stage by stage](docs/images/cascade-stages.png)
-![Upgrade portfolios](docs/images/portfolios.png)
-![City map](docs/images/city-map.png)
-
-More, including the same screens with no internet (`*-offline.png`), are in [`docs/images/`](docs/images/). A recording of the guided demo is [`docs/images/demo.webm`](docs/images/demo.webm) (WebM video rather than a GIF: no GIF converter was available).
-
-## Data and provenance
-
-Every asset and parameter carries one of five classes:
-
-| Class | Meaning here |
+| Folder | Contents |
 | --- | --- |
-| `REAL_SOURCE_GEOMETRY` | Locations, street names and road connectivity from a cited map source |
-| `ESTIMATED_ATTRIBUTE` | Estimated from a stated basis, such as drain costs and facility weights |
-| `SYNTHETIC_ASSET` | Invented assets, used in the synthetic test corridor |
-| `USER_ASSUMPTION` | Chosen by us: capacities, flow direction, power links, thresholds, people served, nature-based effects |
-| `MODELLED_OUTPUT` | Anything calculated by a run |
+| `frontend/` | React application |
+| `backend/` | FastAPI application |
+| `simulation-engine/` | Deterministic engine and tests |
+| `geospatial/` | Map data, ingest scripts and upgrade catalogues |
+| `contracts/` | Shared schemas and API description |
+| `docs/` | Architecture, methods, data, demo and deployment |
+| `visuals-and-pitch/` | Diagrams and pitch material |
+| `graphify-out/`, `.claude/`, `.opencode/` | Developer tooling, not needed to run ([`docs/tooling.md`](docs/tooling.md)) |
 
-Sources, checks and every sourced or assumed figure: [`docs/data-sources.md`](docs/data-sources.md) and [`simulation-engine/data/DATA_PROVENANCE.md`](simulation-engine/data/DATA_PROVENANCE.md).
+## Team
 
-### Attribution
+| Member | Work |
+| --- | --- |
+| [Abhayraj Anegundi](https://github.com/Abhayraj0Anegundi) | API contracts, backend, web app, integration and testing |
+| [Bhuvan G](https://github.com/bhuvang14) | Geospatial corridor, data loader, upgrade catalogue, repository host |
+| [Karthika](https://github.com/Karthika-K27) | Upgrade optimiser, sensitivity tests, pitch and visuals |
+| [Nathan](https://github.com/Phoenix2577) | Simulation engine: rainfall, drainage, cascading failures, heat |
 
-- Map data and street map tiles © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, available under the Open Database License (ODbL).
-- Stormwater drain layers from [OpenCity](https://data.opencity.in/dataset/bengaluru-stormwater-drains-maps). Reported as public domain; not re-checked on the dataset page.
-- 3D view buildings, when online: [OpenFreeMap](https://openfreemap.org), © OpenMapTiles.
-- Drain cost figures: [Citizen Matters, 1 December 2021](https://citizenmatters.in/cag-report-stormwater-drains-master-plan-encroachment/) and [Newslaundry, 13 September 2022](https://www.newslaundry.com/2023/12/15/2023/12/07/2022/09/13/bengaluru-floods-anatomy-of-a-drainage-system-gone-horribly-wrong).
+## Status and licence
 
-## Limitations
-
-- Not validated against observations. A qualitative check against public flood reports could neither confirm nor refute the flagged locations: [`docs/validation.md`](docs/validation.md).
-- Drain capacities, storage, catchment areas and flow direction are assumed, not surveyed.
-- Road blocking is a proxy rule on drain overflow, not flood depth or extent.
-- Which substation, drain and road each facility depends on is assumed, and only one route to each facility is modelled.
-- An upgraded drain is treated as having unlimited capacity, which is optimistic. It can pass more water downstream.
-- Costs are screening estimates, not quotes. The substation and nature-based costs and effects have no source.
-- People-affected figures are assumed by service type, not census, patient or enrolment data.
-- The copilot has been tested with a mocked model client only.
-
-## Scaling to new wards and hazards
-
-The City map already covers the city's primary and secondary drains one catchment at a time, with coarser assumptions than the corridor ([`docs/data-sources.md`](docs/data-sources.md)). A new ward means ingesting its map and drain data, passing the provenance checks and registering a dataset; the API contracts stay the same. The corridor ingest script is specific to this corridor; areas opened from the City map are built by rule (ADR-016) and nobody has checked any of them individually. [`docs/architecture.md`](docs/architecture.md) gives the steps, how a new hazard plugs in, and which survey data would replace which assumptions.
-
-## Repository layout
-
-- `frontend/`: the React application.
-- `backend/`: the FastAPI application.
-- `simulation-engine/`: the deterministic Python engine and its tests.
-- `geospatial/`: map ingest, corridor files, upgrade catalogues and loader.
-- `contracts/`: shared schemas, examples and the API description.
-- `docs/`: architecture, methods, decisions, data, demo and deployment.
-- `visuals-and-pitch/`: diagrams and pitch material.
-
-Team workflow and ownership: [`docs/team-roles.md`](docs/team-roles.md) and [`docs/agent-workflow.md`](docs/agent-workflow.md). What the tracked tooling folders are: [`docs/tooling.md`](docs/tooling.md).
-
-## Current status
-
-The six modules, City map, four hazards, optimiser, report export, copilot and 3D views are built. Tests on 17 December 2026: 181 backend, 453 engine and geospatial, 42 frontend and 7 browser tests passed. Not done: validation against observations, a run of the copilot against a live model, deployment, and a licence choice. Details: [`STATUS.md`](STATUS.md).
+Current state and test counts: [`STATUS.md`](STATUS.md). No licence has been chosen yet.

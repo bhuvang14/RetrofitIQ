@@ -4,7 +4,7 @@ None of these folders is part of the application. Removing them does not change 
 
 | Path | What it is | Tracked |
 |---|---|---|
-| `graphify-out/` | A generated map of the code (files and how they call each other) used by coding agents. Rebuild with `graphify update .`. | Yes, except the files that hold one machine's local paths and the dated backups |
+| `graphify-out/` | A generated map of the code (files and how they call each other) used by coding agents. Rebuild with `graphify update .`. | The graph and report only; the cache, note export, local paths and dated backups are ignored |
 | `.claude/` | Settings and skills for Claude Code | Yes, shared by the team |
 | `.opencode/`, `opencode.json` | The same for OpenCode | Yes, shared by the team |
 
