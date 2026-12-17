@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { getSpread } from '../api/simulate'
 import { useScene, type Scene } from '../scene/useScene'
-import { costRange, money } from '../format'
+import { costRange, money, number } from '../format'
 import type { Asset, Frame, SimulateResponse, SpreadResult } from '../types'
 import AreaMap, { type LonLat, type Shape, type Tag } from './AreaMap'
 import CategoryTag from './CategoryTag'
@@ -552,8 +552,8 @@ function View({ scene: model, result, busy, onScenario, onUpgrades, plain, onAre
 
           <h3>Today → with upgrades</h3>
           <dl>
-            <dt>Places without service</dt><dd>{places.baseline} → {places.after}</dd>
-            <dt>Service loss points</dt><dd>{loss.baseline} → {loss.after}</dd>
+            <dt>Places without service</dt><dd>{number(places.baseline)} → {number(places.after)}</dd>
+            <dt>Service loss points</dt><dd>{number(loss.baseline)} → {number(loss.after)}</dd>
             {weather.depth > 0 && (
               <>
                 <dt>Buildings nearby</dt>
