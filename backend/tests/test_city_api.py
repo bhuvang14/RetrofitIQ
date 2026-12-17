@@ -49,6 +49,8 @@ def test_a_run_matches_the_contract_and_stays_in_scope():
     assert body["summary"]["overflowing_drains"] == len(body["affected"]["drains"]) > 0
     assert 0 < body["provenance_summary"]["user_assumption_share"] < 1
     assert not any(c["asset_id"] == "rd_gateway" for c in body["choke_points"])
+    labels = [c["label"] for c in body["choke_points"]]
+    assert len(set(labels)) == len(labels) and "Substation" not in labels
 
 
 def test_dry_weather_loses_nothing():

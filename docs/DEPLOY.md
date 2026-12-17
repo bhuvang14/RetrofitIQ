@@ -72,3 +72,7 @@ npm run preview -- --host 127.0.0.1
 Open `http://127.0.0.1:4173`. In the browser's network panel, requests should go to port 8000 and succeed.
 
 The build warns that some chunks exceed 500 kB (the 3D view is the largest and loads only when opened).
+
+## City map
+
+The city store and map tiles are in the repository, so there is nothing extra to build. The backend unpacks the store into `data/local-only/` on first use, so that folder must be writable. Set `RETROFITIQ_RUNS_DB` to keep stored city runs across redeploys. The tile file is read by byte range, so the frontend host must support range requests.

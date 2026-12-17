@@ -104,3 +104,17 @@ Status: Proposed (needs the integration owner's approval).
 - Valley files are built by `geospatial/build_valley.py`, a separate script that reuses `build_corridor.py`, so the corridor ingest is untouched.
 - `osmium` is needed only to rebuild map data (`geospatial/requirements-etl.txt`).
 - One synthetic gateway node joins the main roads leaving the area, because the engine supports a single entry point.
+
+## ADR-015 - City store and catchment runs (Phase 2 of scaling, contract 1.7)
+
+Status: Proposed (needs the integration owner's approval).
+
+- **Store.** Plain SQLite with R*Tree, not PostGIS or SpatiaLite: neither a database server nor the SpatiaLite module was available, and the demo must run offline. The only spatial query needed is a bounding box. A compressed copy is committed (`geospatial/city/city.sqlite.gz`) and unpacked to `data/local-only/` on first use. PostGIS is deferred.
+- **Catchments.** No boundary file was obtained, so a catchment is one connected group of primary and secondary drain lines. Its outlet is assumed to be the drain point furthest from the city centre.
+- **Scope.** A run loads one catchment, or only what drains into a chosen reach (recursive SQL). The city is never loaded or evaluated in one process.
+- **Choke points.** Scoring reads dominators of the access network computed once per scope instead of rerunning the cascade for each asset. The old method is kept, and tests require identical scores. On the valley network it took 367 s against 1.28 s.
+- **Tertiary drains** are context only: a count and length per catchment and a map layer.
+- **Runs** are stored in SQLite; triggers forbid update and delete. The run ID hashes dataset version, model version and request. No more than 2,000 runs are kept; later ones are computed but not stored.
+- **Provenance.** A ledger table counts input values by class for each catchment, and results carry `provenance_summary`.
+- **Map.** The City screen uses MapLibre GL with PMTiles (`frontend/public/tiles/city.pmtiles`), read by byte range. The corridor screens keep their Leaflet map.
+- **Contract 1.7** is additive: `provenance_summary` on simulate results and four city endpoints.

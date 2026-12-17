@@ -1,4 +1,4 @@
-import type { Catalogue, CopilotReply, SensitivityResponse, SimulateRequest, SimulateResponse } from '../types'
+import type { Catalogue, CopilotReply, SensitivityResponse, SimulateRequest, SimulateResponse, CityCatalogue, CityRequest, CityResult } from '../types'
 
 // Only for UI development without a backend. The real workflow never uses saved data.
 export const USE_MOCK = import.meta.env.VITE_USE_MOCK === 'true'
@@ -131,5 +131,17 @@ export async function askCopilot(question: string, scenario: SimulateRequest, to
   if (!Array.isArray(body?.tool_calls)) {
     throw new SimulateError('The backend response does not match the expected format.')
   }
+  return body
+}
+
+export async function getCityCatchments(): Promise<CityCatalogue> {
+  const body = await call('/api/v1/city/catchments')
+  if (!Array.isArray(body?.catchments)) throw new SimulateError('The backend returned no catchments.')
+  return body
+}
+
+export async function simulateCity(request: CityRequest): Promise<CityResult> {
+  const body = await call('/api/v1/city/simulate', post(request))
+  if (!body?.summary) throw new SimulateError('The backend returned an incomplete result.')
   return body
 }

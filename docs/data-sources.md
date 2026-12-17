@@ -106,3 +106,20 @@ Files in `geospatial/valley/`; checksums and source addresses in `manifest.json`
 Left out: tertiary drains, lakes, roads below tertiary class, and sites mapped as OpenStreetMap relations. A site mapped twice appears twice. The licence of the drain layers is as reported and has not been re-checked on the dataset page.
 
 **Valley results are not findings.** Because capacity is set by a design rule, nothing overflows at 20 mm and hundreds of drains do at 30 mm. That step comes from the assumption, not from Bengaluru.
+
+## City store (all of Bengaluru, built 2026-12-17)
+
+Files in `geospatial/city/`; checksums and source addresses in `manifest.json` there. 167 derived catchments, 3,786 drain reaches, 13,331 road points, 3,226 facilities, 187 substations and 5,605 tertiary drain lines.
+
+Values are classed as in the valley network above, with these differences:
+
+| Value | Class | How it is set |
+| --- | --- | --- |
+| Catchments | derived, no boundary file | One connected group of primary and secondary drain lines each; line ends within 15 m are joined |
+| Flow direction | `USER_ASSUMPTION` | Shortest route to the drain point furthest from 12.9716 N, 77.5946 E. No terrain data |
+| Road entry | `SYNTHETIC_ASSET` | One gateway node per run, joined to the roads that leave the catchment |
+| Tertiary drains | context only | Count and length, given to the nearest catchment within 1,000 m; lines further away are not counted |
+| Road betweenness | computed | 400 sampled sources, fixed seed; used only to order tied choke points |
+| Substation labels on screen | derived | Named after the nearest named road, which is not the substation's name |
+
+A facility or road within 1,000 m of two catchments belongs to both, so catchment totals must not be added up. Results are screening estimates with the same limits as the valley.

@@ -109,3 +109,23 @@ python geospatial/build_valley.py --osm southern-zone-latest.osm.pbf --drains DI
 ```
 
 The rebuild reads a 536 MB extract and took under four minutes on one laptop.
+
+## City store
+
+`city/city.sqlite.gz` holds every primary and secondary drain in the city with main roads, facilities and substations. `city_store.py` reads one catchment at a time:
+
+```python
+from geospatial import city_store, loader
+db = city_store.open_store()
+payload = city_store.extract(db, "c001")   # loader.validate(payload)
+```
+
+To rebuild it and the map tiles, from the same downloads as the valley:
+
+```bash
+pip install -r geospatial/requirements-etl.txt
+python geospatial/build_city.py --osm southern-zone-latest.osm.pbf --drains DIR --retrieved YYYY-MM-DD
+python geospatial/build_tiles.py --drains DIR
+```
+
+`build_city.py` took a little over four minutes on one laptop. See `docs/data-sources.md` for what is assumed.

@@ -66,6 +66,17 @@ The exact optimiser evaluates all `2^n` subsets of `n` candidate upgrades. At ab
 
 The greedy plan is not guaranteed optimal; `intervention.optimiser_method` and the strategy label say which search ran. A larger catalogue would also need the per-upgrade ranking and variant searches to be cached or run as a background job. An integer-programming solver is not a direct substitute, because service loss comes from the cascade and is not a linear function of the chosen upgrades.
 
+## City store
+
+`geospatial/build_city.py` turns the map extracts into one SQLite file. A request reads only its own scope from it:
+
+```
+city.sqlite -> city_store.extract (one catchment, or what drains into a reach)
+            -> loader.validate -> hazard_model / cascade_engine -> backend/app/city.py
+```
+
+What does not depend on the storm (the graph, the access paths and the choke-point ranking) is cached for the last eight scopes. Finished runs go to a second SQLite file that refuses updates and deletes (`RETROFITIQ_RUNS_DB`, default `data/local-only/runs.sqlite`). The map reads vector tiles from one static PMTiles file.
+
 ## Adding a ward
 
 The engine, optimiser, API contracts and most of the interface work from a layered graph and a dataset record, so a new ward should need no contract change. The ingest script is not yet general: it is written for this one corridor.

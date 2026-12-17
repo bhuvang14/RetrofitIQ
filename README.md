@@ -60,6 +60,7 @@ scripts/dev.sh run     # http://localhost:5173
 
 PowerShell without Git Bash: [`docs/end-to-end.md`](docs/end-to-end.md).
 
+- The **City map** screen runs one derived drain catchment anywhere in Bengaluru, from a map store committed in the repository.
 - No API key is needed. Only the copilot uses one (`ANTHROPIC_API_KEY`, see [`.env.example`](.env.example)).
 - Without internet the street map falls back to a drawn plan view.
 - If the backend cannot run, open [`docs/demo/index.html`](docs/demo/index.html) for recorded results.
@@ -107,7 +108,7 @@ Sources, checks and every sourced or assumed figure: [`docs/data-sources.md`](do
 
 ## Scaling to new wards and hazards
 
-A new ward means ingesting its map and drain data, passing the provenance checks and registering a dataset; the API contracts stay the same. The ingest script is currently specific to this corridor, and the 3D view exists only for it. [`docs/architecture.md`](docs/architecture.md) gives the steps, how a new hazard plugs in, and which survey data would replace which assumptions.
+The City map already covers the city's primary and secondary drains one catchment at a time, with coarser assumptions than the corridor ([`docs/data-sources.md`](docs/data-sources.md)). A new ward means ingesting its map and drain data, passing the provenance checks and registering a dataset; the API contracts stay the same. The ingest script is currently specific to this corridor, and the 3D view exists only for it. [`docs/architecture.md`](docs/architecture.md) gives the steps, how a new hazard plugs in, and which survey data would replace which assumptions.
 
 ## Repository layout
 

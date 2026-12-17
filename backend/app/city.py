@@ -8,9 +8,12 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
 import os
+import re
 import sqlite3
 import sys
+from collections import Counter
 from functools import lru_cache
 from pathlib import Path
 from typing import Any, Dict, List, Optional
@@ -30,6 +33,7 @@ SCHEMA_VERSION = "1.0.0"
 RUNS_VARIABLE = "RETROFITIQ_RUNS_DB"
 MAX_STORED_RUNS = 2000
 TOP_CHOKE_POINTS = 20
+UNNAMED_ROAD = re.compile(r"[a-z_]+ road|")
 UnknownCatchment = city_store.UnknownCatchment
 
 LIMITATIONS = [
@@ -100,7 +104,8 @@ def _prepared(version: str, catchment_id: str, upstream_of: Optional[str]):
     ranked = sorted((item for item in scores.items() if item[1] > 0),
                     key=lambda item: (-item[1], -between.get(item[0], 0.0), item[0]))
     summary = provenance.of_labels(item["provenance"] for item in payload["nodes"] + payload["edges"])
-    return graph, network, ranked[:TOP_CHOKE_POINTS], summary, row
+    top = ranked[:TOP_CHOKE_POINTS]
+    return graph, network, top, _labels(graph, [n for n, _ in top]), summary, row
 
 
 def _where(graph, asset_id: str) -> Dict[str, Any]:
@@ -108,16 +113,38 @@ def _where(graph, asset_id: str) -> Dict[str, Any]:
     return {"asset_id": asset_id, "lat": data.get("lat"), "lon": data.get("lon")}
 
 
+def _nearest_road(graph, asset_id: str) -> Optional[str]:
+    """Name of the closest road that has one. Unnamed roads carry names like "primary road"."""
+    here = graph.nodes[asset_id]
+    scale = math.cos(math.radians(here["lat"]))
+    named = (((data["lat"] - here["lat"]) ** 2 + ((data["lon"] - here["lon"]) * scale) ** 2,
+              data["name"])
+             for node, data in graph.nodes(data=True)
+             if data["layer"] == config.LAYER_ROAD and node != city_store.GATEWAY
+             and data.get("lat") is not None and not UNNAMED_ROAD.fullmatch(data.get("name") or ""))
+    return min(named, default=(0.0, None))[1]
+
+
 def _label(graph, asset_id: str) -> str:
     data = graph.nodes[asset_id]
     if data.get("name"):
         return data["name"]
-    return "Substation" if data["layer"] == config.LAYER_POWER else f"Drain reach {asset_id}"
+    if data["layer"] != config.LAYER_POWER:
+        return f"Drain reach {asset_id}"
+    road = _nearest_road(graph, asset_id)
+    return f"Substation near {road}" if road else f"Substation {asset_id}"
+
+
+def _labels(graph, asset_ids) -> Dict[str, str]:
+    """Labels that tell the listed assets apart."""
+    labels = {n: _label(graph, n) for n in asset_ids}
+    repeated = {text for text, count in Counter(labels.values()).items() if count > 1}
+    return {n: f"{text} ({n})" if text in repeated else text for n, text in labels.items()}
 
 
 def compute(request: Dict[str, Any]) -> Dict[str, Any]:
     version = dataset_version()
-    graph, network, ranked, summary, row = _prepared(
+    graph, network, ranked, labels, summary, row = _prepared(
         version, request["catchment_id"], request.get("upstream_of"))
     hazard = hazard_model.Hazard(
         rain_depth_mm=request["rain_depth_mm"], duration_hours=request["duration_hours"],
@@ -165,7 +192,7 @@ def compute(request: Dict[str, Any]) -> Dict[str, Any]:
             "roads": [{**_where(graph, n), "name": graph.nodes[n]["name"]} for n in roads],
             "facilities": facilities,
         },
-        "choke_points": [{**_where(graph, n), "label": _label(graph, n),
+        "choke_points": [{**_where(graph, n), "label": labels[n],
                           "layer": graph.nodes[n]["layer"], "score": score} for n, score in ranked],
         "provenance_summary": summary,
         "assumptions": [

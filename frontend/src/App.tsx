@@ -5,6 +5,7 @@ import CascadeStages from './components/CascadeStages'
 import Safe3D from './components/Safe3D'
 import Limitations, { bannerText } from './components/Limitations'
 import ProvenanceBadge from './components/ProvenanceBadge'
+import ProvenanceShare from './components/ProvenanceShare'
 import { inr } from './format'
 import Adaptation from './modules/Adaptation'
 import Copilot from './modules/Copilot'
@@ -18,6 +19,7 @@ import type { Area, Catalogue, SimulateResponse } from './types'
 
 const City3D = lazy(() => import('./components/City3D'))
 const RiskMap = lazy(() => import('./components/RiskMap'))
+const City = lazy(() => import('./modules/City'))
 const CAN_DRAW_3D = typeof WebGL2RenderingContext !== 'undefined'
 
 export const MODULES = [
@@ -36,11 +38,11 @@ export const MODULES = [
 ] as const
 
 type ModuleId = (typeof MODULES)[number]['id']
-type RouteId = ModuleId | 'home'
+type RouteId = ModuleId | 'home' | 'city'
 
 const fromHash = (): RouteId => {
   const hash = window.location.hash.replace('#', '')
-  if (hash === 'home') return 'home'
+  if (hash === 'home' || hash === 'city') return hash
   return MODULES.find((m) => m.id === hash)?.id ?? 'dashboard'
 }
 
@@ -243,10 +245,14 @@ export default function App() {
               <span aria-hidden="true">{index + 1}</span> {item.label}
             </a>
           ))}
+          <a href="#city" aria-current={route === 'city' ? 'page' : undefined}
+            onClick={() => openModule('city')}>City map</a>
         </nav>
       </header>
       <main>
-        {page ? (
+        {route === 'city' ? (
+          <Suspense fallback={<p className="notice" role="status">Loading the city screen…</p>}><City /></Suspense>
+        ) : page ? (
           <div className="page-head">
             <h1>{page.title}</h1>
             <p>{page.help}</p>
@@ -275,7 +281,7 @@ export default function App() {
         {catalogueError && <div className="notice warning" role="alert"><p>{catalogueError}</p><button type="button" onClick={load}>Retry</button></div>}
         {USE_MOCK && <p className="notice"><strong>Mock mode.</strong> No backend is being called. Your inputs are not simulated.</p>}
 
-        {catalogue && area && form && (
+        {catalogue && area && form && route !== 'city' && (
           <>
             {catalogue.areas.length > 1 && (
               <p className="picker"><label>Corridor / dataset <select value={areaId} disabled={busy} onChange={(e) => choose(catalogue.areas.find((a) => a.area_id === e.target.value)!, catalogue)}>{catalogue.areas.map((a) => <option key={a.area_id} value={a.area_id}>{a.label}</option>)}</select></label></p>
@@ -289,6 +295,7 @@ export default function App() {
               </div>
             )}
             {result && <p className="scenario-line" data-testid="scenario">{USE_MOCK ? <strong>Saved example, not your scenario: </strong> : 'Showing results for '}{result.request.rainfall.rain_depth_mm} mm over {result.request.rainfall.duration_hours} h, hazards: {activeHazards(result)}, budget {inr(result.request.budget_inr)} <ProvenanceBadge value="USER_ASSUMPTION" /></p>}
+            {result && <ProvenanceShare summary={result.provenance_summary} />}
             {edited && result && <p className="notice warning">Inputs have changed since these results. Run the simulation again to update them.</p>}
 
             {page && (
@@ -310,7 +317,7 @@ export default function App() {
         )}
         <footer className="footer">
           <span>RetrofitIQ · a screening tool, not a forecast</span>
-          <span>{result ? `Scenario ${result.scenario_id} · model ${result.model_version}` : ''}</span>
+          <span>{result && route !== 'city' ? `Scenario ${result.scenario_id} · model ${result.model_version}` : ''}</span>
         </footer>
       </main>
     </div>

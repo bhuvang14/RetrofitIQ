@@ -326,6 +326,7 @@ export interface SimulateResponse {
   recovery: Sides<Recovery>
   choke_points: ChokePoint[]
   equity: Equity
+  provenance_summary: ProvenanceSummary | null
   indicators: {
     air_quality: {
       aqi: number
@@ -351,5 +352,57 @@ export interface CopilotReply {
   unverified_numbers: string[]
   run_id: string
   scenario_id: string
+  limitations: string[]
+}
+
+export interface ProvenanceSummary {
+  counts: Record<string, number>
+  total_values: number
+  user_assumption_share: number | null
+}
+
+export interface CityCatchment {
+  catchment_id: string
+  name: string
+  drains: number
+  roads: number
+  facilities: number
+  power_nodes: number
+  tertiary_lines: number
+  tertiary_km: number
+  min_lat: number
+  min_lon: number
+  max_lat: number
+  max_lon: number
+}
+
+export interface CityCatalogue { dataset_version: string; catchments: CityCatchment[] }
+
+export interface CityRequest { catchment_id: string; rain_depth_mm: number; upstream_of?: string }
+
+interface Located { asset_id: string; lat: number; lon: number }
+
+export interface CityResult {
+  run_id: string
+  dataset_version: string
+  request: CityRequest & { duration_hours: number }
+  catchment: Pick<CityCatchment, 'catchment_id' | 'name' | 'tertiary_lines' | 'tertiary_km' | 'min_lat' | 'min_lon' | 'max_lat' | 'max_lon'>
+  scope: { drains: number; roads: number; facilities: number; power_nodes: number }
+  summary: {
+    overflowing_drains: number
+    overflow_volume_m3: number
+    runoff_volume_m3: number
+    blocked_roads: number
+    facilities_lost: number
+    people_affected: number
+  }
+  affected: {
+    drains: (Located & { overflow_m3: number })[]
+    roads: (Located & { name: string })[]
+    facilities: (Located & { name: string; service_type: string; reasons: string[]; people_served: number })[]
+  }
+  choke_points: (Located & { label: string; layer: string; score: number })[]
+  provenance_summary: ProvenanceSummary
+  assumptions: string[]
   limitations: string[]
 }
