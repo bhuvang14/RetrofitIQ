@@ -1,0 +1,79 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "City catchments",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "dataset_version",
+    "catchments"
+  ],
+  "properties": {
+    "dataset_version": {
+      "type": "string"
+    },
+    "catchments": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "catchment_id",
+          "name",
+          "drains",
+          "roads",
+          "facilities",
+          "power_nodes",
+          "tertiary_lines",
+          "tertiary_km",
+          "min_lat",
+          "min_lon",
+          "max_lat",
+          "max_lon"
+        ],
+        "properties": {
+          "catchment_id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "drains": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "roads": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "facilities": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "power_nodes": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "tertiary_lines": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "tertiary_km": {
+            "type": "number"
+          },
+          "min_lat": {
+            "type": "number"
+          },
+          "min_lon": {
+            "type": "number"
+          },
+          "max_lat": {
+            "type": "number"
+          },
+          "max_lon": {
+            "type": "number"
+          }
+        }
+      }
+    }
+  }
+}

@@ -6,7 +6,7 @@ from dataclasses import dataclass
 from typing import Any, Callable
 
 from .datasets import DATASETS, Dataset
-from .engine import config, hazard_model, heat_model, scenario
+from .engine import cascade_engine, config, hazard_model, heat_model, scenario
 from .presets import DEFAULT_REPAIR_HOURS, DEFAULT_THRESHOLDS
 
 
@@ -30,10 +30,36 @@ def _given(block) -> dict:
     return {key: value for key, value in (block or {}).items() if value is not None}
 
 
-def build_context(request: dict) -> Context:
-    """``request`` is an already validated simulate request."""
+def people_served(graph) -> dict:
+    """Facility -> people assumed to rely on it; empty when the dataset gives none."""
+    return {node: data["people_served"] for node, data in graph.nodes(data=True)
+            if data.get("people_served")}
+
+
+def _weight_by_people(graph) -> None:
+    """Scale each priority weight by its people over the average facility's people.
+
+    A facility relied on by twice the average counts twice; the unit stays
+    priority points.
+    """
+    people = people_served(graph)
+    if not people:
+        return
+    mean = sum(people.values()) / len(people)
+    for node, count in people.items():
+        graph.nodes[node]["priority_weight"] = round(
+            cascade_engine.facility_priority(graph, node) * count / mean, 3)
+
+
+def build_context(request: dict, effects: str = "base") -> Context:
+    """``request`` is an already validated simulate request.
+
+    ``effects`` picks the low, base or high assumption for nature-based measures.
+    """
     dataset = DATASETS[request["area_id"]]
     graph = dataset.build_graph()
+    if effects != "base":
+        dataset.set_effects(graph, effects)
     rain = request["rainfall"]
     coefficient = rain.get("runoff_coefficient", config.DEFAULT_RUNOFF_COEFFICIENT)
     depth = rain["rain_depth_mm"]
@@ -48,6 +74,8 @@ def build_context(request: dict) -> Context:
             data["storage_m3"] *= drainage.get("storage_factor", 1.0)
         if data.get("service_type") in weights:
             data["priority_weight"] = float(weights[data["service_type"]])
+    if request.get("equity_weighting"):
+        _weight_by_people(graph)
 
     thresholds = {**DEFAULT_THRESHOLDS, **_given(request.get("thresholds"))}
     temperature = request.get("temperature_c")

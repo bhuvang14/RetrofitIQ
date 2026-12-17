@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://example.invalid/retrofit-iq/contracts/simulate-response.schema.json",
-  "title": "POST /api/simulate response: the canonical scenario result (version 1.1)",
+  "title": "POST /api/simulate response: the canonical scenario result (version 1.5)",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -32,11 +32,46 @@
     "choke_points",
     "indicators",
     "limitations",
-    "validation_status"
+    "validation_status",
+    "equity",
+    "provenance_summary"
   ],
   "properties": {
+    "provenance_summary": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
+      "required": [
+        "counts",
+        "total_values",
+        "user_assumption_share"
+      ],
+      "properties": {
+        "counts": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "total_values": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "user_assumption_share": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 1
+        }
+      }
+    },
     "schema_version": {
-      "const": "1.1.0"
+      "const": "1.6.0"
     },
     "run_id": {
       "type": "string"
@@ -95,7 +130,12 @@
         "spent_inr",
         "remaining_inr",
         "selection_method",
-        "options"
+        "options",
+        "cost_scenarios",
+        "effect_scenarios",
+        "portfolios",
+        "ranking",
+        "optimiser_method"
       ],
       "properties": {
         "budget_inr": {
@@ -119,6 +159,196 @@
           "items": {
             "$ref": "#/$defs/option"
           }
+        },
+        "cost_scenarios": {
+          "type": "array",
+          "description": "The optimiser's plan re-run with every cost at its low, then high, estimate.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "key",
+              "label",
+              "upgrade_ids",
+              "spent_inr",
+              "service_loss_after",
+              "plan_changed"
+            ],
+            "properties": {
+              "key": {
+                "enum": [
+                  "low",
+                  "high"
+                ]
+              },
+              "label": {
+                "type": "string"
+              },
+              "upgrade_ids": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "spent_inr": {
+                "type": "number",
+                "minimum": 0
+              },
+              "service_loss_after": {
+                "type": "number",
+                "minimum": 0
+              },
+              "plan_changed": {
+                "type": "boolean"
+              }
+            }
+          }
+        },
+        "effect_scenarios": {
+          "type": "array",
+          "description": "The optimiser's plan re-run with weaker, then stronger, nature-based effects. Empty when the dataset has none.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "key",
+              "label",
+              "upgrade_ids",
+              "spent_inr",
+              "service_loss_after",
+              "plan_changed"
+            ],
+            "properties": {
+              "key": {
+                "enum": [
+                  "low",
+                  "high"
+                ]
+              },
+              "label": {
+                "type": "string"
+              },
+              "upgrade_ids": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "spent_inr": {
+                "type": "number",
+                "minimum": 0
+              },
+              "service_loss_after": {
+                "type": "number",
+                "minimum": 0
+              },
+              "plan_changed": {
+                "type": "boolean"
+              }
+            }
+          }
+        },
+        "portfolios": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "key",
+              "label",
+              "available",
+              "upgrade_ids",
+              "cost_inr",
+              "service_loss_after",
+              "benefit",
+              "benefit_per_lakh_inr",
+              "overflow_volume_m3"
+            ],
+            "properties": {
+              "key": {
+                "enum": [
+                  "grey_only",
+                  "nature_only",
+                  "mixed"
+                ]
+              },
+              "label": {
+                "type": "string"
+              },
+              "available": {
+                "type": "boolean"
+              },
+              "upgrade_ids": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "cost_inr": {
+                "type": "number",
+                "minimum": 0
+              },
+              "service_loss_after": {
+                "type": "number",
+                "minimum": 0
+              },
+              "benefit": {
+                "type": "number"
+              },
+              "benefit_per_lakh_inr": {
+                "type": "number"
+              },
+              "overflow_volume_m3": {
+                "type": "number",
+                "minimum": 0
+              }
+            }
+          }
+        },
+        "ranking": {
+          "type": "array",
+          "description": "Each upgrade on its own, best value first.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "upgrade_id",
+              "rank",
+              "rank_other_weighting",
+              "benefit",
+              "benefit_per_lakh_inr",
+              "overflow_reduced_m3"
+            ],
+            "properties": {
+              "upgrade_id": {
+                "type": "string"
+              },
+              "rank": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "rank_other_weighting": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "benefit": {
+                "type": "number"
+              },
+              "benefit_per_lakh_inr": {
+                "type": "number"
+              },
+              "overflow_reduced_m3": {
+                "type": "number"
+              }
+            }
+          }
+        },
+        "optimiser_method": {
+          "enum": [
+            "ADAPTATION_SIM_EXHAUSTIVE",
+            "ADAPTATION_SIM_GREEDY"
+          ],
+          "description": "How the optimiser searched; greedy above the exact-search limit."
         }
       }
     },
@@ -471,6 +701,77 @@
     },
     "validation_status": {
       "const": "NOT_VALIDATED"
+    },
+    "equity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "available",
+        "enabled",
+        "facilities",
+        "plan_other_weighting",
+        "plan_changed"
+      ],
+      "properties": {
+        "available": {
+          "type": "boolean"
+        },
+        "enabled": {
+          "type": "boolean"
+        },
+        "facilities": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "asset_id",
+              "label",
+              "people_served",
+              "people_low",
+              "people_high",
+              "weight",
+              "equity_weight",
+              "provenance"
+            ],
+            "properties": {
+              "asset_id": {
+                "type": "string"
+              },
+              "label": {
+                "type": "string"
+              },
+              "people_served": {
+                "type": "number"
+              },
+              "people_low": {
+                "type": "number"
+              },
+              "people_high": {
+                "type": "number"
+              },
+              "weight": {
+                "type": "number"
+              },
+              "equity_weight": {
+                "type": "number"
+              },
+              "provenance": {
+                "$ref": "#/$defs/provenance"
+              }
+            }
+          }
+        },
+        "plan_other_weighting": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "plan_changed": {
+          "type": "boolean"
+        }
+      }
     }
   },
   "$defs": {
@@ -739,7 +1040,13 @@
         "cost_inr",
         "cost_provenance",
         "selected",
-        "reason"
+        "reason",
+        "cost_low_inr",
+        "cost_high_inr",
+        "cost_basis",
+        "category",
+        "measure_type",
+        "effect_note"
       ],
       "properties": {
         "upgrade_id": {
@@ -762,6 +1069,29 @@
           "type": "boolean"
         },
         "reason": {
+          "type": "string"
+        },
+        "cost_low_inr": {
+          "type": "number",
+          "minimum": 0
+        },
+        "cost_high_inr": {
+          "type": "number",
+          "minimum": 0
+        },
+        "cost_basis": {
+          "type": "string"
+        },
+        "category": {
+          "enum": [
+            "grey",
+            "nature_based"
+          ]
+        },
+        "measure_type": {
+          "type": "string"
+        },
+        "effect_note": {
           "type": "string"
         }
       }

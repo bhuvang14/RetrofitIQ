@@ -25,6 +25,36 @@ SYNTHETIC = "SYNTHETIC_ASSET"
 ASSUMED = "USER_ASSUMPTION"
 
 
+GREY_EFFECTS = {
+    "drain": "No capacity limit and no failure (optimistic)",
+    "road": "Not blocked by drain overflow (does not clear fallen trees)",
+    "power": "Does not fail from heat or wind",
+}
+
+
+def _effect_note(item: dict) -> str:
+    reduction, storage = item["runoff_reduction"], item["added_storage_m3"]
+    parts = []
+    if reduction["high"]:
+        parts.append(f"keeps {reduction['base']:.0%} of this catchment's runoff out of the drain "
+                     f"(range {reduction['low']:.0%} to {reduction['high']:.0%})")
+    if storage["high"]:
+        parts.append(f"adds {storage['base']:g} m3 of storage "
+                     f"(range {storage['low']:g} to {storage['high']:g})")
+    text = " and ".join(parts) or "no modelled effect"
+    return f"{text[0].upper()}{text[1:]}. Assumed; site space is not checked."
+
+
+@dataclass(frozen=True)
+class CostRange:
+    """Low and high rupee estimates around an upgrade's base cost, and where they come from."""
+
+    low: float
+    high: float
+    provenance: str
+    basis: str
+
+
 @dataclass(frozen=True)
 class Dataset:
     area_id: str
@@ -34,8 +64,12 @@ class Dataset:
     build_graph: Callable[[], nx.Graph]
     #: id -> (kind, label, x, y); x/y are schematic drawing positions
     layout: Dict[str, Tuple[str, str, int, int]]
-    #: (upgrade id, target node, label, illustrative cost in rupees)
+    #: (upgrade id, target node, label, base cost estimate in rupees)
     upgrades: Tuple[Tuple[str, str, str, int], ...] = ()
+    #: nature-based upgrade id -> its catalogue entry
+    nature: Dict[str, dict] = field(default_factory=dict)
+    #: upgrade id -> range and basis; missing means a single assumed value
+    cost_ranges: Dict[str, CostRange] = field(default_factory=dict)
     default_rain_mm: float = 25
     default_budget_inr: float = 0
     provenance: str = SYNTHETIC
@@ -49,6 +83,30 @@ class Dataset:
     limitations: Tuple[str, ...] = ()
     #: statements about this dataset's network, replacing the synthetic-network ones
     notes: Dict[str, str] = field(default_factory=dict)
+
+    def set_effects(self, graph: nx.Graph, level: str) -> None:
+        """Put the nature-based effects of one level (low, base, high) on the graph."""
+        loader.attach_measures(graph, {"upgrades": list(self.nature.values())}, level)
+
+    def option_fields(self, upgrade_id: str, target: str, cost: float) -> dict:
+        """The descriptive part of an upgrade option in API responses."""
+        item = self.nature.get(upgrade_id)
+        if item:
+            category, measure = "nature_based", item["type"]
+            note = _effect_note(item)
+        else:
+            category = "grey"
+            measure = self.layout.get(target, ("drain",))[0]
+            note = GREY_EFFECTS.get(measure, "Hardened")
+        return {**self.cost_fields(upgrade_id, cost), "category": category,
+                "measure_type": measure, "effect_note": note}
+
+    def cost_fields(self, upgrade_id: str, cost: float) -> dict:
+        """The cost block of an upgrade option."""
+        found = self.cost_ranges.get(upgrade_id) or CostRange(
+            cost, cost, ASSUMED, "Assumed value; no source.")
+        return {"cost_inr": cost, "cost_low_inr": found.low, "cost_high_inr": found.high,
+                "cost_provenance": found.provenance, "cost_basis": found.basis}
 
     def label_of(self, asset_id: str) -> str:
         entry = self.layout.get(asset_id)
@@ -105,6 +163,9 @@ def _attributes(graph, node, kind) -> list:
     found = [{"name": name, "value": data[key], "unit": unit, "provenance": labels.get(key, ASSUMED)}
              for key, name, unit in fields if key in data]
     if kind == "facility":
+        if data.get("people_served"):
+            found.append({"name": "people relying on it", "value": data["people_served"],
+                          "unit": "people", "provenance": labels.get("people_served", ASSUMED)})
         found.append({"name": "priority weight", "value": cascade_engine.facility_priority(graph, node),
                       "unit": None, "provenance": labels.get("priority_weight", ASSUMED)})
     return found
@@ -140,6 +201,12 @@ def _fixture(area_id, label, description, build_graph) -> Dataset:
                    build_graph, _FIXTURE_LAYOUT)
 
 
+def _cost_ranges(items) -> Dict[str, CostRange]:
+    return {item["id"]: CostRange(item["cost_low_inr"], item["cost_high_inr"],
+                                  item["cost_provenance"], item["cost_basis"])
+            for item in items}
+
+
 def _koramangala() -> Dataset:
     """The geospatial corridor, drawn with the road spine running left to right."""
     spine = [("rd_entry_north", "Entry road (north)"), ("rd_sona", "Road at Sona junction"),
@@ -171,15 +238,17 @@ def _koramangala() -> Dataset:
     place("pw_koramangala_sub", "power", "Koramangala substation", 370, 470, "P1")
     place("pw_stp_sub", "power", "STP substation", 650, 470, "P2")
 
+    items = loader.load_upgrades()["upgrades"]
     upgrades = tuple(
-        (item["id"], item["node"], item["description"].rstrip("."), item["cost_inr"])
-        for item in loader.load_upgrades()["upgrades"]
+        (item["id"], item["node"], item["description"].rstrip("."), item["cost_base_inr"])
+        for item in items
     )
     return Dataset(
         "koramangala_80ft_synthetic", "80 Feet Road, Koramangala (synthetic)",
         "A real road name on an entirely synthetic network: no surveyed assets or capacities.",
         "koramangala-80ft-synthetic-0.2", loader.load_corridor, layout, upgrades,
         default_rain_mm=20, default_budget_inr=6_000_000, codes=codes,
+        cost_ranges=_cost_ranges(items),
     )
 
 
@@ -221,8 +290,11 @@ def _schematic(graph, width=900, height=420, gap=(76, 48)) -> Dict[str, Tuple[in
 
 def _koramangala_real() -> Dataset:
     """Built by ``geospatial/build_corridor.py`` from OpenStreetMap and drain layers."""
+    items = loader.load_upgrades(REAL_UPGRADES_FILE, REAL_FILE)["upgrades"]
+    nature = {item["id"]: item for item in items if item["type"] in loader.NATURE_TYPES}
+
     def build_graph():
-        return loader.load_corridor(REAL_FILE)
+        return loader.attach_measures(loader.load_corridor(REAL_FILE), {"upgrades": items})
 
     graph = build_graph()
     positions = _schematic(graph)
@@ -242,15 +314,16 @@ def _koramangala_real() -> Dataset:
 
     upgrades = tuple(
         (item["id"], item["node"], f"{item['description']} ({layout[item['node']][1]})"
-         if item["type"] != "drain" else item["description"], item["cost_inr"])
-        for item in loader.load_upgrades(REAL_UPGRADES_FILE, REAL_FILE)["upgrades"]
+         if item["type"] == "power" else item["description"], item["cost_base_inr"])
+        for item in items
     )
     return Dataset(
         "koramangala_80ft_real", "80 Feet Road, Koramangala (mapped locations)",
         "Road, drain, facility and substation locations from OpenStreetMap (ODbL) and OpenCity "
-        "drain layers. Capacities, flow direction, power links and costs are assumptions.",
-        "koramangala-80ft-real-0.1", build_graph, layout, upgrades,
-        default_rain_mm=20, default_budget_inr=6_000_000, codes=codes, listed=True,
+        "drain layers. Capacities, flow direction and power links are assumptions; costs are estimates.",
+        "koramangala-80ft-real-0.3", build_graph, layout, upgrades,
+        default_rain_mm=20, default_budget_inr=50_000_000, codes=codes, listed=True,
+        cost_ranges=_cost_ranges(items), nature=nature,
         provenance="REAL_SOURCE_GEOMETRY",
         link_provenance={"road_drain": ASSUMED, "drain_flow": ASSUMED, "power": ASSUMED,
                          "access": ASSUMED},
@@ -258,7 +331,8 @@ def _koramangala_real() -> Dataset:
             "Only locations, street names and road connectivity come from mapped sources; they "
             "are not field-verified.",
             "Drain capacities and flow directions are assumed, not surveyed.",
-            "Costs in INR are illustrative and unverified.",
+            "Costs are screening estimates, not quotes: drain costs apply a published city-wide rate "
+            "to the mapped reach length, and the substation cost is assumed.",
             "Road blocking uses a proxy rule, not flood depth or extent.",
             "Which facilities and drains each substation and road serves is assumed.",
             "Only one route to each facility is modelled, so real alternative routes are ignored.",
@@ -272,6 +346,12 @@ def _koramangala_real() -> Dataset:
             "power": "Which assets the substation serves is assumed.",
             "access": "Each facility is assumed to be reached from one mapped road point.",
             "road": "Road connectivity is mapped; only one route per facility is kept.",
+            "costs": "Upgrade costs are estimates, not quotes: drains use Rs 10.7 crore per km "
+                     "(range 3.9 to 11.3) from published Bengaluru figures, and the substation "
+                     "cost is assumed.",
+            "nature": "Nature-based measures cut a set share of one catchment's runoff or add "
+                      "storage there. The effects and their costs are assumed, and site space is "
+                      "not checked.",
         },
     )
 

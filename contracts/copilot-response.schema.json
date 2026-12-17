@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Reply of POST /api/copilot",
-  "description": "Request body: {question: 1-500 characters, scenario: a simulate request}. GET /api/copilot/status returns {available, message}.",
+  "description": "Request body: {question: 1-500 characters, scenario: a simulate request}. GET /api/copilot/status returns {available, message, token_required}. When token_required, send the X-Demo-Token header. POST can also answer 401 DEMO_TOKEN_REQUIRED or 429 RATE_LIMITED (with Retry-After), both as error objects.",
   "type": "object",
   "additionalProperties": false,
   "required": ["status", "answer", "message", "tool_calls", "unverified_numbers", "run_id", "scenario_id", "limitations"],

@@ -1,6 +1,7 @@
 import Comparison from '../components/Comparison'
 import ProvenanceBadge from '../components/ProvenanceBadge'
-import { inr, number } from '../format'
+import CategoryTag from '../components/CategoryTag'
+import { costRange, money, number } from '../format'
 import type { Form } from '../scenario'
 import type { Area, SimulateResponse } from '../types'
 import { nameOf } from './shared'
@@ -22,7 +23,7 @@ export function Strategies({ result, area }: { result: SimulateResponse; area: A
       <h2>Three strategies on the same scenario and budget</h2>
       <table>
         <thead>
-          <tr><th>Strategy</th><th>Selected upgrades</th><th>Total cost (illustrative)</th>
+          <tr><th>Strategy</th><th>Selected upgrades</th><th>Total cost (estimate)</th>
             <th>Service loss: baseline → upgraded</th><th>Modelled benefit</th><th>Benefit per ₹1 lakh</th></tr>
         </thead>
         <tbody>
@@ -30,7 +31,7 @@ export function Strategies({ result, area }: { result: SimulateResponse; area: A
             <tr key={s.key}>
               <td>{s.label}</td>
               <td>{s.upgrade_ids.length ? s.upgrade_ids.map((id) => labels.get(id) ?? id).join('; ') : 'none'}</td>
-              <td>{inr(s.cost_inr)}</td>
+              <td>{money(s.cost_inr)}</td>
               <td>{number(s.service_loss_baseline)} → {number(s.service_loss_after)}</td>
               <td>{number(s.benefit)} <ProvenanceBadge value="MODELLED_OUTPUT" /></td>
               <td>{s.benefit_per_lakh_inr}</td>
@@ -50,7 +51,7 @@ export default function Adaptation({ area, form, errors, busy, result, onChange,
       <form className="card" noValidate onSubmit={(e) => { e.preventDefault(); onRun() }}>
         <div className="form-grid">
           <label>
-            Budget (₹, illustrative)
+            Budget (₹)
             <input type="text" inputMode="decimal" value={form.budget_inr} aria-invalid={Boolean(errors.budget_inr)}
               onChange={(e) => onChange({ ...form, budget_inr: e.target.value })} />
             {errors.budget_inr && <span className="field-error">{errors.budget_inr}</span>}
@@ -65,7 +66,7 @@ export default function Adaptation({ area, form, errors, busy, result, onChange,
           <table aria-label="Candidate interventions">
             <thead>
               <tr>{form.manual && <th>Use</th>}<th>Intervention</th><th>Protects</th><th>Modelled effect</th>
-                <th>Cost (illustrative)</th></tr>
+                <th>Cost (estimate)</th></tr>
             </thead>
             <tbody>
               {area.upgrades.map((u) => (
@@ -81,10 +82,10 @@ export default function Adaptation({ area, form, errors, busy, result, onChange,
                         })} />
                     </td>
                   )}
-                  <td>{u.label}</td>
+                  <td>{u.label} <CategoryTag category={u.category} /></td>
                   <td>{name(u.target_asset_id)}</td>
-                  <td>{EFFECTS[result?.network.assets.find((a) => a.asset_id === u.target_asset_id)?.kind ?? 'drain']}</td>
-                  <td>{inr(u.cost_inr)} <ProvenanceBadge value={u.cost_provenance} /></td>
+                  <td>{u.effect_note}</td>
+                  <td title={u.cost_basis}>{money(u.cost_inr)} <ProvenanceBadge value={u.cost_provenance} />{costRange(u) && <small className="cost-range">{costRange(u)}</small>}</td>
                 </tr>
               ))}
             </tbody>
@@ -104,12 +105,4 @@ export default function Adaptation({ area, form, errors, busy, result, onChange,
       )}
     </>
   )
-}
-
-const EFFECTS: Record<string, string> = {
-  drain: 'No capacity limit and no failure (optimistic)',
-  road: 'Not blocked by drain overflow (does not clear fallen trees)',
-  power: 'Does not fail from heat or wind',
-  facility: 'Hardened',
-  entry: 'Hardened',
 }

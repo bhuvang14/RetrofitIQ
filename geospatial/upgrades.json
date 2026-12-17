@@ -4,7 +4,7 @@
   "data_file": "bengaluru_80ft_road_corridor.json",
   "currency": "INR",
   "cost_provenance": "USER_ASSUMPTION",
-  "cost_note": "Every cost_inr is an illustrative order-of-magnitude placeholder for the demo. No vendor quote, tender, schedule of rates or municipal estimate was used, and none can be cited. Replace with a sourced figure before any real decision.",
+  "cost_note": "Every cost figure is an illustrative order-of-magnitude placeholder for the demo. No vendor quote, tender, schedule of rates or municipal estimate was used, and none can be cited. Replace with a sourced figure before any real decision.",
   "provenance_legend": {
     "USER_ASSUMPTION": "Invented for the demo; explicitly not a measured or quoted cost."
   },
@@ -14,80 +14,110 @@
       "node": "dr_koramangala_head",
       "type": "drain",
       "description": "Desilt and relay the undersized head drain (upstream end of the corridor).",
-      "cost_inr": 1800000,
-      "cost_provenance": "USER_ASSUMPTION"
+      "cost_low_inr": 1260000,
+      "cost_base_inr": 1800000,
+      "cost_high_inr": 2700000,
+      "cost_provenance": "USER_ASSUMPTION",
+      "cost_basis": "Invented demo figure; the range of 30% below to 50% above is also assumed."
     },
     {
       "id": "UPG-002",
       "node": "dr_sona_jn",
       "type": "drain",
       "description": "Widen the drain at the Sona junction to raise conveyance capacity.",
-      "cost_inr": 2500000,
-      "cost_provenance": "USER_ASSUMPTION"
+      "cost_low_inr": 1750000,
+      "cost_base_inr": 2500000,
+      "cost_high_inr": 3750000,
+      "cost_provenance": "USER_ASSUMPTION",
+      "cost_basis": "Invented demo figure; the range of 30% below to 50% above is also assumed."
     },
     {
       "id": "UPG-003",
       "node": "dr_forum_mall",
       "type": "drain",
       "description": "Add redundant power and a backup pump at the pumped mid-corridor drain.",
-      "cost_inr": 900000,
-      "cost_provenance": "USER_ASSUMPTION"
+      "cost_low_inr": 630000,
+      "cost_base_inr": 900000,
+      "cost_high_inr": 1350000,
+      "cost_provenance": "USER_ASSUMPTION",
+      "cost_basis": "Invented demo figure; the range of 30% below to 50% above is also assumed."
     },
     {
       "id": "UPG-004",
       "node": "dr_5th_block",
       "type": "drain",
       "description": "Rehabilitate the 5th Block drain (lining, inlets) to reduce overflow.",
-      "cost_inr": 1500000,
-      "cost_provenance": "USER_ASSUMPTION"
+      "cost_low_inr": 1050000,
+      "cost_base_inr": 1500000,
+      "cost_high_inr": 2250000,
+      "cost_provenance": "USER_ASSUMPTION",
+      "cost_basis": "Invented demo figure; the range of 30% below to 50% above is also assumed."
     },
     {
       "id": "UPG-005",
       "node": "pw_koramangala_sub",
       "type": "power",
       "description": "Upgrade the Koramangala substation that feeds the corridor pump and facilities.",
-      "cost_inr": 3200000,
-      "cost_provenance": "USER_ASSUMPTION"
+      "cost_low_inr": 2240000,
+      "cost_base_inr": 3200000,
+      "cost_high_inr": 4800000,
+      "cost_provenance": "USER_ASSUMPTION",
+      "cost_basis": "Invented demo figure; the range of 30% below to 50% above is also assumed."
     },
     {
       "id": "UPG-006",
       "node": "pw_stp_sub",
       "type": "power",
       "description": "Upgrade the STP substation feeding the school and water station.",
-      "cost_inr": 2100000,
-      "cost_provenance": "USER_ASSUMPTION"
+      "cost_low_inr": 1470000,
+      "cost_base_inr": 2100000,
+      "cost_high_inr": 3150000,
+      "cost_provenance": "USER_ASSUMPTION",
+      "cost_basis": "Invented demo figure; the range of 30% below to 50% above is also assumed."
     },
     {
       "id": "UPG-007",
       "node": "rd_hospital_spur",
       "type": "road",
       "description": "Raise and seal the hospital access spur so drain overflow cannot close it.",
-      "cost_inr": 1200000,
-      "cost_provenance": "USER_ASSUMPTION"
+      "cost_low_inr": 840000,
+      "cost_base_inr": 1200000,
+      "cost_high_inr": 1800000,
+      "cost_provenance": "USER_ASSUMPTION",
+      "cost_basis": "Invented demo figure; the range of 30% below to 50% above is also assumed."
     },
     {
       "id": "UPG-008",
       "node": "rd_clinic_spur",
       "type": "road",
       "description": "Raise and seal the clinic access spur.",
-      "cost_inr": 1100000,
-      "cost_provenance": "USER_ASSUMPTION"
+      "cost_low_inr": 770000,
+      "cost_base_inr": 1100000,
+      "cost_high_inr": 1650000,
+      "cost_provenance": "USER_ASSUMPTION",
+      "cost_basis": "Invented demo figure; the range of 30% below to 50% above is also assumed."
     },
     {
       "id": "UPG-009",
       "node": "rd_school_spur",
       "type": "road",
       "description": "Raise and seal the school access spur.",
-      "cost_inr": 950000,
-      "cost_provenance": "USER_ASSUMPTION"
+      "cost_low_inr": 665000,
+      "cost_base_inr": 950000,
+      "cost_high_inr": 1425000,
+      "cost_provenance": "USER_ASSUMPTION",
+      "cost_basis": "Invented demo figure; the range of 30% below to 50% above is also assumed."
     },
     {
       "id": "UPG-010",
       "node": "dr_stp_inlet",
       "type": "drain",
       "description": "Build a small inline storage basin at the STP inlet to absorb peak overflow.",
-      "cost_inr": 4000000,
-      "cost_provenance": "USER_ASSUMPTION"
+      "cost_low_inr": 2800000,
+      "cost_base_inr": 4000000,
+      "cost_high_inr": 6000000,
+      "cost_provenance": "USER_ASSUMPTION",
+      "cost_basis": "Invented demo figure; the range of 30% below to 50% above is also assumed."
     }
   ]
 }

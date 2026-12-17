@@ -1,9 +1,9 @@
 {
-  "schema_version": "1.1.0",
-  "run_id": "run_c39530cff92b",
+  "schema_version": "1.6.0",
+  "run_id": "run_8480f07fa558",
   "scenario_id": "scenario_44995f39c097",
   "status": "COMPLETED",
-  "model_version": "cascade_engine-972cd3cc",
+  "model_version": "cascade_engine-9f906381",
   "dataset_version": "koramangala-80ft-synthetic-0.2",
   "request": {
     "area_id": "koramangala_80ft_synthetic",
@@ -70,6 +70,12 @@
     },
     {
       "name": "climate_stress_test",
+      "value": false,
+      "unit": null,
+      "provenance": "USER_ASSUMPTION"
+    },
+    {
+      "name": "equity_weighting",
       "value": false,
       "unit": null,
       "provenance": "USER_ASSUMPTION"
@@ -1386,13 +1392,20 @@
     "spent_inr": 1500000,
     "remaining_inr": 4500000.0,
     "selection_method": "ADAPTATION_SIM_EXHAUSTIVE",
+    "optimiser_method": "ADAPTATION_SIM_EXHAUSTIVE",
     "options": [
       {
         "upgrade_id": "UPG-001",
         "target_asset_id": "dr_koramangala_head",
         "label": "Desilt and relay the undersized head drain (upstream end of the corridor)",
         "cost_inr": 1800000,
+        "cost_low_inr": 1260000,
+        "cost_high_inr": 2700000,
         "cost_provenance": "USER_ASSUMPTION",
+        "cost_basis": "Invented demo figure; the range of 30% below to 50% above is also assumed.",
+        "category": "grey",
+        "measure_type": "drain",
+        "effect_note": "No capacity limit and no failure (optimistic)",
         "selected": false,
         "reason": "Not in the optimiser's plan"
       },
@@ -1401,7 +1414,13 @@
         "target_asset_id": "dr_sona_jn",
         "label": "Widen the drain at the Sona junction to raise conveyance capacity",
         "cost_inr": 2500000,
+        "cost_low_inr": 1750000,
+        "cost_high_inr": 3750000,
         "cost_provenance": "USER_ASSUMPTION",
+        "cost_basis": "Invented demo figure; the range of 30% below to 50% above is also assumed.",
+        "category": "grey",
+        "measure_type": "drain",
+        "effect_note": "No capacity limit and no failure (optimistic)",
         "selected": false,
         "reason": "Not in the optimiser's plan"
       },
@@ -1410,7 +1429,13 @@
         "target_asset_id": "dr_forum_mall",
         "label": "Add redundant power and a backup pump at the pumped mid-corridor drain",
         "cost_inr": 900000,
+        "cost_low_inr": 630000,
+        "cost_high_inr": 1350000,
         "cost_provenance": "USER_ASSUMPTION",
+        "cost_basis": "Invented demo figure; the range of 30% below to 50% above is also assumed.",
+        "category": "grey",
+        "measure_type": "drain",
+        "effect_note": "No capacity limit and no failure (optimistic)",
         "selected": false,
         "reason": "Not in the optimiser's plan"
       },
@@ -1419,7 +1444,13 @@
         "target_asset_id": "dr_5th_block",
         "label": "Rehabilitate the 5th Block drain (lining, inlets) to reduce overflow",
         "cost_inr": 1500000,
+        "cost_low_inr": 1050000,
+        "cost_high_inr": 2250000,
         "cost_provenance": "USER_ASSUMPTION",
+        "cost_basis": "Invented demo figure; the range of 30% below to 50% above is also assumed.",
+        "category": "grey",
+        "measure_type": "drain",
+        "effect_note": "No capacity limit and no failure (optimistic)",
         "selected": true,
         "reason": "In the plan with the least service loss"
       },
@@ -1428,7 +1459,13 @@
         "target_asset_id": "pw_koramangala_sub",
         "label": "Upgrade the Koramangala substation that feeds the corridor pump and facilities",
         "cost_inr": 3200000,
+        "cost_low_inr": 2240000,
+        "cost_high_inr": 4800000,
         "cost_provenance": "USER_ASSUMPTION",
+        "cost_basis": "Invented demo figure; the range of 30% below to 50% above is also assumed.",
+        "category": "grey",
+        "measure_type": "power",
+        "effect_note": "Does not fail from heat or wind",
         "selected": false,
         "reason": "Not in the optimiser's plan"
       },
@@ -1437,7 +1474,13 @@
         "target_asset_id": "pw_stp_sub",
         "label": "Upgrade the STP substation feeding the school and water station",
         "cost_inr": 2100000,
+        "cost_low_inr": 1470000,
+        "cost_high_inr": 3150000,
         "cost_provenance": "USER_ASSUMPTION",
+        "cost_basis": "Invented demo figure; the range of 30% below to 50% above is also assumed.",
+        "category": "grey",
+        "measure_type": "power",
+        "effect_note": "Does not fail from heat or wind",
         "selected": false,
         "reason": "Not in the optimiser's plan"
       },
@@ -1446,7 +1489,13 @@
         "target_asset_id": "rd_hospital_spur",
         "label": "Raise and seal the hospital access spur so drain overflow cannot close it",
         "cost_inr": 1200000,
+        "cost_low_inr": 840000,
+        "cost_high_inr": 1800000,
         "cost_provenance": "USER_ASSUMPTION",
+        "cost_basis": "Invented demo figure; the range of 30% below to 50% above is also assumed.",
+        "category": "grey",
+        "measure_type": "road",
+        "effect_note": "Not blocked by drain overflow (does not clear fallen trees)",
         "selected": false,
         "reason": "Not in the optimiser's plan"
       },
@@ -1455,7 +1504,13 @@
         "target_asset_id": "rd_clinic_spur",
         "label": "Raise and seal the clinic access spur",
         "cost_inr": 1100000,
+        "cost_low_inr": 770000,
+        "cost_high_inr": 1650000,
         "cost_provenance": "USER_ASSUMPTION",
+        "cost_basis": "Invented demo figure; the range of 30% below to 50% above is also assumed.",
+        "category": "grey",
+        "measure_type": "road",
+        "effect_note": "Not blocked by drain overflow (does not clear fallen trees)",
         "selected": false,
         "reason": "Not in the optimiser's plan"
       },
@@ -1464,7 +1519,13 @@
         "target_asset_id": "rd_school_spur",
         "label": "Raise and seal the school access spur",
         "cost_inr": 950000,
+        "cost_low_inr": 665000,
+        "cost_high_inr": 1425000,
         "cost_provenance": "USER_ASSUMPTION",
+        "cost_basis": "Invented demo figure; the range of 30% below to 50% above is also assumed.",
+        "category": "grey",
+        "measure_type": "road",
+        "effect_note": "Not blocked by drain overflow (does not clear fallen trees)",
         "selected": false,
         "reason": "Not in the optimiser's plan"
       },
@@ -1473,9 +1534,159 @@
         "target_asset_id": "dr_stp_inlet",
         "label": "Build a small inline storage basin at the STP inlet to absorb peak overflow",
         "cost_inr": 4000000,
+        "cost_low_inr": 2800000,
+        "cost_high_inr": 6000000,
         "cost_provenance": "USER_ASSUMPTION",
+        "cost_basis": "Invented demo figure; the range of 30% below to 50% above is also assumed.",
+        "category": "grey",
+        "measure_type": "drain",
+        "effect_note": "No capacity limit and no failure (optimistic)",
         "selected": false,
         "reason": "Not in the optimiser's plan"
+      }
+    ],
+    "cost_scenarios": [
+      {
+        "key": "low",
+        "label": "Low cost estimates",
+        "upgrade_ids": [
+          "UPG-004"
+        ],
+        "spent_inr": 1050000,
+        "service_loss_after": 11.0,
+        "plan_changed": false
+      },
+      {
+        "key": "high",
+        "label": "High cost estimates",
+        "upgrade_ids": [
+          "UPG-004"
+        ],
+        "spent_inr": 2250000,
+        "service_loss_after": 11.0,
+        "plan_changed": false
+      }
+    ],
+    "effect_scenarios": [],
+    "portfolios": [
+      {
+        "key": "grey_only",
+        "label": "Grey only",
+        "available": true,
+        "upgrade_ids": [
+          "UPG-004"
+        ],
+        "cost_inr": 1500000,
+        "service_loss_after": 11.0,
+        "benefit": 8.0,
+        "benefit_per_lakh_inr": 0.5333,
+        "overflow_volume_m3": 312.0
+      },
+      {
+        "key": "nature_only",
+        "label": "Nature-based only",
+        "available": false,
+        "upgrade_ids": [],
+        "cost_inr": 0,
+        "service_loss_after": 19.0,
+        "benefit": 0.0,
+        "benefit_per_lakh_inr": 0,
+        "overflow_volume_m3": 282.0
+      },
+      {
+        "key": "mixed",
+        "label": "Mixed",
+        "available": true,
+        "upgrade_ids": [
+          "UPG-004"
+        ],
+        "cost_inr": 1500000,
+        "service_loss_after": 11.0,
+        "benefit": 8.0,
+        "benefit_per_lakh_inr": 0.5333,
+        "overflow_volume_m3": 312.0
+      }
+    ],
+    "ranking": [
+      {
+        "upgrade_id": "UPG-004",
+        "rank": 1,
+        "rank_other_weighting": 1,
+        "benefit": 8.0,
+        "benefit_per_lakh_inr": 0.5333,
+        "overflow_reduced_m3": -30.0
+      },
+      {
+        "upgrade_id": "UPG-010",
+        "rank": 2,
+        "rank_other_weighting": 2,
+        "benefit": 0.0,
+        "benefit_per_lakh_inr": 0.0,
+        "overflow_reduced_m3": 84.0
+      },
+      {
+        "upgrade_id": "UPG-003",
+        "rank": 3,
+        "rank_other_weighting": 3,
+        "benefit": 0.0,
+        "benefit_per_lakh_inr": 0.0,
+        "overflow_reduced_m3": 0.0
+      },
+      {
+        "upgrade_id": "UPG-009",
+        "rank": 4,
+        "rank_other_weighting": 4,
+        "benefit": 0.0,
+        "benefit_per_lakh_inr": 0.0,
+        "overflow_reduced_m3": 0.0
+      },
+      {
+        "upgrade_id": "UPG-008",
+        "rank": 5,
+        "rank_other_weighting": 5,
+        "benefit": 0.0,
+        "benefit_per_lakh_inr": 0.0,
+        "overflow_reduced_m3": 0.0
+      },
+      {
+        "upgrade_id": "UPG-007",
+        "rank": 6,
+        "rank_other_weighting": 6,
+        "benefit": 0.0,
+        "benefit_per_lakh_inr": 0.0,
+        "overflow_reduced_m3": 0.0
+      },
+      {
+        "upgrade_id": "UPG-006",
+        "rank": 7,
+        "rank_other_weighting": 7,
+        "benefit": 0.0,
+        "benefit_per_lakh_inr": 0.0,
+        "overflow_reduced_m3": 0.0
+      },
+      {
+        "upgrade_id": "UPG-005",
+        "rank": 8,
+        "rank_other_weighting": 8,
+        "benefit": 0.0,
+        "benefit_per_lakh_inr": 0.0,
+        "overflow_reduced_m3": 0.0
+      },
+      {
+        "upgrade_id": "UPG-002",
+        "rank": 9,
+        "rank_other_weighting": 9,
+        "benefit": 0.0,
+        "benefit_per_lakh_inr": 0.0,
+        "overflow_reduced_m3": -24.0
+      },
+      {
+        "upgrade_id": "UPG-001",
+        "rank": 10,
+        "rank_other_weighting": 10,
+        "benefit": -14.0,
+        "benefit_per_lakh_inr": -0.7778,
+        "overflow_reduced_m3": -50.0
       }
     ]
   },
@@ -2053,6 +2264,15 @@
       "baseline": 60.0,
       "after": 60.0,
       "delta": 0.0,
+      "provenance": "MODELLED_OUTPUT"
+    },
+    {
+      "key": "people_affected",
+      "label": "People relying on lost facilities (assumed)",
+      "unit": "people",
+      "baseline": 0,
+      "after": 0,
+      "delta": 0,
       "provenance": "MODELLED_OUTPUT"
     }
   ],
@@ -3382,6 +3602,24 @@
   ],
   "indicators": {
     "air_quality": null
+  },
+  "provenance_summary": {
+    "counts": {
+      "ESTIMATED_ATTRIBUTE": 5,
+      "SYNTHETIC_ASSET": 108,
+      "USER_ASSUMPTION": 88
+    },
+    "total_values": 201,
+    "user_assumption_share": 0.4378
+  },
+  "equity": {
+    "available": false,
+    "enabled": false,
+    "facilities": [],
+    "plan_other_weighting": [
+      "UPG-004"
+    ],
+    "plan_changed": false
   },
   "assumptions": [
     "The network, its assets and their connections are synthetic, not surveyed Bengaluru data.",

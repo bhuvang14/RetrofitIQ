@@ -1,5 +1,6 @@
 import { lazy, Suspense } from 'react'
-import CorridorMap from '../components/CorridorMap'
+import ImpactHero from '../components/ImpactHero'
+import Safe3D, { NO_3D } from '../components/Safe3D'
 import ProvenanceBadge from '../components/ProvenanceBadge'
 import { number } from '../format'
 import type { Provenance, SimulateResponse } from '../types'
@@ -24,9 +25,11 @@ interface Props {
   busy: boolean
   onScenario: (preset: string | null) => void
   onUpgrades: (ids: string[] | null) => void
+  onRain: (mm: number) => void
+  onBudget: (inr: number) => void
 }
 
-export default function Dashboard({ result, busy, onScenario, onUpgrades }: Props) {
+export default function Dashboard({ result, busy, onScenario, onUpgrades, onRain, onBudget }: Props) {
   const name = nameOf(result.network.assets)
   const counts = ['road', 'drain', 'power', 'facility'].map(
     (kind) => [kind, result.network.assets.filter((a) => a.kind === kind).length] as const,
@@ -35,10 +38,17 @@ export default function Dashboard({ result, busy, onScenario, onUpgrades }: Prop
 
   return (
     <>
-      {CAN_DRAW_3D && result.request.area_id === 'koramangala_80ft_real' && (
-        <Suspense fallback={<p className="notice" role="status">Loading the 3D view…</p>}>
-          <City3D result={result} busy={busy} onScenario={onScenario} onUpgrades={onUpgrades} />
-        </Suspense>
+      <ImpactHero result={result} busy={busy} onRain={onRain} onBudget={onBudget} />
+      {result.request.area_id === 'koramangala_80ft_real' && (
+        <div id="view-3d">
+          {CAN_DRAW_3D ? (
+            <Safe3D>
+              <Suspense fallback={<p className="notice" role="status">Loading the 3D view…</p>}>
+                <City3D result={result} busy={busy} onScenario={onScenario} onUpgrades={onUpgrades} />
+              </Suspense>
+            </Safe3D>
+          ) : <p className="notice" role="status">{NO_3D}</p>}
+        </div>
       )}
       <h2>Urban Intelligence Dashboard</h2>
       <p>
@@ -63,8 +73,6 @@ export default function Dashboard({ result, busy, onScenario, onUpgrades }: Prop
         drain passes more water downstream.
       </p>
       <div className="pair">
-        <CorridorMap assets={result.network.assets} links={result.network.links}
-          frame={result.baseline.frames[3]} />
         <div>
           <section className="card">
             <h2>Risk indicators</h2>
@@ -75,6 +83,8 @@ export default function Dashboard({ result, busy, onScenario, onUpgrades }: Prop
               ))}
             </ol>
           </section>
+        </div>
+        <div>
           <section className="card">
             <h2>Scenario summary</h2>
             <p>Baseline: {result.affected_assets.baseline.length} assets affected.</p>

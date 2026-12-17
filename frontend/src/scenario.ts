@@ -16,6 +16,7 @@ export interface Form {
   repair_hours: { drain: string; road: string; power: string }
   /** Blank keeps the dataset's priority weight. */
   facility_weights: Record<string, string>
+  equity: boolean
   budget_inr: string
   manual: boolean
   chosen: string[]
@@ -47,6 +48,7 @@ export function initialForm(area: Area, catalogue: Catalogue): Form {
       power: String(repair_hours.power),
     },
     facility_weights: {},
+    equity: false,
     budget_inr: String(area.default_budget_inr),
     manual: false,
     chosen: [],
@@ -164,6 +166,7 @@ export function buildRequest(
       ...optional('aqi'),
       ...(form.preset !== 'custom' && { preset: form.preset }),
       ...(form.climate_stress_test && { climate_stress_test: true }),
+      ...(form.equity && { equity_weighting: true }),
       ...some('thresholds', thresholds),
       ...some('drainage', drainage),
       ...some('repair_hours', repair),

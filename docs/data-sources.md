@@ -51,3 +51,75 @@ Store `data/manifest.json` or `simulation-engine/data/manifest.json` with, at mi
 `area_id`, `source_id`, `layer_name`, `source_url`, `publisher`, `license`, `retrieved_at`, `source_vintage`, `original_crs`, `processing_steps`, `feature_count`, `provenance_class`, `synthetic_flag`, `limitations`, `sha256`.
 
 Pin downloaded data snapshots during the hackathon. Do not silently replace source files. Keep raw local-only/licence-restricted files out of public commits; commit small permitted fixtures and the manifest.
+
+## Upgrade cost figures (retrieved 2026-12-16)
+
+Screening estimates only. None is a quotation or a schedule-of-rates figure. Drain upgrades carry the class `ESTIMATED_ATTRIBUTE`; the substation and every synthetic-corridor cost carry `USER_ASSUMPTION`.
+
+| Figure used | Published statement | Source |
+|---|---|---|
+| Base, Rs 10.7 crore per km | Government plan for about 90 km of concrete retaining walls on stormwater drains at Rs 962 crore | [Citizen Matters, 1 December 2021](https://citizenmatters.in/cag-report-stormwater-drains-master-plan-encroachment/) |
+| Low, Rs 3.9 crore per km | BBMP had remodelled 428 km of its 842 km network, spending Rs 1,658 crore | [Newslaundry, 13 September 2022](https://www.newslaundry.com/2023/12/15/2023/12/07/2022/09/13/bengaluru-floods-anatomy-of-a-drainage-system-gone-horribly-wrong) |
+| High, Rs 11.3 crore per km | Rs 4,670 crore estimated to complete the remaining 414 km | Same article |
+
+Limits: these are city-wide averages covering different work, years and drain sizes, not costed for this corridor. They are not adjusted for inflation. The reach length is the straight-line distance between the assumed drain points (160 to 220 m).
+
+Not sourced, so assumed: substation hardening (Rs 32 lakh, range 16 to 64 lakh).
+
+## Nature-based measures (assumed, no source)
+
+No published Bengaluru or Indian figure for the cost or the hydrological effect of these measures was verified, so every value below is `USER_ASSUMPTION`. Site space, soil infiltration and maintenance are not checked.
+
+| Measure | Where | Runoff kept out, low / base / high | Added storage m3 | Cost, Rs lakh |
+|---|---|---|---|---|
+| Bioswale | drain D1 catchment | 10% / 20% / 35% | 15 / 30 / 60 | 15 / 30 / 60 |
+| Permeable paving | drain D2 catchment | 10% / 25% / 40% | none | 40 / 80 / 160 |
+| Retention buffer | drain D6 | 0% / 5% / 10% | 80 / 150 / 250 | 60 / 120 / 240 |
+
+## People relying on each facility (assumed, no source)
+
+Used only for equity weighting and the "people affected" figure. `USER_ASSUMPTION`, set by service type: not enrolment, patient or census data. No Census or WorldPop figure is used.
+
+| Service | Low | Base | High |
+|---|---|---|---|
+| Hospital | 300 | 600 | 1,200 |
+| Clinic | 75 | 150 | 300 |
+| School | 250 | 500 | 1,000 |
+
+## Valley network (Koramangala-Challaghatta, built 2026-12-17)
+
+Files in `geospatial/valley/`; checksums and source addresses in `manifest.json` there. Not offered in the app.
+
+| Value | Class | How it is set |
+| --- | --- | --- |
+| Drain, road, facility and substation positions; names; road connectivity | `REAL_SOURCE_GEOMETRY` | OpenCity primary and secondary drain layers; OpenStreetMap, Geofabrik southern-zone extract |
+| Which drains belong to the valley | derived, no boundary file | The connected primary and secondary lines that include the 80 Feet Road corridor; line ends within 15 m are joined |
+| Area covered | derived | Ground within 1,000 m of those lines |
+| Reach length | `ESTIMATED_ATTRIBUTE` | Cut at junctions and about 200 m; longer where a source line has few vertices |
+| Flow direction | `USER_ASSUMPTION` | Shortest route to the eastern end of the primary drain. No terrain data. Lines that close a loop are dropped |
+| Catchment area | `USER_ASSUMPTION` | 1,000 m strip along each reach |
+| Capacity | `USER_ASSUMPTION` | Sized for everything upstream at 20 mm/h (secondary) or 30 mm/h (primary) |
+| Storage | `USER_ASSUMPTION` | 1 m3 per metre of drain |
+| Road entry | `SYNTHETIC_ASSET` | One gateway node joined to the main roads leaving the area |
+| Power links | `USER_ASSUMPTION` | Each facility uses its nearest substation |
+
+Left out: tertiary drains, lakes, roads below tertiary class, and sites mapped as OpenStreetMap relations. A site mapped twice appears twice. The licence of the drain layers is as reported and has not been re-checked on the dataset page.
+
+**Valley results are not findings.** Because capacity is set by a design rule, nothing overflows at 20 mm and hundreds of drains do at 30 mm. That step comes from the assumption, not from Bengaluru.
+
+## City store (all of Bengaluru, built 2026-12-17)
+
+Files in `geospatial/city/`; checksums and source addresses in `manifest.json` there. 167 derived catchments, 3,786 drain reaches, 13,331 road points, 3,226 facilities, 187 substations and 5,605 tertiary drain lines.
+
+Values are classed as in the valley network above, with these differences:
+
+| Value | Class | How it is set |
+| --- | --- | --- |
+| Catchments | derived, no boundary file | One connected group of primary and secondary drain lines each; line ends within 15 m are joined |
+| Flow direction | `USER_ASSUMPTION` | Shortest route to the drain point furthest from 12.9716 N, 77.5946 E. No terrain data |
+| Road entry | `SYNTHETIC_ASSET` | One gateway node per run, joined to the roads that leave the catchment |
+| Tertiary drains | context only | Count and length, given to the nearest catchment within 1,000 m; lines further away are not counted |
+| Road betweenness | computed | 400 sampled sources, fixed seed; used only to order tied choke points |
+| Substation labels on screen | derived | Named after the nearest named road, which is not the substation's name |
+
+A facility or road within 1,000 m of two catchments belongs to both, so catchment totals must not be added up. Results are screening estimates with the same limits as the valley.

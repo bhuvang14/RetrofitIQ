@@ -447,7 +447,10 @@
         "drain": "dr_sw1",
         "power": "pw_substation",
         "lat": 12.934328,
-        "lon": 77.622885
+        "lon": 77.622885,
+        "people_served_low": 300,
+        "people_served": 600,
+        "people_served_high": 1200
       },
       "provenance": {
         "name": "REAL_SOURCE_GEOMETRY",
@@ -457,7 +460,10 @@
         "drain": "USER_ASSUMPTION",
         "power": "USER_ASSUMPTION",
         "lat": "REAL_SOURCE_GEOMETRY",
-        "lon": "REAL_SOURCE_GEOMETRY"
+        "lon": "REAL_SOURCE_GEOMETRY",
+        "people_served_low": "USER_ASSUMPTION",
+        "people_served": "USER_ASSUMPTION",
+        "people_served_high": "USER_ASSUMPTION"
       }
     },
     {
@@ -471,7 +477,10 @@
         "drain": "dr_sw2",
         "power": "pw_substation",
         "lat": 12.936673,
-        "lon": 77.622896
+        "lon": 77.622896,
+        "people_served_low": 75,
+        "people_served": 150,
+        "people_served_high": 300
       },
       "provenance": {
         "name": "REAL_SOURCE_GEOMETRY",
@@ -481,7 +490,10 @@
         "drain": "USER_ASSUMPTION",
         "power": "USER_ASSUMPTION",
         "lat": "REAL_SOURCE_GEOMETRY",
-        "lon": "REAL_SOURCE_GEOMETRY"
+        "lon": "REAL_SOURCE_GEOMETRY",
+        "people_served_low": "USER_ASSUMPTION",
+        "people_served": "USER_ASSUMPTION",
+        "people_served_high": "USER_ASSUMPTION"
       }
     },
     {
@@ -495,7 +507,10 @@
         "drain": "dr_sw4",
         "power": "pw_substation",
         "lat": 12.935018,
-        "lon": 77.62768
+        "lon": 77.62768,
+        "people_served_low": 250,
+        "people_served": 500,
+        "people_served_high": 1000
       },
       "provenance": {
         "name": "REAL_SOURCE_GEOMETRY",
@@ -505,7 +520,10 @@
         "drain": "USER_ASSUMPTION",
         "power": "USER_ASSUMPTION",
         "lat": "REAL_SOURCE_GEOMETRY",
-        "lon": "REAL_SOURCE_GEOMETRY"
+        "lon": "REAL_SOURCE_GEOMETRY",
+        "people_served_low": "USER_ASSUMPTION",
+        "people_served": "USER_ASSUMPTION",
+        "people_served_high": "USER_ASSUMPTION"
       }
     },
     {
@@ -519,7 +537,10 @@
         "drain": "dr_sw6",
         "power": "pw_substation",
         "lat": 12.940472,
-        "lon": 77.62753
+        "lon": 77.62753,
+        "people_served_low": 250,
+        "people_served": 500,
+        "people_served_high": 1000
       },
       "provenance": {
         "name": "REAL_SOURCE_GEOMETRY",
@@ -529,7 +550,10 @@
         "drain": "USER_ASSUMPTION",
         "power": "USER_ASSUMPTION",
         "lat": "REAL_SOURCE_GEOMETRY",
-        "lon": "REAL_SOURCE_GEOMETRY"
+        "lon": "REAL_SOURCE_GEOMETRY",
+        "people_served_low": "USER_ASSUMPTION",
+        "people_served": "USER_ASSUMPTION",
+        "people_served_high": "USER_ASSUMPTION"
       }
     }
   ],

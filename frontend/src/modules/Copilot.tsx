@@ -11,7 +11,8 @@ export const QUESTIONS = [
 ]
 
 export default function Copilot({ result }: { result: SimulateResponse }) {
-  const [status, setStatus] = useState<{ available: boolean; message: string } | null>(null)
+  const [status, setStatus] = useState<{ available: boolean; message: string; token_required?: boolean } | null>(null)
+  const [code, setCode] = useState('')
   const [question, setQuestion] = useState('')
   const [asked, setAsked] = useState('')
   const [answer, setAnswer] = useState<CopilotReply | null>(null)
@@ -36,7 +37,7 @@ export default function Copilot({ result }: { result: SimulateResponse }) {
     setError(null)
     setBusy(true)
     try {
-      setAnswer(await askCopilot(text, result.request))
+      setAnswer(await askCopilot(text, result.request, code.trim()))
     } catch (e) {
       setError(e instanceof SimulateError ? e.message : 'The copilot request failed.')
     } finally {
@@ -63,6 +64,12 @@ export default function Copilot({ result }: { result: SimulateResponse }) {
         </p>
       )}
       <div className="card">
+        {status?.available && status.token_required && (
+          <label>
+            Demo access code{' '}
+            <input type="password" autoComplete="off" value={code} onChange={(e) => setCode(e.target.value)} />
+          </label>
+        )}
         <p className="actions">
           {QUESTIONS.map((q) => (
             <button key={q} type="button" disabled={blocked} onClick={() => ask(q)}>{q}</button>

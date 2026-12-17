@@ -78,6 +78,35 @@ Dependency analysis may be an internal service invoked by the simulation before 
 
 Use consistent JSON errors with `error_code`, safe human-readable `message`, optional `field_errors`, and `request_id`. Do not expose stack traces or secrets. Reject invalid units, NaN/infinity, unknown asset IDs and out-of-range values.
 
+## Contract version
+
+The implemented contract is **1.7**. Changes since 1.1 are recorded in `docs/decisions.md`.
+
+- City store (1.7, additive): the simulate result adds `provenance_summary` (counts of input values by
+  provenance class; `null` for networks without labels) and its `schema_version` is `1.6.0`. New endpoints,
+  with schemas `city-*.schema.json`: `GET /api/v1/city/catchments`,
+  `GET /api/v1/city/catchments/{catchment_id}/provenance`, `POST /api/v1/city/simulate` and
+  `GET /api/v1/city/runs/{run_id}`. Unknown ids answer `404 NOT_FOUND`.
+
+- Search method (1.6): the simulate result adds `intervention.optimiser_method`; above 12 candidate
+  upgrades it is `ADAPTATION_SIM_GREEDY`. `schema_version` is `1.5.0`.
+
+- Equity (1.5): the simulate request accepts `equity_weighting`. The result adds `equity`,
+  `intervention.ranking` and the `people_affected` comparison metric; `schema_version` is `1.4.0`.
+
+- Nature-based measures (1.4): upgrade options add `category` (`grey` or `nature_based`), `measure_type` and
+  `effect_note`. The simulate result adds `intervention.portfolios` (best grey-only, nature-only and mixed plans)
+  and `intervention.effect_scenarios` (the plan at low and high effects); `schema_version` is `1.3.0`.
+
+- Upgrade costs (1.3): every upgrade option in `GET /api/v1/areas` and `POST /api/simulate` adds `cost_low_inr`,
+  `cost_high_inr` and `cost_basis`; `cost_inr` is the base estimate. The simulate result adds
+  `intervention.cost_scenarios` (the optimiser's plan at the low and high estimates) and its
+  `schema_version` is `1.2.0`.
+
+- Copilot: `GET /api/copilot/status` adds `token_required`. When a demo token is configured, `POST /api/copilot`
+  needs the `X-Demo-Token` header and answers `401 DEMO_TOKEN_REQUIRED` without it. It answers
+  `429 RATE_LIMITED` with `Retry-After` when one caller asks too often.
+
 ## Implemented so far
 
 `GET /health`, `GET /api/v1/areas` (`areas-response.schema.json`) and `POST /api/simulate` (`simulate.md`, proposed). The rest of this file is not built yet.

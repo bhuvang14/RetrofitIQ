@@ -31,7 +31,7 @@ from typing import Any, Dict, Iterable, List, Optional, Sequence, Set
 
 import networkx as nx
 
-from src import config, hazard_model, heat_model
+from src import config, hazard_model, heat_model, topology
 from src.hazard_model import (
     STATE_FAILED,
     STATE_NORMAL,
@@ -381,6 +381,7 @@ def _step_t1(network: Network, hazard: Hazard, context: Dict[str, Any]) -> Dict[
         protected_drains=sorted(context.get("protected_drains") or ()),
         area_overrides=context.get("area_overrides"),
         capacity_factors=context.get("drain_capacity_factors"),
+        active_measures=sorted(upgrades, key=str),
     )
     context["hazard_result"] = hazard_result
 
@@ -756,7 +757,117 @@ def evaluate_heat(
     return result
 
 
-def cascade_scores(network: Any, hazard: Hazard, upgrades: Optional[Iterable[str]] = None) -> Dict[str, float]:
+def network_topology(network: Any) -> Optional[topology.Topology]:
+    """The precomputable part of ``cascade_scores``: independent of storm and upgrades."""
+    resolved = _resolve_network(network)
+    graph = resolved.graph
+    if graph is None:
+        return None
+    entry = resolved.entry_node or _default_entry(graph)
+    return topology.build(entry, graph.nodes(), _edge_segments(graph, ()))
+
+
+def cascade_scores(
+    network: Any,
+    hazard: Hazard,
+    upgrades: Optional[Iterable[str]] = None,
+    precomputed: Optional[topology.Topology] = None,
+) -> Dict[str, float]:
+    """Cascade score of every asset = service loss when that asset alone fails.
+
+    Same results as :func:`cascade_scores_by_rerun`, which runs the cascade once
+    per asset.  Here the storm-free facts are worked out once: a road's failure
+    cuts off what it dominates, a substation's failure loses what depends on it,
+    and only a drain linked to several roads needs its own reachability walk.
+
+    ``precomputed`` is the result of :func:`network_topology` for this network.
+    """
+    resolved = _resolve_network(network)
+    graph = resolved.graph
+    if graph is None:
+        return {}
+    paths = precomputed or network_topology(resolved)
+    if paths is None:  # no entry point: nothing to precompute
+        return cascade_scores_by_rerun(resolved, hazard, upgrades)
+
+    upgrade_set: Set[str] = set(upgrades) if upgrades else set()
+    protected = {name for name, up in resolved.drain_upgrades.items() if up and up in upgrade_set}
+    context = _dry_context(resolved, upgrade_set, protected)
+    _run_steps(resolved, _dry_hazard(hazard), context)
+
+    lost_now: Set[Any] = set(context["lost_facilities"])
+    facilities = _layer_nodes(graph, config.LAYER_CRITICAL_SERVICE)
+    weight = {node: facility_priority(graph, node) for node in facilities}
+
+    def total(lost: Set[Any]) -> float:
+        return float(sum(weight[node] for node in sorted(lost, key=str)))
+
+    baseline = total(lost_now)
+    # a facility is reached only if both it and its access road are
+    needs: Dict[Any, List[Any]] = {}
+    powered_by: Dict[Any, List[Any]] = {}
+    for node in facilities:
+        center = _center_of(graph, node, resolved)
+        for target in {node, center} - {None}:
+            needs.setdefault(target, []).append(node)
+        power_name = _facility_power(graph, node, resolved)
+        if power_name is not None:
+            powered_by.setdefault(power_name, []).append(node)
+
+    roads_of: Dict[Any, List[Any]] = {}
+    for road, drain_name in (resolved.road_drain_links or {}).items():
+        roads_of.setdefault(drain_name, []).append(road)
+
+    def lost_to(cut: Iterable[Any]) -> Set[Any]:
+        return {node for target in cut for node in needs.get(target, ())}
+
+    scores: Dict[str, float] = {}
+    for node, data in sorted(graph.nodes(data=True), key=lambda item: str(item[0])):
+        layer = data.get(config.LAYER_ATTRIBUTE)
+        extra: Set[Any] = set()
+        if layer == config.LAYER_ROAD:
+            extra = lost_to(paths.cut_off_by(node))
+        elif layer == config.LAYER_POWER:
+            if not _is_upgraded_power(graph, resolved, node, upgrade_set):
+                extra = set(powered_by.get(node, ()))
+        elif layer == config.LAYER_DRAINAGE:
+            roads = [] if node in protected else roads_of.get(node, [])
+            if len(roads) == 1:
+                extra = lost_to(paths.cut_off_by(roads[0]))
+            elif roads:
+                extra = lost_to(paths.reachable - paths.reachable_without(roads))
+        else:
+            continue
+        added = extra - lost_now
+        loss = total(lost_now | added) if added else baseline
+        scores[str(node)] = round(max(loss - baseline, 0.0), 9)
+    return scores
+
+
+def _dry_hazard(hazard: Hazard) -> Hazard:
+    # scoring is hazard-independent: no rain, no storm
+    return Hazard(rain_depth_mm=0.0, duration_hours=hazard.duration_hours,
+                  runoff_coefficient=hazard.runoff_coefficient)
+
+
+def _dry_context(resolved: Network, upgrade_set: Set[str], protected: Set[str],
+                 failed_drains: Sequence[str] = (), failed_power: Sequence[str] = (),
+                 failed_roads: Sequence[str] = ()) -> Dict[str, Any]:
+    graph = resolved.graph
+    return {
+        "upgrades": upgrade_set,
+        "protected_drains": protected,
+        "failed_drains": set(failed_drains) & set(resolved.drains) - protected,
+        "failed_power": set(failed_power),
+        "failed_roads": set(failed_roads),
+        "area_overrides": None,
+        "graph": graph,
+        "entry_node": resolved.entry_node or (_default_entry(graph) if graph is not None else None),
+    }
+
+
+def cascade_scores_by_rerun(network: Any, hazard: Hazard,
+                            upgrades: Optional[Iterable[str]] = None) -> Dict[str, float]:
     """Cascade score of every asset = service loss when that asset alone fails.
 
     The score is a property of the network alone: the storm is switched off, so
@@ -773,28 +884,15 @@ def cascade_scores(network: Any, hazard: Hazard, upgrades: Optional[Iterable[str
     protected = {
         name for name, up in resolved.drain_upgrades.items() if up and up in upgrade_set
     }
-    # scoring is hazard-independent: no rain, no storm
-    dry = Hazard(
-        rain_depth_mm=0.0,
-        duration_hours=hazard.duration_hours,
-        runoff_coefficient=hazard.runoff_coefficient,
-    )
+    dry = _dry_hazard(hazard)
 
     def _run(
         failed_drains: Sequence[str],
         failed_power: Sequence[str],
         failed_roads: Sequence[str] = (),
     ) -> float:
-        context: Dict[str, Any] = {
-            "upgrades": upgrade_set,
-            "protected_drains": protected,
-            "failed_drains": set(failed_drains) & set(resolved.drains) - protected,
-            "failed_power": set(failed_power),
-            "failed_roads": set(failed_roads),
-            "area_overrides": None,
-            "graph": graph,
-            "entry_node": resolved.entry_node or (_default_entry(graph) if graph is not None else None),
-        }
+        context = _dry_context(resolved, upgrade_set, protected,
+                               failed_drains, failed_power, failed_roads)
         _run_steps(resolved, dry, context)
         return float(_step_t3(resolved, dry, context)["service_loss"])
 

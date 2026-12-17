@@ -27,7 +27,7 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
-from typing import Any, Dict, Optional
+from typing import Any, Dict, Optional, Sequence, Union
 
 import networkx as nx
 
@@ -49,13 +49,43 @@ PROVENANCE_CLASSES = (
 )
 
 
+#: one corridor file, or the files a larger dataset is split into
+PathsLike = Union[str, Path, Sequence[Union[str, Path]], None]
+
+
 class ProvenanceError(ValueError):
     """Raised when a value in the dataset has no (valid) provenance class."""
 
 
-def _read_payload(path: Optional[Path] = None) -> Dict[str, Any]:
-    source = Path(path) if path else DATA_FILE
-    return json.loads(source.read_text(encoding="utf-8"))
+def _read_payload(path: PathsLike = None) -> Dict[str, Any]:
+    """One corridor file, or several files merged into one payload.
+
+    A dataset may be split across files (drains, roads, services).  Each file
+    uses the same schema, edges may point at nodes in another file, node ids
+    must be unique and the files that name an entry road must agree.
+    """
+    if path is None or isinstance(path, (str, Path)):
+        return json.loads(Path(path or DATA_FILE).read_text(encoding="utf-8"))
+    parts = [(Path(p), json.loads(Path(p).read_text(encoding="utf-8"))) for p in path]
+    if not parts:
+        raise ProvenanceError("no corridor files were given")
+    merged: Dict[str, Any] = {"schema": parts[0][1].get("schema"), "corridor": {},
+                              "nodes": [], "edges": []}
+    seen: set = set()
+    for source, part in parts:
+        if part.get("schema") != merged["schema"]:
+            raise ProvenanceError(f"{source.name}: schema differs from the first file")
+        for key, value in part["corridor"].items():
+            if key == "entry_road" and merged["corridor"].get(key, value) != value:
+                raise ProvenanceError(f"{source.name}: files name different entry roads")
+            merged["corridor"].setdefault(key, value)
+        for node in part["nodes"]:
+            if node["id"] in seen:
+                raise ProvenanceError(f"{source.name}: node {node['id']!r} is declared twice")
+            seen.add(node["id"])
+        merged["nodes"] += part["nodes"]
+        merged["edges"] += part["edges"]
+    return merged
 
 
 def validate(payload: Dict[str, Any]) -> None:
@@ -97,7 +127,7 @@ def validate(payload: Dict[str, Any]) -> None:
                 raise ProvenanceError(f"edge endpoint {endpoint!r} is not a declared node")
 
 
-def load_corridor(path: Optional[Path] = None) -> nx.Graph:
+def load_corridor(path: PathsLike = None) -> nx.Graph:
     """Return the corridor as a layered ``networkx.Graph``.
 
     The result is ready for ``hazard_model.network_from_graph``: node/edge
@@ -132,7 +162,7 @@ def load_corridor(path: Optional[Path] = None) -> nx.Graph:
     return graph
 
 
-def load_network(path: Optional[Path] = None):
+def load_network(path: PathsLike = None):
     """Return the corridor as a ``hazard_model.Network`` routing catalogue.
 
     Thin convenience wrapper around :func:`load_corridor`. It imports the
@@ -150,6 +180,39 @@ def load_network(path: Optional[Path] = None):
     return network_from_graph(load_corridor(path))
 
 
+#: upgrade types that change a drain's catchment instead of hardening the asset
+NATURE_TYPES = ("bioswale", "retention", "permeable_paving")
+EFFECT_LIMITS = {"runoff_reduction": 1.0, "added_storage_m3": float("inf")}
+
+
+def _validate_effect(upgrade_id: str, item: Dict[str, Any], node: Dict[str, Any]) -> None:
+    """A nature-based measure sits on a drain and gives each effect as a range."""
+    if node["layer"] != "drainage":
+        raise ProvenanceError(f"{upgrade_id}: a {item['type']} must be placed on a drain")
+    for key, limit in EFFECT_LIMITS.items():
+        given = item.get(key)
+        values = [given.get(level) for level in ("low", "base", "high")] \
+            if isinstance(given, dict) else []
+        if (len(values) != 3
+                or any(isinstance(v, bool) or not isinstance(v, (int, float)) for v in values)
+                or not 0 <= values[0] <= values[1] <= values[2] <= limit):
+            raise ProvenanceError(f"{upgrade_id}: {key} needs 0 <= low <= base <= high")
+    if item.get("effect_provenance") not in PROVENANCE_CLASSES:
+        raise ProvenanceError(f"{upgrade_id}: effect has no provenance class")
+
+
+def attach_measures(graph: nx.Graph, catalogue: Dict[str, Any], level: str = "base") -> nx.Graph:
+    """Put each nature-based measure's ``level`` effect on its drain node.
+
+    The measure does nothing until its id is among a run's upgrades.
+    """
+    for item in catalogue.get("upgrades", []):
+        if item.get("type") in NATURE_TYPES:
+            graph.nodes[item["node"]].setdefault("measures", {})[item["id"]] = {
+                key: item[key][level] for key in EFFECT_LIMITS}
+    return graph
+
+
 def validate_upgrades(catalogue: Dict[str, Any], corridor: Dict[str, Any]) -> None:
     """Check the upgrade catalogue against the corridor it claims to improve."""
     nodes = {n["id"]: n for n in corridor["nodes"]}
@@ -162,13 +225,22 @@ def validate_upgrades(catalogue: Dict[str, Any], corridor: Dict[str, Any]) -> No
         node = nodes.get(item.get("node"))
         if node is None:
             raise ProvenanceError(f"{upgrade_id}: unknown node {item.get('node')!r}")
-        if node["attributes"].get("upgrade") != upgrade_id:
+        if item.get("type") in NATURE_TYPES:
+            _validate_effect(upgrade_id, item, node)
+        elif node["attributes"].get("upgrade") != upgrade_id:
             raise ProvenanceError(f"{upgrade_id}: node {node['id']!r} does not name this upgrade")
-        cost = item.get("cost_inr")
-        if isinstance(cost, bool) or not isinstance(cost, (int, float)) or cost < 0:
-            raise ProvenanceError(f"{upgrade_id}: cost_inr must be a non-negative number")
+        costs = [item.get(key) for key in ("cost_low_inr", "cost_base_inr", "cost_high_inr")]
+        for cost in costs:
+            if isinstance(cost, bool) or not isinstance(cost, (int, float)) or cost < 0:
+                raise ProvenanceError(
+                    f"{upgrade_id}: cost_low_inr, cost_base_inr and cost_high_inr "
+                    "must be non-negative numbers")
+        if not costs[0] <= costs[1] <= costs[2]:
+            raise ProvenanceError(f"{upgrade_id}: costs must satisfy low <= base <= high")
         if item.get("cost_provenance") not in PROVENANCE_CLASSES:
             raise ProvenanceError(f"{upgrade_id}: cost has no provenance class")
+        if not str(item.get("cost_basis") or "").strip():
+            raise ProvenanceError(f"{upgrade_id}: cost_basis must say where the figure comes from")
 
 
 def load_upgrades(path: Optional[Path] = None, corridor_path: Optional[Path] = None) -> Dict[str, Any]:

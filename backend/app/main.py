@@ -10,25 +10,30 @@ import uuid
 
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
-from . import copilot
-from .datasets import ASSUMED, DATASETS
+from . import city, copilot, guard
+from .datasets import DATASETS
 from .engine import MODEL_VERSION
-from .models import CopilotRequest, SimulateRequest
+from .models import CitySimulateRequest, CopilotRequest, SimulateRequest
 from .presets import DEFAULT_REPAIR_HOURS, DEFAULT_THRESHOLDS, PRESETS
 from .sensitivity import run_sensitivity
 from .simulate import ScenarioError, run_simulation
 
 app = FastAPI(title="RetrofitIQ")
 log = logging.getLogger("retrofitiq")
+# only needed when the site and the API are on different hosts; local dev uses the Vite proxy
+app.add_middleware(CORSMiddleware, allow_origins=guard.allowed_origins(),
+                   allow_methods=["GET", "POST"], allow_headers=["Content-Type", guard.TOKEN_HEADER],
+                   expose_headers=["Retry-After"])
 
 
-def _error(status: int, code: str, message: str, field_errors=None) -> JSONResponse:
+def _error(status: int, code: str, message: str, field_errors=None, headers=None) -> JSONResponse:
     body = {"error_code": code, "message": message, "request_id": str(uuid.uuid4())}
     if field_errors:
         body["field_errors"] = field_errors
-    return JSONResponse(body, status_code=status)
+    return JSONResponse(body, status_code=status, headers=headers)
 
 
 @app.exception_handler(RequestValidationError)
@@ -59,7 +64,7 @@ def areas():
             "default_budget_inr": d.default_budget_inr,
             "upgrades": [
                 {"upgrade_id": uid, "target_asset_id": target, "label": label,
-                 "cost_inr": cost, "cost_provenance": ASSUMED}
+                 **d.option_fields(uid, target, cost)}
                 for uid, target, label, cost in d.upgrades
             ],
         }
@@ -89,14 +94,51 @@ def sensitivity(body: SimulateRequest):
         return _error(500, "SIMULATION_FAILED", "The simulation failed. Check the server log.")
 
 
+@app.get("/api/v1/city/catchments")
+def city_catchments():
+    """Shape: contracts/city-catchments-response.schema.json."""
+    return city.catalogue()
+
+
+@app.get("/api/v1/city/catchments/{catchment_id}/provenance")
+def city_provenance(catchment_id: str):
+    try:
+        return city.ledger(catchment_id)
+    except city.UnknownCatchment:
+        return _error(404, "NOT_FOUND", "There is no such catchment.")
+
+
+@app.post("/api/v1/city/simulate")
+def city_simulate(body: CitySimulateRequest):
+    try:
+        return city.simulate(body.model_dump(exclude_none=True))
+    except city.UnknownCatchment:
+        return _error(404, "NOT_FOUND", "There is no such catchment or drain.")
+    except Exception:
+        log.exception("city simulation failed")
+        return _error(500, "SIMULATION_FAILED", "The simulation failed. Check the server log.")
+
+
+@app.get("/api/v1/city/runs/{run_id}")
+def city_run(run_id: str):
+    stored = city.load_run(run_id)
+    return stored if stored else _error(404, "NOT_FOUND", "There is no stored run with that id.")
+
+
 @app.get("/api/copilot/status")
 def copilot_status():
     return copilot.status()
 
 
 @app.post("/api/copilot")
-def ask_copilot(body: CopilotRequest):
+def ask_copilot(body: CopilotRequest, request: Request):
     """An unavailable model service is a normal reply, not an HTTP error."""
+    wait = guard.copilot_limit.retry_after(request.client.host if request.client else "unknown")
+    if wait:  # before the token check, so guessing the token is limited too
+        return _error(429, "RATE_LIMITED", f"Too many questions. Try again in {wait} seconds.",
+                      headers={"Retry-After": str(wait)})
+    if not guard.token_accepted(request.headers.get(guard.TOKEN_HEADER)):
+        return _error(401, "DEMO_TOKEN_REQUIRED", "Enter the demo access code to use the assistant.")
     try:
         return copilot.ask(body.question, body.scenario.model_dump(exclude_none=True))
     except ScenarioError as exc:

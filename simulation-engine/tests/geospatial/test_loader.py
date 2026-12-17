@@ -96,7 +96,12 @@ def test_upgrade_catalogue_loads_and_matches_the_corridor():
 @pytest.mark.parametrize("mutate", [
     lambda c: c["upgrades"][0].update(node="nowhere"),
     lambda c: c["upgrades"][0].update(node="dr_outlet"),
-    lambda c: c["upgrades"][0].update(cost_inr=-1),
+    lambda c: c["upgrades"][0].update(cost_base_inr=-1),
+    lambda c: c["upgrades"][0].pop("cost_low_inr"),
+    lambda c: c["upgrades"][0].pop("cost_high_inr"),
+    lambda c: c["upgrades"][0].update(cost_low_inr=c["upgrades"][0]["cost_base_inr"] + 1),
+    lambda c: c["upgrades"][0].update(cost_high_inr=0),
+    lambda c: c["upgrades"][0].pop("cost_basis"),
     lambda c: c["upgrades"][0].pop("cost_provenance"),
     lambda c: c["upgrades"][1].update(id="UPG-001"),
 ])

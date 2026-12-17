@@ -59,7 +59,13 @@
                 "target_asset_id",
                 "label",
                 "cost_inr",
-                "cost_provenance"
+                "cost_provenance",
+                "cost_low_inr",
+                "cost_high_inr",
+                "cost_basis",
+                "category",
+                "measure_type",
+                "effect_note"
               ],
               "properties": {
                 "upgrade_id": {
@@ -76,6 +82,29 @@
                   "minimum": 0
                 },
                 "cost_provenance": {
+                  "type": "string"
+                },
+                "cost_low_inr": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "cost_high_inr": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "cost_basis": {
+                  "type": "string"
+                },
+                "category": {
+                  "enum": [
+                    "grey",
+                    "nature_based"
+                  ]
+                },
+                "measure_type": {
+                  "type": "string"
+                },
+                "effect_note": {
                   "type": "string"
                 }
               }

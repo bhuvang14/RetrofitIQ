@@ -42,10 +42,26 @@ FACILITIES = {
     "Everest High School": "f_everest_school",
 }
 SERVICE = {"hospital": ("hospital", 10.0), "clinic": ("clinic", 8.0), "school": ("school", 6.0)}
+#: people relying on one facility on a working day, low / base / high, by service type.
+#: Assumed for equity weighting: not enrolment, patient or census data.
+PEOPLE_SERVED = {"hospital": (300, 600, 1200), "clinic": (75, 150, 300), "school": (250, 500, 1000)}
 NOT_FOR_VEHICLES = {"footway", "path", "steps", "cycleway", "pedestrian", "construction", "corridor"}
 ROAD_DRAIN_REACH_M = 200.0
 SUBSTATION = "pw_substation"
-SUBSTATION_COST_INR = 3_200_000
+#: assumed low / base / high; no source for substation hardening was verified
+SUBSTATION_COST_INR = (1_600_000, 3_200_000, 6_400_000)
+#: rupees per metre of drain, low / base / high, from published Bengaluru figures
+DRAIN_COST_PER_M = (39_000, 107_000, 113_000)
+COST_SOURCES = [
+    {"used_for": "base: Rs 962 crore planned for about 90 km of concrete retaining walls",
+     "title": "Citizen Matters, 1 December 2021",
+     "url": "https://citizenmatters.in/cag-report-stormwater-drains-master-plan-encroachment/"},
+    {"used_for": "low: Rs 1,658 crore spent against 428 km remodelled; "
+                 "high: Rs 4,670 crore estimated for the remaining 414 km",
+     "title": "Newslaundry, 13 September 2022",
+     "url": "https://www.newslaundry.com/2023/12/15/2023/12/07/2022/09/13/"
+            "bengaluru-floods-anatomy-of-a-drainage-system-gone-horribly-wrong"},
+]
 DRAIN_IDS = [f"dr_sw{i}" for i in range(1, 8)]
 # wind exposure is assumed, in the same positions as on the synthetic corridor
 DEBRIS_DRAINS = {"dr_sw3", "dr_sw4", "dr_sw6"}
@@ -54,6 +70,51 @@ TREE_FACILITIES = {"f_poly_clinic", "f_chinmaya_school", "f_everest_school"}
 
 def metres(a, b) -> float:
     return math.hypot((a[0] - b[0]) * 110_900, (a[1] - b[1]) * 108_500)
+
+
+def cost_entry(low, base, high, provenance, basis) -> dict:
+    return {"cost_low_inr": low, "cost_base_inr": base, "cost_high_inr": high,
+            "cost_provenance": provenance, "cost_basis": basis}
+
+
+def drain_cost(length_m: float) -> dict:
+    """Published city-wide rate applied to the mapped reach, to the nearest lakh."""
+    low, base, high = (round(length_m * rate / 100_000) * 100_000 for rate in DRAIN_COST_PER_M)
+    return cost_entry(
+        low, base, high, ESTIMATED,
+        f"{length_m:.0f} m of drain at Rs 10.7 crore per km (range 3.9 to 11.3), from published "
+        "Bengaluru drain figures. Not a quote; reach length is measured between assumed points.")
+
+
+def substation_cost() -> dict:
+    return cost_entry(*SUBSTATION_COST_INR, ASSUMED,
+                      "Assumed, with a range of half to double. No source was verified.")
+
+
+#: (id, type, drain, description, cost low/base/high in rupees,
+#:  runoff reduction low/base/high, added storage m3 low/base/high).
+#: Every figure is an assumption: no source for these was verified.
+NATURE_MEASURES = (
+    ("UPG-N01", "bioswale", "dr_sw1", "Bioswale in the drain D1 catchment",
+     (1_500_000, 3_000_000, 6_000_000), (0.10, 0.20, 0.35), (15, 30, 60)),
+    ("UPG-N02", "permeable_paving", "dr_sw2", "Permeable paving in the drain D2 catchment",
+     (4_000_000, 8_000_000, 16_000_000), (0.10, 0.25, 0.40), (0, 0, 0)),
+    ("UPG-N03", "retention", "dr_sw6", "Retention buffer at drain D6",
+     (6_000_000, 12_000_000, 24_000_000), (0.0, 0.05, 0.10), (80, 150, 250)),
+)
+
+
+def nature_upgrades() -> list:
+    def spread(values):
+        return dict(zip(("low", "base", "high"), values))
+
+    return [
+        {"id": upgrade_id, "node": node, "type": kind, "description": text,
+         **cost_entry(*cost, ASSUMED, "Assumed cost, half to double. No source was verified."),
+         "runoff_reduction": spread(reduction), "added_storage_m3": spread(storage),
+         "effect_provenance": ASSUMED}
+        for upgrade_id, kind, node, text, cost, reduction, storage in NATURE_MEASURES
+    ]
 
 
 def inside(point) -> bool:
@@ -210,7 +271,7 @@ def edge(source, target, **values):
 def build(osm_path: Path, drain_folder: Path):
     synthetic = json.loads((HERE / "bengaluru_80ft_road_corridor.json").read_text(encoding="utf-8"))
     pattern = [n["attributes"] for n in synthetic["nodes"] if n["layer"] == "drainage"]
-    synthetic_costs = {u["node"]: u["cost_inr"] for u in json.loads(
+    synthetic_costs = {u["node"]: u["cost_base_inr"] for u in json.loads(
         (HERE / "upgrades.json").read_text(encoding="utf-8"))["upgrades"]}
     pattern_ids = [n["id"] for n in synthetic["nodes"] if n["layer"] == "drainage"]
 
@@ -238,15 +299,14 @@ def build(osm_path: Path, drain_folder: Path):
 
     def upgrade(node_id, kind, text, cost):
         upgrade_id = f"UPG-R{len(upgrades) + 1:02d}"
-        upgrades.append({"id": upgrade_id, "node": node_id, "type": kind, "description": text,
-                         "cost_inr": cost, "cost_provenance": ASSUMED})
+        upgrades.append({"id": upgrade_id, "node": node_id, "type": kind, "description": text, **cost})
         return upgrade_id
 
     for i, (drain_id, point) in enumerate(zip(DRAIN_IDS, drains)):
         base = pattern[i]
-        cost = synthetic_costs.get(pattern_ids[i])
-        upgrade_id = upgrade(drain_id, "drain", f"Enlarge stormwater drain D{i + 1}", cost) \
-            if cost else None
+        upgrade_id = upgrade(drain_id, "drain", f"Enlarge stormwater drain D{i + 1}",
+                             drain_cost(metres(point, drains[i + 1]))) \
+            if pattern_ids[i] in synthetic_costs else None
         nodes.append(node(
             drain_id, "drainage",
             capacity_m3s=(base["capacity_m3s"], ASSUMED), storage_m3=(base["storage_m3"], ASSUMED),
@@ -278,7 +338,7 @@ def build(osm_path: Path, drain_folder: Path):
         edges.append(edge(road_id[a], road_id[b], **values))
 
     lat, lon = substations[0]
-    substation_upgrade = upgrade(SUBSTATION, "power", "Harden the substation", SUBSTATION_COST_INR)
+    substation_upgrade = upgrade(SUBSTATION, "power", "Harden the substation", substation_cost())
     nodes.append(node(
         SUBSTATION, "power", heat_sensitive=(True, ASSUMED), capacity_mw=(5.0, ASSUMED),
         load_mw=(2.0, ASSUMED), overhead_line_exposed=(True, ASSUMED),
@@ -293,6 +353,9 @@ def build(osm_path: Path, drain_folder: Path):
         nodes.append(node(
             facility, "critical_service", name=(name, REAL), service_type=(service, REAL),
             priority_weight=(weight, ESTIMATED), road=(road_id[end], ASSUMED),
+            people_served_low=(PEOPLE_SERVED[service][0], ASSUMED),
+            people_served=(PEOPLE_SERVED[service][1], ASSUMED),
+            people_served_high=(PEOPLE_SERVED[service][2], ASSUMED),
             drain=(drain_id, ASSUMED), power=(SUBSTATION, ASSUMED),
             lat=(round(point[0], 6), REAL), lon=(round(point[1], 6), REAL)))
         edges.append(edge(road_id[end], facility, kind=("access", ASSUMED)))
@@ -321,9 +384,10 @@ def build(osm_path: Path, drain_folder: Path):
         "corridor": corridor["corridor"]["name"],
         "data_file": "koramangala_80ft_real.json",
         "currency": "INR",
-        "cost_provenance": ASSUMED,
-        "cost_note": "Illustrative placeholders copied from the synthetic corridor.",
-        "upgrades": upgrades,
+        "cost_note": "Screening estimates, not quotes. Drain costs apply a published city-wide rate to "
+                     "the mapped reach length; the substation cost is assumed.",
+        "cost_sources": COST_SOURCES,
+        "upgrades": upgrades + nature_upgrades(),
     }
     return corridor, catalogue
 

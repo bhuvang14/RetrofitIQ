@@ -27,6 +27,7 @@ import math
 from dataclasses import dataclass
 from typing import Any, Callable, Dict, Iterable, List, Optional, Sequence, Tuple
 
+from src import config
 from src.cascade_engine import cascade_scores, evaluate
 
 __all__ = [
@@ -35,6 +36,8 @@ __all__ = [
     "StrategyComparison",
     "apply_upgrades",
     "optimise_upgrades",
+    "greedy_benefit_per_cost",
+    "best_plan",
     "cheapest_first",
     "highest_direct_risk_first",
     "compare_strategies",
@@ -55,6 +58,9 @@ class Upgrade:
     name: str
     cost: float
     targets: Tuple[str, ...] = ()
+    #: works alongside other upgrades on the same node (a nature-based measure
+    #: held in the node's ``measures``), so it does not harden or tag the node
+    additive: bool = False
 
 
 @dataclass(frozen=True)
@@ -75,6 +81,8 @@ class StrategyComparison:
     highest_direct_risk_first: PlanResult
     #: service loss with no upgrades, the reference for benefit
     baseline_service_loss: float = 0.0
+    #: how ``optimum`` was found: ``"exact"`` or ``"greedy"``
+    method: str = "exact"
 
 
 def apply_upgrades(graph: Any, upgrades: Iterable[Upgrade]) -> Any:
@@ -84,7 +92,8 @@ def apply_upgrades(graph: Any, upgrades: Iterable[Upgrade]) -> Any:
         for target in upgrade.targets:
             if not tagged.has_node(target):
                 raise ValueError(f"upgrade {upgrade.name!r} targets unknown node {target!r}")
-            tagged.nodes[target]["upgrade"] = upgrade.name
+            if not upgrade.additive:
+                tagged.nodes[target]["upgrade"] = upgrade.name
     return tagged
 
 
@@ -97,7 +106,7 @@ def _validate_catalogue(upgrades: Sequence[Upgrade]) -> None:
             raise ValueError(f"upgrade {upgrade.name!r} needs a finite, non-negative cost")
     seen_targets: Dict[str, str] = {}
     for upgrade in upgrades:
-        for target in upgrade.targets:
+        for target in () if upgrade.additive else upgrade.targets:
             if target in seen_targets:
                 raise ValueError(
                     f"node {target!r} is targeted by both {seen_targets[target]!r} "
@@ -178,6 +187,82 @@ def optimise_upgrades(
     return best
 
 
+def greedy_benefit_per_cost(
+    graph: Any,
+    hazard: Any,
+    upgrades: Sequence[Upgrade],
+    budget: float,
+    evaluator: Optional[Evaluator] = None,
+) -> PlanResult:
+    """Heuristic for catalogues too large to search exhaustively.
+
+    Repeatedly adds whatever avoids the most service loss per rupee.  When no
+    single upgrade helps, pairs are tried, since two may only work together.
+    Upgrades that turn out not to matter are dropped, and the result is kept
+    only if no single affordable upgrade does better.  It is not guaranteed to
+    find the best plan.
+    """
+    _check_budget(budget)
+    catalogue = sorted(upgrades, key=lambda u: u.name)
+    _validate_catalogue(catalogue)
+
+    def score(plan: Sequence[Upgrade]) -> PlanResult:
+        return _evaluate_plan(graph, hazard, plan, evaluator)
+
+    def key(plan: PlanResult) -> Tuple[float, float, Tuple[str, ...]]:
+        return (round(plan.service_loss, 9), round(plan.cost, 9), plan.upgrades)
+
+    chosen: list = []
+    current = score(chosen)
+    while True:
+        spare = [u for u in catalogue if u not in chosen]
+        best = None
+        for size in (1, 2):
+            for extra in itertools.combinations(spare, size):
+                cost = sum(u.cost for u in extra)
+                if not _fits(current.cost + cost, budget):
+                    continue
+                result = score(chosen + list(extra))
+                gain = current.service_loss - result.service_loss
+                if gain <= _EPS:
+                    continue
+                rank = (-(gain / cost if cost > 0 else math.inf), key(result))
+                if best is None or rank < best[0]:
+                    best = (rank, extra, result)
+            if best:
+                break
+        if best is None:
+            break
+        chosen += list(best[1])
+        current = best[2]
+
+    for upgrade in sorted(chosen, key=lambda u: (-u.cost, u.name)):
+        without = [u for u in chosen if u != upgrade]
+        result = score(without)
+        if result.service_loss <= current.service_loss + _EPS:
+            chosen, current = without, result
+
+    singles = [score([u]) for u in catalogue if _fits(u.cost, budget)]
+    return min([current, score([])] + singles, key=key)
+
+
+def best_plan(
+    graph: Any,
+    hazard: Any,
+    upgrades: Sequence[Upgrade],
+    budget: float,
+    evaluator: Optional[Evaluator] = None,
+    max_exact: Optional[int] = None,
+) -> Tuple[PlanResult, str]:
+    """The exact optimum when the catalogue is small enough, else the greedy plan."""
+    catalogue = list(upgrades)
+    if max_exact is None:
+        max_exact = config.MAX_EXACT_UPGRADES
+    if len(catalogue) <= max_exact:
+        return optimise_upgrades(graph, hazard, catalogue, budget, evaluator), "exact"
+    return greedy_benefit_per_cost(graph, hazard, catalogue, budget, evaluator), "greedy"
+
+
 def cheapest_first(
     graph: Any,
     hazard: Any,
@@ -224,14 +309,16 @@ def compare_strategies(
     budget: float,
     evaluator: Optional[Evaluator] = None,
 ) -> StrategyComparison:
-    """Run the exhaustive optimiser and both greedy plans on the same inputs.
+    """Run the optimiser and both simple rules on the same inputs.
 
     ``hazard`` also feeds the direct-risk ranking, so it must be a rainfall
     hazard even when ``evaluator`` scores plans under a wider scenario.
     """
     catalog = list(upgrades)
+    optimum, method = best_plan(graph, hazard, catalog, budget, evaluator)
     return StrategyComparison(
-        optimum=optimise_upgrades(graph, hazard, catalog, budget, evaluator),
+        method=method,
+        optimum=optimum,
         cheapest_first=cheapest_first(graph, hazard, catalog, budget, evaluator),
         highest_direct_risk_first=highest_direct_risk_first(graph, hazard, catalog, budget, evaluator),
         baseline_service_loss=_evaluate_plan(graph, hazard, [], evaluator).service_loss,

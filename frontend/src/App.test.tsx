@@ -1,9 +1,12 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import example from '../../contracts/simulate-mock-response.json'
 import App from './App'
-import { LIMITS } from './components/Limitations'
+import { LIMITS, VALIDATION_STATUS } from './components/Limitations'
+import AssetMap from './components/AssetMap'
+import Safe3D from './components/Safe3D'
+import Portfolios from './components/Portfolios'
 import { reportHtml } from './modules/Report'
 import type { Area, SimulateResponse } from './types'
 
@@ -41,6 +44,7 @@ const SENSITIVITY = {
 
 let onSimulate: () => Promise<Response>
 let available = true
+let tokenRequired = false
 const COPILOT = {
   status: 'ok', answer: 'The Head drain ranks first.', message: null, unverified_numbers: [],
   run_id: example.run_id, scenario_id: example.scenario_id, limitations: [],
@@ -54,10 +58,11 @@ beforeEach(() => {
   window.location.hash = ''
   onSimulate = async () => reply(example)
   available = true
+  tokenRequired = false
   fetchMock.mockReset().mockImplementation(async (url: string) =>
     url === '/api/v1/areas' ? reply(CATALOGUE)
       : url === '/api/sensitivity' ? reply(SENSITIVITY)
-        : url === '/api/copilot/status' ? reply({ available, message: available ? '' : 'No key.' })
+        : url === '/api/copilot/status' ? reply({ available, message: available ? '' : 'No key.', token_required: tokenRequired })
           : url === '/api/copilot' ? reply(COPILOT) : onSimulate())
   vi.stubGlobal('fetch', fetchMock)
 })
@@ -88,6 +93,7 @@ describe('shell', () => {
       const panel = screen.getByTestId('limitations')
       for (const limit of LIMITS) expect(panel.textContent).toContain(limit)
       expect(panel.textContent).toContain('Runoff coefficient used')
+      expect(panel.textContent).toContain(VALIDATION_STATUS)
     }
   })
 
@@ -211,12 +217,23 @@ describe('3 · dependencies', () => {
 })
 
 describe('5 · adaptation', () => {
-  it('compares the three strategies and labels costs illustrative', async () => {
+  it('compares the three strategies and labels costs as estimates', async () => {
     await open(/Adaptation/)
     const table = screen.getByRole('region', { name: 'Strategy comparison' })
     expect(table.querySelectorAll('tbody tr')).toHaveLength(3)
-    expect(table.textContent).toContain('illustrative')
+    expect(table.textContent).toContain('estimate')
     expect(screen.getByRole('table', { name: 'Candidate interventions' }).querySelectorAll('tbody tr')).toHaveLength(10)
+  })
+
+  it('shows each cost with its range and whether the plan changes at low and high costs', async () => {
+    await open(/Adaptation/)
+    const candidates = screen.getByRole('table', { name: 'Candidate interventions' })
+    expect(candidates.textContent).toContain('range ₹')
+    const check = screen.getByRole('list', { name: 'Does the plan change with the assumptions?' })
+    for (const scenario of example.intervention.cost_scenarios) {
+      expect(check.textContent).toContain(scenario.label)
+    }
+    expect(check.querySelectorAll('li')).toHaveLength(2 + example.intervention.effect_scenarios.length)
   })
 
   it('posts the budget and chosen upgrades, and blocks a choice over budget', async () => {
@@ -233,6 +250,176 @@ describe('5 · adaptation', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Compare strategies' }))
     await ready()
     expect(posted().at(-1)).toMatchObject({ budget_inr: 2000000, upgrade_ids: ['UPG-001'] })
+  })
+})
+
+describe('nature-based portfolios', () => {
+  const base = example as unknown as SimulateResponse
+  const [first, ...rest] = base.intervention.options
+  const withNature: SimulateResponse = {
+    ...base,
+    intervention: {
+      ...base.intervention,
+      options: [{ ...first, category: 'nature_based' }, ...rest],
+      portfolios: base.intervention.portfolios.map((p) =>
+        p.key === 'nature_only' ? { ...p, upgrade_ids: [] } : p),
+    },
+  }
+
+  it('compares grey, nature-based and mixed plans and says when one restores nothing', () => {
+    render(<Portfolios result={withNature} />)
+    const table = screen.getByRole('region', { name: 'Grey and nature-based portfolios' })
+    expect(table.querySelectorAll('tbody tr')).toHaveLength(3)
+    expect(table.textContent).toContain('Benefit per ₹1 lakh')
+    expect(table.textContent).toContain('no plan of this kind restores a service')
+  })
+
+  it('is left out when a dataset has no nature-based measure', () => {
+    const { container } = render(<Portfolios result={base} />)
+    expect(container.innerHTML).toBe('')
+  })
+})
+
+describe('retrofit ranking and equity weighting', () => {
+  it('ranks every upgrade', async () => {
+    await open(/Adaptation/)
+    const ranked = screen.getByRole('region', { name: 'Ranked retrofits' })
+    expect(ranked.querySelectorAll('tbody tr')).toHaveLength(example.intervention.ranking.length)
+    expect(ranked.textContent).toContain('Benefit per ₹1 lakh')
+  })
+
+  it('asks the backend to weight by people when the box is ticked', async () => {
+    onSimulate = async () => reply({ ...example, equity: { ...example.equity, available: true } })
+    await open(/Adaptation/)
+    fireEvent.click(screen.getByLabelText(/Weight by people affected/))
+    await vi.waitFor(() => expect(posted().at(-1)).toMatchObject({ equity_weighting: true }))
+  })
+})
+
+describe('street map', () => {
+  const base = example as unknown as SimulateResponse
+  const real = base.network.assets.map((a) => ({
+    ...a, provenance: 'REAL_SOURCE_GEOMETRY' as const, lat: 12.93 + a.y / 1e5, lon: 77.62 + a.x / 1e5,
+  }))
+  const map = (assets: SimulateResponse['network']['assets'] = real) => render(<AssetMap assets={assets} links={base.network.links} frame={base.baseline.frames[3]} />)
+  const offline = (value: boolean) => vi.spyOn(window.navigator, 'onLine', 'get').mockReturnValue(!value)
+
+  afterEach(() => vi.restoreAllMocks())
+
+  it('is offered for mapped assets and can be swapped for the plan view', () => {
+    offline(false)
+    map()
+    expect(screen.getByRole('region', { name: 'Street map of the corridor' })).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: /Plan view/ }))
+    expect(screen.getByRole('img', { name: 'Corridor map' })).toBeTruthy()
+  })
+
+  it('falls back to the plan view when offline', () => {
+    offline(true)
+    map()
+    expect(screen.getByRole('img', { name: 'Corridor map' })).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Street map' }).hasAttribute('disabled')).toBe(true)
+  })
+
+  it('never puts invented coordinates on real streets', () => {
+    offline(false)
+    map(base.network.assets)
+    expect(screen.queryByRole('button', { name: 'Street map' })).toBeNull()
+    expect(screen.getByRole('img', { name: 'Corridor map' })).toBeTruthy()
+    expect(screen.getByRole('list', { name: 'Map legend' })).toBeTruthy()
+  })
+})
+
+describe('dashboard demo flow', () => {
+  const hero = () => screen.getByRole('region', { name: 'Scenario and impact summary' })
+
+  it('shows disrupted roads, cut-off facilities and people affected from the result', async () => {
+    await open(/Dashboard/)
+    for (const key of ['blocked_road_count', 'lost_facility_count', 'people_affected']) {
+      const metric = example.comparison.find((m) => m.key === key)!
+      expect(hero().textContent).toContain(`${metric.baseline.toLocaleString('en-IN')} → ${metric.after.toLocaleString('en-IN')}`)
+    }
+  })
+
+  it('re-runs the backend when the rain or budget slider is released', async () => {
+    await open(/Dashboard/)
+    const rain = screen.getByRole('slider', { name: 'Rain in one hour' })
+    fireEvent.change(rain, { target: { value: '45' } })
+    expect(posted()).toHaveLength(1)
+    fireEvent.pointerUp(rain)
+    await vi.waitFor(() => expect(posted().at(-1).rainfall.rain_depth_mm).toBe(45))
+    await ready()
+    const budget = screen.getByRole('slider', { name: 'Budget' })
+    fireEvent.change(budget, { target: { value: '2500000' } })
+    fireEvent.keyUp(budget)
+    await vi.waitFor(() => expect(posted().at(-1).budget_inr).toBe(2500000))
+  })
+
+  it('walks through the storm, the cascade and the fix', async () => {
+    await open(/Dashboard/)
+    fireEvent.click(screen.getByRole('button', { name: /Start guided demo/ }))
+    await ready()
+    const guide = () => screen.getByRole('group', { name: 'Guided demo' })
+    expect(guide().textContent).toContain('Step 1 of 3')
+    fireEvent.click(within(guide()).getByRole('button', { name: 'Next' }))
+    expect(guide().textContent).toContain('cascade')
+    expect(within(hero()).getByRole('button', { name: /^t0/ }).getAttribute('aria-pressed')).toBe('true')
+    fireEvent.click(within(guide()).getByRole('button', { name: 'Next' }))
+    expect(guide().textContent).toContain('Step 3 of 3')
+    expect(within(hero()).getByRole('button', { name: 'With upgrades' }).getAttribute('aria-pressed')).toBe('true')
+    fireEvent.click(within(guide()).getByRole('button', { name: 'Finish' }))
+    expect(screen.queryByRole('group', { name: 'Guided demo' })).toBeNull()
+  })
+
+  it('rings the asset on the map when a ranked upgrade is clicked', async () => {
+    await open(/Dashboard/)
+    const ranked = screen.getByRole('region', { name: 'Ranked retrofits' })
+    expect(hero().querySelector('.focus-ring')).toBeNull()
+    fireEvent.click(within(ranked).getAllByRole('button')[0])
+    expect(hero().querySelector('.focus-ring')).toBeTruthy()
+  })
+})
+
+describe('loading, error and fallback states', () => {
+  it('says why a run failed and can try it again', async () => {
+    let calls = 0
+    onSimulate = async () => (++calls === 1 ? reply({ message: 'Engine stopped.' }, 500) : reply(example))
+    render(<App />)
+    const alert = await screen.findByRole('alert')
+    expect(alert.textContent).toContain('Engine stopped.')
+    fireEvent.click(within(alert).getByRole('button', { name: 'Try again' }))
+    await ready()
+    expect(screen.queryByRole('alert')).toBeNull()
+  })
+
+  it('says so when the backend is slow', async () => {
+    vi.useFakeTimers()
+    try {
+      onSimulate = () => new Promise<Response>(() => {})
+      render(<App />)
+      await act(() => vi.advanceTimersByTimeAsync(0))
+      expect(screen.queryByText(/slower than usual/)).toBeNull()
+      await act(() => vi.advanceTimersByTimeAsync(5000))
+      expect(screen.getByText(/slower than usual/)).toBeTruthy()
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('keeps the page up when the 3D view breaks', () => {
+    const quiet = vi.spyOn(console, 'error').mockImplementation(() => {})
+    const Broken = (): never => { throw new Error('no WebGL') }
+    render(<Safe3D><Broken /></Safe3D>)
+    expect(screen.getByRole('status').textContent).toContain('3D view could not be shown')
+    quiet.mockRestore()
+  })
+
+  it('lists every asset on the map with its source', async () => {
+    await open(/Dashboard/)
+    fireEvent.click(screen.getByText(/assets, their state and source/))
+    const rows = screen.getByRole('table', { name: 'Assets on the map' }).querySelectorAll('tbody tr')
+    expect(rows).toHaveLength(example.network.assets.length)
+    rows.forEach((row) => expect(row.lastElementChild!.textContent).not.toBe(''))
   })
 })
 
@@ -295,5 +482,26 @@ describe('mapped-location dataset', () => {
     const panel = screen.getByTestId('limitations')
     expect(panel.textContent).toContain('Only locations come from mapped sources.')
     expect(panel.textContent).not.toContain('corridor data is synthetic')
+  })
+})
+
+describe('copilot access code', () => {
+  it('asks for the code only when the server needs one, and sends it', async () => {
+    tokenRequired = true
+    await open(/Copilot/)
+    await screen.findByLabelText(/Demo access code/)
+    type(/Demo access code/, 'open-sesame')
+    const button = screen.getByRole('button', { name: 'Which assets are most vulnerable?' }) as HTMLButtonElement
+    await vi.waitFor(() => expect(button.disabled).toBe(false))
+    fireEvent.click(button)
+    await screen.findByTestId('copilot-answer')
+    const [, init] = fetchMock.mock.calls.find(([url]) => url === '/api/copilot')!
+    expect(init.headers['X-Demo-Token']).toBe('open-sesame')
+  })
+
+  it('shows no code box when the server does not need one', async () => {
+    await open(/Copilot/)
+    await screen.findByRole('button', { name: 'Ask' })
+    expect(screen.queryByLabelText(/Demo access code/)).toBeNull()
   })
 })

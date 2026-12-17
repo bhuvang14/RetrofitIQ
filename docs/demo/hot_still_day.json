@@ -619,9 +619,10 @@
   "Runoff coefficient used: 0.7.",
   "A road is treated as blocked when its linked drain overflows by at least 30 m3.",
   "An upgraded drain is treated as having unlimited capacity, which is optimistic.",
-  "Upgrade costs are illustrative and have no source.",
+  "Upgrade costs are estimates, not quotes: drains use Rs 10.7 crore per km (range 3.9 to 11.3) from published Bengaluru figures, and the substation cost is assumed.",
   "Automatic selection minimises service loss, then cost.",
   "Repair times are assumed, and crew availability is not modelled.",
+  "Nature-based measures cut a set share of one catchment's runoff or add storage there. The effects and their costs are assumed, and site space is not checked.",
   "Heat derates heat-sensitive substations between the assumed stress and failure temperatures.",
   "Wind is a threshold rule on assumed exposed trees, overhead lines and drains; there are no failure probabilities.",
   "Air quality bands: Central Pollution Control Board (India), National Air Quality Index. It affects demand and repair-time indicators only, never the physical network."
@@ -1316,9 +1317,18 @@
    "label": "Assumed repair effort",
    "provenance": "MODELLED_OUTPUT",
    "unit": "crew-hours"
+  },
+  {
+   "after": 0,
+   "baseline": 1750,
+   "delta": -1750,
+   "key": "people_affected",
+   "label": "People relying on lost facilities (assumed)",
+   "provenance": "MODELLED_OUTPUT",
+   "unit": "people"
   }
  ],
- "dataset_version": "koramangala-80ft-real-0.1",
+ "dataset_version": "koramangala-80ft-real-0.3",
  "dependencies": [
   {
    "assumption": "Flow direction is assumed, not surveyed.",
@@ -1802,6 +1812,56 @@
    "stored_m3": 0.0
   }
  },
+ "equity": {
+  "available": true,
+  "enabled": false,
+  "facilities": [
+   {
+    "asset_id": "f_chinmaya_school",
+    "equity_weight": 6.857,
+    "label": "Chinmaya Vidyalaya, Koramangala",
+    "people_high": 1000,
+    "people_low": 250,
+    "people_served": 500,
+    "provenance": "USER_ASSUMPTION",
+    "weight": 6.0
+   },
+   {
+    "asset_id": "f_everest_school",
+    "equity_weight": 6.857,
+    "label": "Everest High School",
+    "people_high": 1000,
+    "people_low": 250,
+    "people_served": 500,
+    "provenance": "USER_ASSUMPTION",
+    "weight": 6.0
+   },
+   {
+    "asset_id": "f_hcg_hospital",
+    "equity_weight": 13.714,
+    "label": "HCG, Koramangala",
+    "people_high": 1200,
+    "people_low": 300,
+    "people_served": 600,
+    "provenance": "USER_ASSUMPTION",
+    "weight": 10.0
+   },
+   {
+    "asset_id": "f_poly_clinic",
+    "equity_weight": 2.743,
+    "label": "Koramangala Poly Clinic",
+    "people_high": 300,
+    "people_low": 75,
+    "people_served": 150,
+    "provenance": "USER_ASSUMPTION",
+    "weight": 8.0
+   }
+  ],
+  "plan_changed": false,
+  "plan_other_weighting": [
+   "UPG-R06"
+  ]
+ },
  "indicators": {
   "air_quality": {
    "aqi": 250.0,
@@ -1870,10 +1930,16 @@
    "value": false
   },
   {
+   "name": "equity_weighting",
+   "provenance": "USER_ASSUMPTION",
+   "unit": null,
+   "value": false
+  },
+  {
    "name": "budget_inr",
    "provenance": "USER_ASSUMPTION",
    "unit": "INR",
-   "value": 6000000.0
+   "value": 50000000.0
   },
   {
    "name": "road_overflow_m3",
@@ -1925,78 +1991,317 @@
   }
  ],
  "intervention": {
-  "budget_inr": 6000000.0,
+  "budget_inr": 50000000.0,
+  "cost_scenarios": [
+   {
+    "key": "low",
+    "label": "Low cost estimates",
+    "plan_changed": false,
+    "service_loss_after": 0.0,
+    "spent_inr": 1600000,
+    "upgrade_ids": [
+     "UPG-R06"
+    ]
+   },
+   {
+    "key": "high",
+    "label": "High cost estimates",
+    "plan_changed": false,
+    "service_loss_after": 0.0,
+    "spent_inr": 6400000,
+    "upgrade_ids": [
+     "UPG-R06"
+    ]
+   }
+  ],
+  "effect_scenarios": [
+   {
+    "key": "low",
+    "label": "Weaker nature-based effects",
+    "plan_changed": false,
+    "service_loss_after": 0.0,
+    "spent_inr": 3200000,
+    "upgrade_ids": [
+     "UPG-R06"
+    ]
+   },
+   {
+    "key": "high",
+    "label": "Stronger nature-based effects",
+    "plan_changed": false,
+    "service_loss_after": 0.0,
+    "spent_inr": 3200000,
+    "upgrade_ids": [
+     "UPG-R06"
+    ]
+   }
+  ],
+  "optimiser_method": "ADAPTATION_SIM_EXHAUSTIVE",
   "options": [
    {
-    "cost_inr": 1800000,
-    "cost_provenance": "USER_ASSUMPTION",
+    "category": "grey",
+    "cost_basis": "166 m of drain at Rs 10.7 crore per km (range 3.9 to 11.3), from published Bengaluru drain figures. Not a quote; reach length is measured between assumed points.",
+    "cost_high_inr": 18800000,
+    "cost_inr": 17800000,
+    "cost_low_inr": 6500000,
+    "cost_provenance": "ESTIMATED_ATTRIBUTE",
+    "effect_note": "No capacity limit and no failure (optimistic)",
     "label": "Enlarge stormwater drain D1",
+    "measure_type": "drain",
     "reason": "Not in the optimiser's plan",
     "selected": false,
     "target_asset_id": "dr_sw1",
     "upgrade_id": "UPG-R01"
    },
    {
-    "cost_inr": 2500000,
-    "cost_provenance": "USER_ASSUMPTION",
+    "category": "grey",
+    "cost_basis": "160 m of drain at Rs 10.7 crore per km (range 3.9 to 11.3), from published Bengaluru drain figures. Not a quote; reach length is measured between assumed points.",
+    "cost_high_inr": 18100000,
+    "cost_inr": 17100000,
+    "cost_low_inr": 6200000,
+    "cost_provenance": "ESTIMATED_ATTRIBUTE",
+    "effect_note": "No capacity limit and no failure (optimistic)",
     "label": "Enlarge stormwater drain D2",
+    "measure_type": "drain",
     "reason": "Not in the optimiser's plan",
     "selected": false,
     "target_asset_id": "dr_sw2",
     "upgrade_id": "UPG-R02"
    },
    {
-    "cost_inr": 900000,
-    "cost_provenance": "USER_ASSUMPTION",
+    "category": "grey",
+    "cost_basis": "166 m of drain at Rs 10.7 crore per km (range 3.9 to 11.3), from published Bengaluru drain figures. Not a quote; reach length is measured between assumed points.",
+    "cost_high_inr": 18700000,
+    "cost_inr": 17700000,
+    "cost_low_inr": 6500000,
+    "cost_provenance": "ESTIMATED_ATTRIBUTE",
+    "effect_note": "No capacity limit and no failure (optimistic)",
     "label": "Enlarge stormwater drain D3",
+    "measure_type": "drain",
     "reason": "Not in the optimiser's plan",
     "selected": false,
     "target_asset_id": "dr_sw3",
     "upgrade_id": "UPG-R03"
    },
    {
-    "cost_inr": 1500000,
-    "cost_provenance": "USER_ASSUMPTION",
+    "category": "grey",
+    "cost_basis": "166 m of drain at Rs 10.7 crore per km (range 3.9 to 11.3), from published Bengaluru drain figures. Not a quote; reach length is measured between assumed points.",
+    "cost_high_inr": 18800000,
+    "cost_inr": 17800000,
+    "cost_low_inr": 6500000,
+    "cost_provenance": "ESTIMATED_ATTRIBUTE",
+    "effect_note": "No capacity limit and no failure (optimistic)",
     "label": "Enlarge stormwater drain D4",
+    "measure_type": "drain",
     "reason": "Not in the optimiser's plan",
     "selected": false,
     "target_asset_id": "dr_sw4",
     "upgrade_id": "UPG-R04"
    },
    {
-    "cost_inr": 4000000,
-    "cost_provenance": "USER_ASSUMPTION",
+    "category": "grey",
+    "cost_basis": "220 m of drain at Rs 10.7 crore per km (range 3.9 to 11.3), from published Bengaluru drain figures. Not a quote; reach length is measured between assumed points.",
+    "cost_high_inr": 24800000,
+    "cost_inr": 23500000,
+    "cost_low_inr": 8600000,
+    "cost_provenance": "ESTIMATED_ATTRIBUTE",
+    "effect_note": "No capacity limit and no failure (optimistic)",
     "label": "Enlarge stormwater drain D6",
+    "measure_type": "drain",
     "reason": "Not in the optimiser's plan",
     "selected": false,
     "target_asset_id": "dr_sw6",
     "upgrade_id": "UPG-R05"
    },
    {
+    "category": "grey",
+    "cost_basis": "Assumed, with a range of half to double. No source was verified.",
+    "cost_high_inr": 6400000,
     "cost_inr": 3200000,
+    "cost_low_inr": 1600000,
     "cost_provenance": "USER_ASSUMPTION",
+    "effect_note": "Does not fail from heat or wind",
     "label": "Harden the substation (Substation)",
+    "measure_type": "power",
     "reason": "In the plan with the least service loss",
     "selected": true,
     "target_asset_id": "pw_substation",
     "upgrade_id": "UPG-R06"
+   },
+   {
+    "category": "nature_based",
+    "cost_basis": "Assumed cost, half to double. No source was verified.",
+    "cost_high_inr": 6000000,
+    "cost_inr": 3000000,
+    "cost_low_inr": 1500000,
+    "cost_provenance": "USER_ASSUMPTION",
+    "effect_note": "Keeps 20% of this catchment's runoff out of the drain (range 10% to 35%) and adds 30 m3 of storage (range 15 to 60). Assumed; site space is not checked.",
+    "label": "Bioswale in the drain D1 catchment",
+    "measure_type": "bioswale",
+    "reason": "Not in the optimiser's plan",
+    "selected": false,
+    "target_asset_id": "dr_sw1",
+    "upgrade_id": "UPG-N01"
+   },
+   {
+    "category": "nature_based",
+    "cost_basis": "Assumed cost, half to double. No source was verified.",
+    "cost_high_inr": 16000000,
+    "cost_inr": 8000000,
+    "cost_low_inr": 4000000,
+    "cost_provenance": "USER_ASSUMPTION",
+    "effect_note": "Keeps 25% of this catchment's runoff out of the drain (range 10% to 40%). Assumed; site space is not checked.",
+    "label": "Permeable paving in the drain D2 catchment",
+    "measure_type": "permeable_paving",
+    "reason": "Not in the optimiser's plan",
+    "selected": false,
+    "target_asset_id": "dr_sw2",
+    "upgrade_id": "UPG-N02"
+   },
+   {
+    "category": "nature_based",
+    "cost_basis": "Assumed cost, half to double. No source was verified.",
+    "cost_high_inr": 24000000,
+    "cost_inr": 12000000,
+    "cost_low_inr": 6000000,
+    "cost_provenance": "USER_ASSUMPTION",
+    "effect_note": "Keeps 5% of this catchment's runoff out of the drain (range 0% to 10%) and adds 150 m3 of storage (range 80 to 250). Assumed; site space is not checked.",
+    "label": "Retention buffer at drain D6",
+    "measure_type": "retention",
+    "reason": "Not in the optimiser's plan",
+    "selected": false,
+    "target_asset_id": "dr_sw6",
+    "upgrade_id": "UPG-N03"
    }
   ],
-  "remaining_inr": 2800000.0,
+  "portfolios": [
+   {
+    "available": true,
+    "benefit": 30.0,
+    "benefit_per_lakh_inr": 0.9375,
+    "cost_inr": 3200000,
+    "key": "grey_only",
+    "label": "Grey only",
+    "overflow_volume_m3": 0,
+    "service_loss_after": 0.0,
+    "upgrade_ids": [
+     "UPG-R06"
+    ]
+   },
+   {
+    "available": true,
+    "benefit": 0.0,
+    "benefit_per_lakh_inr": 0,
+    "cost_inr": 0,
+    "key": "nature_only",
+    "label": "Nature-based only",
+    "overflow_volume_m3": 0,
+    "service_loss_after": 30.0,
+    "upgrade_ids": []
+   },
+   {
+    "available": true,
+    "benefit": 30.0,
+    "benefit_per_lakh_inr": 0.9375,
+    "cost_inr": 3200000,
+    "key": "mixed",
+    "label": "Mixed",
+    "overflow_volume_m3": 0,
+    "service_loss_after": 0.0,
+    "upgrade_ids": [
+     "UPG-R06"
+    ]
+   }
+  ],
+  "ranking": [
+   {
+    "benefit": 30.0,
+    "benefit_per_lakh_inr": 0.9375,
+    "overflow_reduced_m3": 0,
+    "rank": 1,
+    "rank_other_weighting": 1,
+    "upgrade_id": "UPG-R06"
+   },
+   {
+    "benefit": 0.0,
+    "benefit_per_lakh_inr": 0.0,
+    "overflow_reduced_m3": 0,
+    "rank": 2,
+    "rank_other_weighting": 2,
+    "upgrade_id": "UPG-N01"
+   },
+   {
+    "benefit": 0.0,
+    "benefit_per_lakh_inr": 0.0,
+    "overflow_reduced_m3": 0,
+    "rank": 3,
+    "rank_other_weighting": 3,
+    "upgrade_id": "UPG-N02"
+   },
+   {
+    "benefit": 0.0,
+    "benefit_per_lakh_inr": 0.0,
+    "overflow_reduced_m3": 0,
+    "rank": 4,
+    "rank_other_weighting": 4,
+    "upgrade_id": "UPG-N03"
+   },
+   {
+    "benefit": 0.0,
+    "benefit_per_lakh_inr": 0.0,
+    "overflow_reduced_m3": 0,
+    "rank": 5,
+    "rank_other_weighting": 5,
+    "upgrade_id": "UPG-R02"
+   },
+   {
+    "benefit": 0.0,
+    "benefit_per_lakh_inr": 0.0,
+    "overflow_reduced_m3": 0,
+    "rank": 6,
+    "rank_other_weighting": 6,
+    "upgrade_id": "UPG-R03"
+   },
+   {
+    "benefit": 0.0,
+    "benefit_per_lakh_inr": 0.0,
+    "overflow_reduced_m3": 0,
+    "rank": 7,
+    "rank_other_weighting": 7,
+    "upgrade_id": "UPG-R01"
+   },
+   {
+    "benefit": 0.0,
+    "benefit_per_lakh_inr": 0.0,
+    "overflow_reduced_m3": 0,
+    "rank": 8,
+    "rank_other_weighting": 8,
+    "upgrade_id": "UPG-R04"
+   },
+   {
+    "benefit": 0.0,
+    "benefit_per_lakh_inr": 0.0,
+    "overflow_reduced_m3": 0,
+    "rank": 9,
+    "rank_other_weighting": 9,
+    "upgrade_id": "UPG-R05"
+   }
+  ],
+  "remaining_inr": 46800000.0,
   "selection_method": "ADAPTATION_SIM_EXHAUSTIVE",
   "spent_inr": 3200000
  },
  "limitations": [
   "Only locations, street names and road connectivity come from mapped sources; they are not field-verified.",
   "Drain capacities and flow directions are assumed, not surveyed.",
-  "Costs in INR are illustrative and unverified.",
+  "Costs are screening estimates, not quotes: drain costs apply a published city-wide rate to the mapped reach length, and the substation cost is assumed.",
   "Road blocking uses a proxy rule, not flood depth or extent.",
   "Which facilities and drains each substation and road serves is assumed.",
   "Only one route to each facility is modelled, so real alternative routes are ignored.",
   "The model has not been validated against observations.",
   "Outputs are not calibrated flood depths, surveyed municipal data, verified costs or live warnings."
  ],
- "model_version": "cascade_engine-972cd3cc",
+ "model_version": "cascade_engine-9f906381",
  "network": {
   "assets": [
    {
@@ -2377,6 +2682,12 @@
     "asset_id": "f_hcg_hospital",
     "attributes": [
      {
+      "name": "people relying on it",
+      "provenance": "USER_ASSUMPTION",
+      "unit": "people",
+      "value": 600
+     },
+     {
       "name": "priority weight",
       "provenance": "ESTIMATED_ATTRIBUTE",
       "unit": null,
@@ -2395,6 +2706,12 @@
    {
     "asset_id": "f_poly_clinic",
     "attributes": [
+     {
+      "name": "people relying on it",
+      "provenance": "USER_ASSUMPTION",
+      "unit": "people",
+      "value": 150
+     },
      {
       "name": "priority weight",
       "provenance": "ESTIMATED_ATTRIBUTE",
@@ -2415,6 +2732,12 @@
     "asset_id": "f_chinmaya_school",
     "attributes": [
      {
+      "name": "people relying on it",
+      "provenance": "USER_ASSUMPTION",
+      "unit": "people",
+      "value": 500
+     },
+     {
       "name": "priority weight",
       "provenance": "ESTIMATED_ATTRIBUTE",
       "unit": null,
@@ -2433,6 +2756,12 @@
    {
     "asset_id": "f_everest_school",
     "attributes": [
+     {
+      "name": "people relying on it",
+      "provenance": "USER_ASSUMPTION",
+      "unit": "people",
+      "value": 500
+     },
      {
       "name": "priority weight",
       "provenance": "ESTIMATED_ATTRIBUTE",
@@ -2629,6 +2958,16 @@
   ]
  },
  "preset": "hot_still_day",
+ "provenance_summary": {
+  "counts": {
+   "ESTIMATED_ATTRIBUTE": 4,
+   "REAL_SOURCE_GEOMETRY": 75,
+   "SYNTHETIC_ASSET": 19,
+   "USER_ASSUMPTION": 108
+  },
+  "total_values": 206,
+  "user_assumption_share": 0.5243
+ },
  "recovery": {
   "after": {
    "crew_hours": 0,
@@ -2653,7 +2992,7 @@
  "request": {
   "aqi": 250.0,
   "area_id": "koramangala_80ft_real",
-  "budget_inr": 6000000.0,
+  "budget_inr": 50000000.0,
   "preset": "hot_still_day",
   "rainfall": {
    "duration_hours": 1.0,
@@ -2663,9 +3002,9 @@
   "temperature_c": 46.0,
   "wind_speed_kmh": 5.0
  },
- "run_id": "run_ae357d2599de",
- "scenario_id": "scenario_e342315f1551",
- "schema_version": "1.1.0",
+ "run_id": "run_c12d1ce33115",
+ "scenario_id": "scenario_d2cf8943f1ef",
+ "schema_version": "1.6.0",
  "status": "COMPLETED",
  "strategies": [
   {
@@ -2682,30 +3021,34 @@
   },
   {
    "benefit": 30.0,
-   "benefit_per_lakh_inr": 0.5357,
-   "cost_inr": 5600000.0,
+   "benefit_per_lakh_inr": 0.0612,
+   "cost_inr": 49000000.0,
    "key": "highest_risk_first",
    "label": "Highest direct risk first",
    "service_loss_after": 0.0,
    "service_loss_baseline": 30.0,
    "upgrade_ids": [
+    "UPG-N01",
+    "UPG-N02",
+    "UPG-R02",
     "UPG-R03",
-    "UPG-R04",
     "UPG-R06"
    ]
   },
   {
-   "benefit": 0.0,
-   "benefit_per_lakh_inr": 0.0,
-   "cost_inr": 4200000.0,
+   "benefit": 30.0,
+   "benefit_per_lakh_inr": 0.0693,
+   "cost_inr": 43300000.0,
    "key": "cheapest_first",
    "label": "Cheapest first",
-   "service_loss_after": 30.0,
+   "service_loss_after": 0.0,
    "service_loss_baseline": 30.0,
    "upgrade_ids": [
-    "UPG-R01",
-    "UPG-R03",
-    "UPG-R04"
+    "UPG-N01",
+    "UPG-N02",
+    "UPG-N03",
+    "UPG-R02",
+    "UPG-R06"
    ]
   }
  ],

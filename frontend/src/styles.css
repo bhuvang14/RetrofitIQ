@@ -112,8 +112,23 @@ pre { overflow: auto; max-height: 20rem; font-size: .75rem; }
 
 /* layout corrections */
 .banner { margin: 0; padding: 8px 24px; }
-
-
-
-
-
+.cost-range { display: block; color: #57606a; font-size: .75rem; }
+.cost-check { margin: 8px 0; padding-left: 18px; font-size: .82rem; }
+.category-tag { display: inline-block; padding: 0 6px; border: 1px solid; border-radius: 8px; font-size: .7rem; white-space: nowrap; }
+.category-tag.grey { color: #41506b; }
+.category-tag.nature_based { color: #1d6b3a; }
+.street-map { width: 100%; height: 480px; border-radius: 10px; z-index: 0; }
+.map-switch { display: flex; gap: 6px; margin-bottom: 6px; }
+.map-switch button { padding: 6px 12px; border: 1px solid #9db2cc; border-radius: 8px; background: #fff; }
+.map-switch button[aria-pressed="true"] { background: #1d4ed8; color: #fff; }
+.map-legend { display: flex; flex-wrap: wrap; gap: 14px; padding: 0; margin: 0 0 12px; list-style: none; font-size: .85rem; }
+.map-legend li { display: flex; align-items: center; gap: 6px; }
+.map-legend .swatch { width: 14px; height: 14px; border: 3px solid; border-radius: 50%; }
+.street-figure { margin: 0 0 12px; }
+.street-figure figcaption { margin-bottom: 8px; color: #52637d; font-size: .85rem; }
+.hero-controls { display: flex; flex-wrap: wrap; gap: 24px; align-items: center; }
+.hero-slider { display: flex; flex-direction: column; gap: 4px; flex: 1 1 220px; }
+.hero-slider input { width: 100%; }
+.guide { border: 3px solid #1d4ed8; font-size: 1.05rem; }
+.hero-figures strong { font-size: 2rem; }
+.link-button { padding: 0; border: 0; background: none; color: #1d4ed8; text-decoration: underline; font: inherit; text-align: left; cursor: pointer; }

@@ -24,6 +24,8 @@ export interface SimulateRequest {
   aqi?: number | null
   preset?: PresetKey | 'custom'
   climate_stress_test?: boolean
+  /** Weight each facility by the people assumed to rely on it. */
+  equity_weighting?: boolean
   thresholds?: Partial<Thresholds>
   drainage?: { capacity_factor?: number; storage_factor?: number }
   repair_hours?: { drain?: number; road?: number; power?: number }
@@ -116,10 +118,64 @@ export interface UpgradeOption {
   upgrade_id: string
   target_asset_id: string
   label: string
+  /** base estimate; the optimiser runs on this */
   cost_inr: number
+  cost_low_inr: number
+  cost_high_inr: number
   cost_provenance: Provenance
+  cost_basis: string
+  category: 'grey' | 'nature_based'
+  measure_type: string
+  effect_note: string
   selected: boolean
   reason: string
+}
+
+export interface RankedUpgrade {
+  upgrade_id: string
+  rank: number
+  rank_other_weighting: number
+  benefit: number
+  benefit_per_lakh_inr: number
+  overflow_reduced_m3: number
+}
+
+export interface Equity {
+  available: boolean
+  enabled: boolean
+  facilities: {
+    asset_id: string
+    label: string
+    people_served: number
+    people_low: number
+    people_high: number
+    weight: number
+    equity_weight: number
+    provenance: Provenance
+  }[]
+  plan_other_weighting: string[]
+  plan_changed: boolean
+}
+
+export interface Portfolio {
+  key: 'grey_only' | 'nature_only' | 'mixed'
+  label: string
+  available: boolean
+  upgrade_ids: string[]
+  cost_inr: number
+  service_loss_after: number
+  benefit: number
+  benefit_per_lakh_inr: number
+  overflow_volume_m3: number
+}
+
+export interface CostScenario {
+  key: 'low' | 'high'
+  label: string
+  upgrade_ids: string[]
+  spent_inr: number
+  service_loss_after: number
+  plan_changed: boolean
 }
 
 export interface Metric {
@@ -249,7 +305,12 @@ export interface SimulateResponse {
     spent_inr: number
     remaining_inr: number
     selection_method: string
+    optimiser_method: 'ADAPTATION_SIM_EXHAUSTIVE' | 'ADAPTATION_SIM_GREEDY'
     options: UpgradeOption[]
+    cost_scenarios: CostScenario[]
+    effect_scenarios: CostScenario[]
+    portfolios: Portfolio[]
+    ranking: RankedUpgrade[]
   }
   after: { upgrade_ids: string[]; frames: Frame[] }
   comparison: Metric[]
@@ -264,6 +325,8 @@ export interface SimulateResponse {
   accessibility: Sides<Accessibility>
   recovery: Sides<Recovery>
   choke_points: ChokePoint[]
+  equity: Equity
+  provenance_summary: ProvenanceSummary | null
   indicators: {
     air_quality: {
       aqi: number
@@ -289,5 +352,57 @@ export interface CopilotReply {
   unverified_numbers: string[]
   run_id: string
   scenario_id: string
+  limitations: string[]
+}
+
+export interface ProvenanceSummary {
+  counts: Record<string, number>
+  total_values: number
+  user_assumption_share: number | null
+}
+
+export interface CityCatchment {
+  catchment_id: string
+  name: string
+  drains: number
+  roads: number
+  facilities: number
+  power_nodes: number
+  tertiary_lines: number
+  tertiary_km: number
+  min_lat: number
+  min_lon: number
+  max_lat: number
+  max_lon: number
+}
+
+export interface CityCatalogue { dataset_version: string; catchments: CityCatchment[] }
+
+export interface CityRequest { catchment_id: string; rain_depth_mm: number; upstream_of?: string }
+
+interface Located { asset_id: string; lat: number; lon: number }
+
+export interface CityResult {
+  run_id: string
+  dataset_version: string
+  request: CityRequest & { duration_hours: number }
+  catchment: Pick<CityCatchment, 'catchment_id' | 'name' | 'tertiary_lines' | 'tertiary_km' | 'min_lat' | 'min_lon' | 'max_lat' | 'max_lon'>
+  scope: { drains: number; roads: number; facilities: number; power_nodes: number }
+  summary: {
+    overflowing_drains: number
+    overflow_volume_m3: number
+    runoff_volume_m3: number
+    blocked_roads: number
+    facilities_lost: number
+    people_affected: number
+  }
+  affected: {
+    drains: (Located & { overflow_m3: number })[]
+    roads: (Located & { name: string })[]
+    facilities: (Located & { name: string; service_type: string; reasons: string[]; people_served: number })[]
+  }
+  choke_points: (Located & { label: string; layer: string; score: number })[]
+  provenance_summary: ProvenanceSummary
+  assumptions: string[]
   limitations: string[]
 }

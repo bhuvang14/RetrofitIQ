@@ -49,3 +49,72 @@ Record material decisions here. Do not silently change them. A proposed change s
 **Status:** Accepted.  
 **Decision:** The standard UI can run simulations without an LLM. Configure one runtime copilot provider, with a rule-based/direct UI fallback. Development coding agents are not runtime copilots.  
 **Reason:** Prevent provider outages or tool errors from disabling the main demo.
+
+## ADR-009 — Protect the copilot endpoint (contract 1.2)
+
+**Status:** Proposed; needs the integration owner.  
+**Decision:** `POST /api/copilot` has a per-caller rate limit, an optional shared demo token and output-token caps, all set by environment variables. With no token set the endpoint stays open for local development. `GET /api/copilot/status` adds `token_required`.  
+**Reason:** It is the only endpoint that spends money.  
+**Affected:** backend `guard.py`, `main.py`, `copilot.py`; copilot screen; `contracts/api.md`, `copilot-response.schema.json`. **Tests:** `backend/tests/test_guard.py`, the copilot access-code tests.  
+**Limits:** counts are kept in memory per process; a shared token is not user authentication.
+
+## ADR-010 - Upgrade costs carry a range and a basis (contract 1.3)
+
+Status: Proposed (needs the integration owner's approval).
+
+The placeholder costs were about ten times below published Bengaluru drain figures. Drain upgrades are now priced as a published city-wide rate times the mapped reach length (base Rs 10.7 crore/km, range 3.9 to 11.3; see `data-sources.md`). The substation stays an assumption.
+
+- The catalogue holds `cost_low_inr`, `cost_base_inr`, `cost_high_inr`, `cost_provenance` and `cost_basis`; the loader requires all of them.
+- API options keep `cost_inr` (the base) and add `cost_low_inr`, `cost_high_inr`, `cost_basis`. The result adds `intervention.cost_scenarios`; `schema_version` is 1.2.0.
+- The optimiser runs on base costs and is re-run at the low and high estimates to show whether the plan changes.
+- The real dataset's default budget is Rs 5 crore and its version is `koramangala-80ft-real-0.2`.
+
+## ADR-011 - Nature-based measures (contract 1.4)
+
+Status: Proposed (needs the integration owner's approval).
+
+A bioswale, permeable paving and a retention buffer are upgrades that act on one drain's catchment: they remove a share of its own runoff and peak flow, and add storage. They are held in the drain node's `measures` attribute and apply only when selected, so they can be combined with that drain's grey upgrade.
+
+- Mass balance holds per drain; rain reaching the drains plus intercepted rain equals the runoff without measures.
+- The model stores only water above a drain's capacity, so storage upstream of a drain that never fills has no effect.
+- API options add `category`, `measure_type`, `effect_note`; the result adds `intervention.portfolios` and `intervention.effect_scenarios`; `schema_version` is 1.3.0; dataset version `koramangala-80ft-real-0.3`.
+- Effects and costs are assumptions with ranges. At base values no nature-only plan restores a service on this corridor.
+
+## ADR-012 - Equity weighting (contract 1.5)
+
+Status: Proposed (needs the integration owner's approval).
+
+`equity_weighting` scales each facility's priority weight by its assumed people over the average facility's people, so the unit stays priority points and the service type still counts. The result reports people relying on lost facilities, the weights, the plan under the other setting, and every upgrade ranked alone. `schema_version` is 1.4.0.
+
+People figures are assumptions. On the real corridor the weighting changes the loss figures but not the best plan in the three demo scenarios.
+
+## ADR-013 - Greedy search above 12 upgrades (contract 1.6)
+
+Status: Proposed (needs the integration owner's approval).
+
+No new dependency. Exact search up to 12 candidates, greedy benefit-per-rupee above; see `architecture.md`. The result adds `intervention.optimiser_method` (`ADAPTATION_SIM_EXHAUSTIVE` or `ADAPTATION_SIM_GREEDY`), and `selection_method` takes the same values for automatic choices; `schema_version` is 1.5.0.
+
+## ADR-014 - Valley network (Phase 1 of scaling)
+
+Status: Proposed (needs the integration owner's approval).
+
+- `loader.load_corridor` accepts one file or several that share the `retrofitiq.layered_corridor.v1` schema. No contract change.
+- Drain routing now handles branching networks. The order followed only `upstream`, so at a junction one branch could be processed after the drain it fed and its water was lost. When that order is invalid it is rebuilt from `downstream`. Chains keep their old order, so corridor results are unchanged; only `model_version` and run IDs differ.
+- The Koramangala-Challaghatta area is derived from drain connectivity, because no boundary file was obtained.
+- Valley files are built by `geospatial/build_valley.py`, a separate script that reuses `build_corridor.py`, so the corridor ingest is untouched.
+- `osmium` is needed only to rebuild map data (`geospatial/requirements-etl.txt`).
+- One synthetic gateway node joins the main roads leaving the area, because the engine supports a single entry point.
+
+## ADR-015 - City store and catchment runs (Phase 2 of scaling, contract 1.7)
+
+Status: Proposed (needs the integration owner's approval).
+
+- **Store.** Plain SQLite with R*Tree, not PostGIS or SpatiaLite: neither a database server nor the SpatiaLite module was available, and the demo must run offline. The only spatial query needed is a bounding box. A compressed copy is committed (`geospatial/city/city.sqlite.gz`) and unpacked to `data/local-only/` on first use. PostGIS is deferred.
+- **Catchments.** No boundary file was obtained, so a catchment is one connected group of primary and secondary drain lines. Its outlet is assumed to be the drain point furthest from the city centre.
+- **Scope.** A run loads one catchment, or only what drains into a chosen reach (recursive SQL). The city is never loaded or evaluated in one process.
+- **Choke points.** Scoring reads dominators of the access network computed once per scope instead of rerunning the cascade for each asset. The old method is kept, and tests require identical scores. On the valley network it took 367 s against 1.28 s.
+- **Tertiary drains** are context only: a count and length per catchment and a map layer.
+- **Runs** are stored in SQLite; triggers forbid update and delete. The run ID hashes dataset version, model version and request. No more than 2,000 runs are kept; later ones are computed but not stored.
+- **Provenance.** A ledger table counts input values by class for each catchment, and results carry `provenance_summary`.
+- **Map.** The City screen uses MapLibre GL with PMTiles (`frontend/public/tiles/city.pmtiles`), read by byte range. The corridor screens keep their Leaflet map.
+- **Contract 1.7** is additive: `provenance_summary` on simulate results and four city endpoints.

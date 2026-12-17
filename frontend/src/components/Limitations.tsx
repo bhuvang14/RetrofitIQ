@@ -9,6 +9,10 @@ export const LIMITS = [
   'Outputs are not calibrated flood depths, surveyed municipal data, verified costs or live warnings.',
 ]
 
+export const VALIDATION_STATUS =
+  'Not validated. Public flood reports found for the 80 Feet Road area name neighbourhoods or a wide radius, ' +
+  'too coarse to confirm or refute which drains and roads the model flags. See docs/validation.md.'
+
 export const bannerText = (area?: { provenance: string }) =>
   area?.provenance === 'SYNTHETIC_ASSET'
     ? 'Screening-level prototype. Synthetic corridor data. Not a forecast.'
@@ -26,6 +30,8 @@ export default function Limitations({ assumptions = [], limits = LIMITS }: Props
       <summary>Assumptions and limitations</summary>
       <h3>Limitations</h3>
       <ul>{limits.map((text) => <li key={text}>{text}</li>)}</ul>
+      <h3>Validation status</h3>
+      <p>{VALIDATION_STATUS}</p>
       {assumptions.length > 0 && (
         <>
           <h3>Assumptions used in this run</h3>

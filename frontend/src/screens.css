@@ -185,3 +185,16 @@
   .steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   @media (max-width: 800px) { .steps { grid-template-columns: minmax(0, 1fr); } }
 }
+
+/* legible from the back of a room: no interface text below about 13px */
+#root :is(.limitations, .limitations summary, .footer, .hint, figcaption, .cost-range, .category-tag, .badge, .map-legend, .quiet) { font-size: .85rem; }
+#root .street-map .leaflet-tooltip { font-size: .85rem; }
+
+/* city screen */
+#root .city-map { width: 100%; height: min(70vh, 640px); border: 1px solid #d8dee4; border-radius: 12px; overflow: hidden; margin: 0 0 12px; }
+#root .city-controls { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; }
+#root .city-controls label { display: flex; flex-direction: column; gap: 4px; }
+#root .city-controls select { max-width: min(28rem, 80vw); }
+#root .city-figures { display: flex; flex-wrap: wrap; gap: 12px; padding: 0; margin: 0 0 12px; list-style: none; }
+#root .city-figures li { background: #fff; border: 1px solid #d8dee4; border-radius: 8px; padding: 10px 14px; min-width: 9rem; }
+#root .city-figures strong { display: block; font-size: 1.5rem; }

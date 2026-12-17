@@ -1,9 +1,9 @@
 # RetrofitIQ finishing work — progress
 
-Branch: `feat/finalize-integration` (not to be merged into `main` without the integration owner).
+Branch: `feat/hackathon-finish`, pull request #10, not merged.
 
 ## Next step
-None. Merged to `main`. The interface now offers only `koramangala_80ft_real` (mapped locations, assumed engineering values), built by `geospatial/build_corridor.py`; the synthetic networks are test fixtures.
+Human follow-ups in `docs/TODO-human.md`; then merge pull request #10. The interface now offers only `koramangala_80ft_real` (mapped locations, assumed engineering values), built by `geospatial/build_corridor.py`; the synthetic networks are test fixtures.
 
 ## Checklist
 - [x] 1. Baseline test run; skipped engine tests reviewed
@@ -63,16 +63,34 @@ None. Merged to `main`. The interface now offers only `koramangala_80ft_real` (m
 ## Provenance mapping
 | Class | Used for |
 |---|---|
-| `REAL_SOURCE_GEOMETRY` | nothing yet: no sourced geometry is in the repo |
-| `ESTIMATED_ATTRIBUTE` | facility priority weights (mirror engine defaults) |
+| `REAL_SOURCE_GEOMETRY` | mapped positions, street names and road connectivity on the real corridor |
+| `ESTIMATED_ATTRIBUTE` | facility priority weights (mirror engine defaults), real-corridor drain costs |
 | `SYNTHETIC_ASSET` | asset ids, layers, links, coordinates |
-| `USER_ASSUMPTION` | capacities, storage, areas, power loads, costs, thresholds, all scenario inputs |
+| `USER_ASSUMPTION` | capacities, storage, areas, power loads, substation and synthetic costs, thresholds, all scenario inputs |
 | `MODELLED_OUTPUT` | every engine result |
+
+## Hackathon finishing tasks (branch `feat/hackathon-finish`, not merged)
+- [x] 1. Machine-specific files untracked; tooling folders documented (`docs/tooling.md`)
+- [x] 2. Copilot rate limit, optional demo token, output caps (ADR-009)
+- [x] 3. CORS origins and API base address from environment variables
+- [x] 4. Sourced drain cost ranges; plan re-checked at low and high costs (ADR-010)
+- [x] 5. Bioswale, permeable paving, retention buffer; portfolio comparison (ADR-011)
+- [x] 6. Equity weighting by assumed people; ranked retrofit table (ADR-012)
+- [x] 7. Greedy search above 12 upgrades, method reported (ADR-013)
+- [x] 8. Street map with offline plan-view fallback
+- [x] 9. Dashboard demo flow: sliders, impact figures, staged map, ranked table, guided demo
+- [x] 10. Retry and slow-backend states, 3D fallback, asset list with sources, larger text
+- [x] 11. Qualitative check against public flood reports: too coarse to confirm or refute (`docs/validation.md`)
+- [x] 12. Scaling notes: adding a ward or hazard, and calibration data needed (`docs/architecture.md`)
+- [x] 13. Deployment configuration and `docs/DEPLOY.md`; production build checked locally, not deployed
+- [x] 14. README rewritten; screenshots are a placeholder and no licence is chosen
+- [x] 15. Demo script re-checked, including with external network blocked; pitch notes (`docs/PITCH-NOTES.md`)
+- [x] 16. Human follow-ups (`docs/TODO-human.md`)
 
 ## Latest test results
 | Suite | Result |
 |---|---|
-| Backend | 134 passed |
-| Engine + geospatial | 344 passed, 0 skipped |
-| Frontend | 21 passed, build OK |
+| Backend | 154 passed |
+| Engine + geospatial | 395 passed |
+| Frontend | 39 passed, build OK |
 | Browser end-to-end (live backend) | 2 passed |
