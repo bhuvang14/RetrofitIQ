@@ -12,6 +12,7 @@ from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
+from starlette.exceptions import HTTPException
 
 from . import city, copilot, guard, spread
 from . import areas as areas_service
@@ -44,6 +45,13 @@ async def invalid_request(_request: Request, exc: RequestValidationError):
         for error in exc.errors()
     }
     return _error(422, "INVALID_REQUEST", "The request is not valid.", fields)
+
+
+@app.exception_handler(HTTPException)
+async def http_error(_request: Request, exc: HTTPException):
+    """Unreadable bodies, unknown paths and wrong methods use the same error shape as the rest."""
+    code = {404: "NOT_FOUND", 405: "METHOD_NOT_ALLOWED"}.get(exc.status_code, "INVALID_REQUEST")
+    return _error(exc.status_code, code, str(exc.detail), headers=exc.headers)
 
 
 @app.get("/health")
