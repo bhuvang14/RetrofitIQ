@@ -11,7 +11,6 @@ import Adaptation from './modules/Adaptation'
 import Copilot from './modules/Copilot'
 import Dashboard from './modules/Dashboard'
 import Dependencies from './modules/Dependencies'
-import Report from './modules/Report'
 import { activeHazards } from './modules/shared'
 import Simulator from './modules/Simulator'
 import { hasScene as sceneFor } from './scene/useScene'
@@ -21,6 +20,8 @@ import type { Area, Catalogue, SimulateResponse } from './types'
 const City3D = lazy(() => import('./components/City3D'))
 const RiskMap = lazy(() => import('./components/RiskMap'))
 const City = lazy(() => import('./modules/City'))
+// the report pulls in React's static renderer for the download, so it loads when opened
+const Report = lazy(() => import('./modules/Report'))
 const CAN_DRAW_3D = typeof WebGL2RenderingContext !== 'undefined'
 
 export const MODULES = [
@@ -245,7 +246,9 @@ export default function App() {
               <RiskMap result={result} />
             </Suspense>
           )}
-          <Report key={result.scenario_id} result={result} area={area} />
+          <Suspense fallback={<p className="notice" role="status">Loading the report…</p>}>
+            <Report key={result.scenario_id} result={result} area={area} />
+          </Suspense>
         </>
       )
     }
