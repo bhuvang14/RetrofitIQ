@@ -99,3 +99,14 @@ class CopilotRequest(_Strict):
     question: str = Field(min_length=1, max_length=500)
     #: the scenario the dashboard is showing
     scenario: SimulateRequest
+
+
+class CitySimulateRequest(_Strict):
+    """Mirrors contracts/city-simulate-request.schema.json."""
+
+    catchment_id: str = Field(pattern=r"^c[0-9]{3}$")
+    rain_depth_mm: float = Field(ge=0, le=500)
+    duration_hours: float = Field(default=1.0, gt=0, le=24)
+    runoff_coefficient: Optional[float] = Field(default=None, ge=0, le=1)
+    #: simulate only this drain and what flows into it
+    upstream_of: Optional[str] = Field(default=None, pattern=r"^dr_c[0-9]{3}_[0-9]{5}$")

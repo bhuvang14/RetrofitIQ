@@ -13,10 +13,10 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
-from . import copilot, guard
+from . import city, copilot, guard
 from .datasets import DATASETS
 from .engine import MODEL_VERSION
-from .models import CopilotRequest, SimulateRequest
+from .models import CitySimulateRequest, CopilotRequest, SimulateRequest
 from .presets import DEFAULT_REPAIR_HOURS, DEFAULT_THRESHOLDS, PRESETS
 from .sensitivity import run_sensitivity
 from .simulate import ScenarioError, run_simulation
@@ -92,6 +92,37 @@ def sensitivity(body: SimulateRequest):
     except Exception:
         log.exception("sensitivity run failed")
         return _error(500, "SIMULATION_FAILED", "The simulation failed. Check the server log.")
+
+
+@app.get("/api/v1/city/catchments")
+def city_catchments():
+    """Shape: contracts/city-catchments-response.schema.json."""
+    return city.catalogue()
+
+
+@app.get("/api/v1/city/catchments/{catchment_id}/provenance")
+def city_provenance(catchment_id: str):
+    try:
+        return city.ledger(catchment_id)
+    except city.UnknownCatchment:
+        return _error(404, "NOT_FOUND", "There is no such catchment.")
+
+
+@app.post("/api/v1/city/simulate")
+def city_simulate(body: CitySimulateRequest):
+    try:
+        return city.simulate(body.model_dump(exclude_none=True))
+    except city.UnknownCatchment:
+        return _error(404, "NOT_FOUND", "There is no such catchment or drain.")
+    except Exception:
+        log.exception("city simulation failed")
+        return _error(500, "SIMULATION_FAILED", "The simulation failed. Check the server log.")
+
+
+@app.get("/api/v1/city/runs/{run_id}")
+def city_run(run_id: str):
+    stored = city.load_run(run_id)
+    return stored if stored else _error(404, "NOT_FOUND", "There is no stored run with that id.")
 
 
 @app.get("/api/copilot/status")

@@ -10,7 +10,7 @@ from __future__ import annotations
 import hashlib
 import json
 
-from . import report
+from . import provenance, report
 from .context import build_context, people_served
 from .datasets import ASSUMED
 from .engine import MODEL_VERSION, cascade_engine, config
@@ -18,7 +18,7 @@ from .optimiser import Selection, select_upgrades
 from .presets import THRESHOLD_UNITS
 from .report import finite
 
-SCHEMA_VERSION = "1.5.0"
+SCHEMA_VERSION = "1.6.0"
 
 STEP_LABELS = {
     "t0_baseline": "t0 · Baseline",
@@ -427,6 +427,7 @@ def run_simulation(request: dict) -> dict:
         "recovery": recovered,
         "choke_points": report.choke_points(context),
         "indicators": {"air_quality": runs["baseline"].air_quality},
+        "provenance_summary": provenance.of_graph(context.graph),
         "equity": _equity(request, context, other, budget, set(selection.strategies[0]["upgrade_ids"])),
         "assumptions": _assumptions(request, context),
         "limitations": list(dataset.limitations) or LIMITATIONS,

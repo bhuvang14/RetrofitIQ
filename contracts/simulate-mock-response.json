@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.5.0",
+  "schema_version": "1.6.0",
   "run_id": "run_8480f07fa558",
   "scenario_id": "scenario_44995f39c097",
   "status": "COMPLETED",
@@ -3602,6 +3602,15 @@
   ],
   "indicators": {
     "air_quality": null
+  },
+  "provenance_summary": {
+    "counts": {
+      "ESTIMATED_ATTRIBUTE": 5,
+      "SYNTHETIC_ASSET": 108,
+      "USER_ASSUMPTION": 88
+    },
+    "total_values": 201,
+    "user_assumption_share": 0.4378
   },
   "equity": {
     "available": false,

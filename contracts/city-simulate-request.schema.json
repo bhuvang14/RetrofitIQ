@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "City simulate request",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "catchment_id",
+    "rain_depth_mm"
+  ],
+  "properties": {
+    "catchment_id": {
+      "type": "string",
+      "pattern": "^c[0-9]{3}$"
+    },
+    "rain_depth_mm": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 500
+    },
+    "duration_hours": {
+      "type": "number",
+      "exclusiveMinimum": 0,
+      "maximum": 24
+    },
+    "runoff_coefficient": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "upstream_of": {
+      "type": "string",
+      "pattern": "^dr_c[0-9]{3}_[0-9]{5}$"
+    }
+  }
+}

@@ -33,11 +33,45 @@
     "indicators",
     "limitations",
     "validation_status",
-    "equity"
+    "equity",
+    "provenance_summary"
   ],
   "properties": {
+    "provenance_summary": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
+      "required": [
+        "counts",
+        "total_values",
+        "user_assumption_share"
+      ],
+      "properties": {
+        "counts": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "total_values": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "user_assumption_share": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 1
+        }
+      }
+    },
     "schema_version": {
-      "const": "1.5.0"
+      "const": "1.6.0"
     },
     "run_id": {
       "type": "string"

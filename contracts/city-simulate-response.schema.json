@@ -1,0 +1,339 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "City simulate response",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "run_id",
+    "status",
+    "dataset_version",
+    "model_version",
+    "request",
+    "catchment",
+    "scope",
+    "summary",
+    "affected",
+    "choke_points",
+    "provenance_summary",
+    "assumptions",
+    "limitations",
+    "validation_status"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "run_id": {
+      "type": "string"
+    },
+    "status": {
+      "const": "COMPLETED"
+    },
+    "dataset_version": {
+      "type": "string"
+    },
+    "model_version": {
+      "type": "string"
+    },
+    "request": {
+      "type": "object"
+    },
+    "catchment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "catchment_id",
+        "name",
+        "tertiary_lines",
+        "tertiary_km",
+        "min_lat",
+        "min_lon",
+        "max_lat",
+        "max_lon"
+      ],
+      "properties": {
+        "catchment_id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "tertiary_lines": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "tertiary_km": {
+          "type": "number"
+        },
+        "min_lat": {
+          "type": "number"
+        },
+        "min_lon": {
+          "type": "number"
+        },
+        "max_lat": {
+          "type": "number"
+        },
+        "max_lon": {
+          "type": "number"
+        }
+      }
+    },
+    "scope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "drains",
+        "roads",
+        "facilities",
+        "power_nodes"
+      ],
+      "properties": {
+        "drains": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "roads": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "facilities": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "power_nodes": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "overflowing_drains",
+        "overflow_volume_m3",
+        "runoff_volume_m3",
+        "blocked_roads",
+        "facilities_lost",
+        "people_affected"
+      ],
+      "properties": {
+        "overflowing_drains": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "overflow_volume_m3": {
+          "type": "number"
+        },
+        "runoff_volume_m3": {
+          "type": "number"
+        },
+        "blocked_roads": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "facilities_lost": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "people_affected": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "affected": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "drains",
+        "roads",
+        "facilities"
+      ],
+      "properties": {
+        "drains": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "asset_id",
+              "lat",
+              "lon",
+              "overflow_m3"
+            ],
+            "properties": {
+              "asset_id": {
+                "type": "string"
+              },
+              "lat": {
+                "type": "number"
+              },
+              "lon": {
+                "type": "number"
+              },
+              "overflow_m3": {
+                "type": "number"
+              }
+            }
+          }
+        },
+        "roads": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "asset_id",
+              "lat",
+              "lon",
+              "name"
+            ],
+            "properties": {
+              "asset_id": {
+                "type": "string"
+              },
+              "lat": {
+                "type": "number"
+              },
+              "lon": {
+                "type": "number"
+              },
+              "name": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "facilities": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "asset_id",
+              "lat",
+              "lon",
+              "name",
+              "service_type",
+              "reasons",
+              "people_served"
+            ],
+            "properties": {
+              "asset_id": {
+                "type": "string"
+              },
+              "lat": {
+                "type": "number"
+              },
+              "lon": {
+                "type": "number"
+              },
+              "name": {
+                "type": "string"
+              },
+              "service_type": {
+                "type": "string"
+              },
+              "reasons": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "people_served": {
+                "type": "integer",
+                "minimum": 0
+              }
+            }
+          }
+        }
+      }
+    },
+    "choke_points": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "asset_id",
+          "lat",
+          "lon",
+          "label",
+          "layer",
+          "score"
+        ],
+        "properties": {
+          "asset_id": {
+            "type": "string"
+          },
+          "lat": {
+            "type": "number"
+          },
+          "lon": {
+            "type": "number"
+          },
+          "label": {
+            "type": "string"
+          },
+          "layer": {
+            "type": "string"
+          },
+          "score": {
+            "type": "number"
+          }
+        }
+      }
+    },
+    "provenance_summary": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
+      "required": [
+        "counts",
+        "total_values",
+        "user_assumption_share"
+      ],
+      "properties": {
+        "counts": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "total_values": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "user_assumption_share": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 1
+        }
+      }
+    },
+    "assumptions": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "limitations": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "validation_status": {
+      "const": "NOT_VALIDATED"
+    }
+  }
+}

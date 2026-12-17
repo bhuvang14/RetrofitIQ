@@ -3654,6 +3654,16 @@
   ]
  },
  "preset": "storm",
+ "provenance_summary": {
+  "counts": {
+   "ESTIMATED_ATTRIBUTE": 4,
+   "REAL_SOURCE_GEOMETRY": 75,
+   "SYNTHETIC_ASSET": 19,
+   "USER_ASSUMPTION": 108
+  },
+  "total_values": 206,
+  "user_assumption_share": 0.5243
+ },
  "recovery": {
   "after": {
    "crew_hours": 80.0,
@@ -3809,7 +3819,7 @@
  },
  "run_id": "run_95840173fe4e",
  "scenario_id": "scenario_4e7cd5655938",
- "schema_version": "1.5.0",
+ "schema_version": "1.6.0",
  "status": "COMPLETED",
  "strategies": [
   {

@@ -80,7 +80,13 @@ Use consistent JSON errors with `error_code`, safe human-readable `message`, opt
 
 ## Contract version
 
-The implemented contract is **1.6**. Changes since 1.1 are recorded in `docs/decisions.md`.
+The implemented contract is **1.7**. Changes since 1.1 are recorded in `docs/decisions.md`.
+
+- City store (1.7, additive): the simulate result adds `provenance_summary` (counts of input values by
+  provenance class; `null` for networks without labels) and its `schema_version` is `1.6.0`. New endpoints,
+  with schemas `city-*.schema.json`: `GET /api/v1/city/catchments`,
+  `GET /api/v1/city/catchments/{catchment_id}/provenance`, `POST /api/v1/city/simulate` and
+  `GET /api/v1/city/runs/{run_id}`. Unknown ids answer `404 NOT_FOUND`.
 
 - Search method (1.6): the simulate result adds `intervention.optimiser_method`; above 12 candidate
   upgrades it is `ADAPTATION_SIM_GREEDY`. `schema_version` is `1.5.0`.

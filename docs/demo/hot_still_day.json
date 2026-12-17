@@ -2958,6 +2958,16 @@
   ]
  },
  "preset": "hot_still_day",
+ "provenance_summary": {
+  "counts": {
+   "ESTIMATED_ATTRIBUTE": 4,
+   "REAL_SOURCE_GEOMETRY": 75,
+   "SYNTHETIC_ASSET": 19,
+   "USER_ASSUMPTION": 108
+  },
+  "total_values": 206,
+  "user_assumption_share": 0.5243
+ },
  "recovery": {
   "after": {
    "crew_hours": 0,
@@ -2994,7 +3004,7 @@
  },
  "run_id": "run_c12d1ce33115",
  "scenario_id": "scenario_d2cf8943f1ef",
- "schema_version": "1.5.0",
+ "schema_version": "1.6.0",
  "status": "COMPLETED",
  "strategies": [
   {
