@@ -1,18 +1,22 @@
-# Render blueprint for the API. Steps and variables: docs/DEPLOY.md
+# Render blueprint: one free web service for the site and the API. Steps: docs/DEPLOY.md
 services:
   - type: web
-    name: retrofitiq-api
+    name: retrofitiq
     runtime: python
-    buildCommand: pip install -r backend/requirements.txt
+    plan: free
+    region: singapore
+    buildCommand: pip install -r backend/requirements.txt && npm ci --prefix frontend --include=dev && npm run build --prefix frontend
     startCommand: uvicorn app.main:app --app-dir backend --host 0.0.0.0 --port $PORT
     healthCheckPath: /health
     envVars:
       - key: PYTHON_VERSION
         value: "3.12.7"
-      # set in the dashboard; never commit values
-      - key: RETROFITIQ_ALLOWED_ORIGINS
+      - key: NODE_VERSION
+        value: "24"
+      - key: RETROFITIQ_SITE_DIR
+        value: frontend/dist
+      # optional, for the copilot; set in the dashboard, never commit values
+      - key: ANTHROPIC_API_KEY
         sync: false
       - key: RETROFITIQ_DEMO_TOKEN
-        sync: false
-      - key: ANTHROPIC_API_KEY
         sync: false

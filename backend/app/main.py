@@ -6,12 +6,14 @@
 from __future__ import annotations
 
 import logging
+import os
 import uuid
 
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
+from fastapi.staticfiles import StaticFiles
 from starlette.exceptions import HTTPException
 
 from . import city, copilot, guard, spread
@@ -186,3 +188,7 @@ def ask_copilot(body: CopilotRequest, request: Request):
     except Exception:
         log.exception("copilot scenario failed")
         return _error(500, "SIMULATION_FAILED", "The simulation failed. Check the server log.")
+
+# One-host deployment: also serve the built site. Mounted last, so the API routes above win.
+if os.environ.get("RETROFITIQ_SITE_DIR"):
+    app.mount("/", StaticFiles(directory=os.environ["RETROFITIQ_SITE_DIR"], html=True), name="site")

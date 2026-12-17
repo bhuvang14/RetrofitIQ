@@ -1,6 +1,14 @@
 # Deploying RetrofitIQ
 
-Two parts: a static frontend and one Python API. The steps below use Vercel and Render; any equivalent host works.
+## Quickest: one free Render service (recommended)
+
+One web address serves both the site and the API, so there is no CORS or `VITE_API_BASE` to set.
+
+1. Open <https://render.com/deploy?repo=https://github.com/bhuvang14/RetrofitIQ> and sign in with GitHub.
+2. Accept the blueprint from `render.yaml`. Leave `ANTHROPIC_API_KEY` and `RETROFITIQ_DEMO_TOKEN` empty unless you want the copilot.
+3. When the build finishes, the `https://...onrender.com` address Render shows is the public site.
+
+A free instance sleeps when idle and takes about a minute to wake, so open the address shortly before showing it. The sections below describe the alternative: site and API on separate hosts.
 
 **Status:** nothing has been deployed.
 
@@ -9,6 +17,7 @@ Checked on 17 December 2026 on one Windows laptop:
 - A build with `VITE_API_BASE` pointing at a second port, served by `vite preview`, with the API run by `uvicorn` without reload, `RETROFITIQ_ALLOWED_ORIGINS` and `RETROFITIQ_DEMO_TOKEN` set and no `ANTHROPIC_API_KEY`. `frontend/tools/smoke-production.mjs` passed (dashboard, copilot panel, one city catchment run) with no console errors.
 - `GET /health` answered; a CORS preflight was allowed for the listed origin and refused for another; the copilot answered 401 without or with a wrong code, 429 past the rate limit, and "unavailable" with no key.
 - `vercel.json` parses as JSON.
+- The one-service setup (`RETROFITIQ_SITE_DIR=frontend/dist`) passed the same smoke test from a single port.
 
 Not tested: anything on Render, Vercel or Netlify, including whether they accept `render.yaml` and `vercel.json`; HTTPS; a cold start on a free instance; a real Anthropic key.
 
